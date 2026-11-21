@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}
+Teachers
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <h2 class="mb-0">
+            <i class="bi bi-person-badge"></i>
+            Teachers
+        </h2>
+
+        <a href="{% url 'teacher-create' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-person-plus"></i>
+            Add Teacher
+
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         TEACHER TABLE
+    ========================== -->
+
+    <div class="table-container">
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Name</th>
+
+                        <th>Employee ID</th>
+
+                        <th>Phone</th>
+
+                        <th>Qualification</th>
+
+                        <th>Experience</th>
+
+                        <th>Subjects</th>
+
+                        <th>Classes</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for teacher in teachers %}
+
+                    <tr>
+
+                        <!-- NUMBER -->
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+
+                        <!-- NAME -->
+
+                        <td>
+
+                            <strong>
+
+                                {% if teacher.user.get_full_name %}
+
+                                    {{ teacher.user.get_full_name }}
+
+                                {% else %}
+
+                                    {{ teacher.user.username }}
+
+                                {% endif %}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- EMPLOYEE ID -->
+
+                        <td>
+
+                            {{ teacher.employee_id }}
+
+                        </td>
+
+
+                        <!-- PHONE -->
+
+                        <td>
+
+                            {% if teacher.phone %}
+
+                                {{ teacher.phone }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- QUALIFICATION -->
+
+                        <td>
+
+                            {% if teacher.qualification %}
+
+                                {{ teacher.qualification }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- EXPERIENCE -->
+
+                        <td>
+
+                            {{ teacher.experience_years }}
+
+                            year{% if teacher.experience_years != 1 %}s{% endif %}
+
+                        </td>
+
+
+                        <!-- SUBJECTS -->
+
+                        <td>
+
+                            {% for subject in teacher.subjects.all %}
+
+                                <span class="badge bg-primary me-1">
+
+                                    {{ subject.name }}
+
+                                </span>
+
+                            {% empty %}
+
+                                <span class="text-muted">
+                                    No subject
+                                </span>
+
+                            {% endfor %}
+
+                        </td>
+
+
+                        <!-- CLASSROOMS -->
+
+                        <td>
+
+                            {% for classroom in teacher.classrooms.all %}
+
+                                <span class="badge bg-success me-1">
+
+                                    {{ classroom.name }}
+
+                                </span>
+
+                            {% empty %}
+
+                                <span class="text-muted">
+                                    No class
+                                </span>
+
+                            {% endfor %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center py-4">
+
+                            <i class="bi bi-person-x fs-2 text-muted"></i>
+
+                            <div class="mt-2">
+
+                                No teachers found.
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

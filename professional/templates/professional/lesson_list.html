@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Teacher Professional Records{% endblock %}
+{% block content %}<div class="container-fluid py-3"><div class="d-flex flex-wrap justify-content-between align-items-center mb-3"><div><h2>Teacher Professional Management</h2><p class="text-muted">Daily, annual, DOW, monthly work, CPD and teacher assistant records.</p></div><button
+    type="button"
+    id="teacher-dashboard-print"
+    class="btn btn-dark"
+>
+    🖨 Print
+</button>
+
+<script>
+(function () {
+    function setupTeacherDashboardPrint() {
+        const btn = document.getElementById("teacher-dashboard-print");
+
+        if (!btn || btn.dataset.printReady === "1") {
+            return;
+        }
+
+        btn.dataset.printReady = "1";
+
+        btn.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            window.print();
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupTeacherDashboardPrint);
+    } else {
+        setupTeacherDashboardPrint();
+    }
+})();
+</script></div><div class="row g-2 mb-4"><div class="col-6 col-lg-3"><a class="btn btn-primary w-100" href="{% url 'lesson-plan-create' %}">Daily Lesson Plan</a></div><div class="col-6 col-lg-3"><a class="btn btn-success w-100" href="{% url 'annual-lesson-plan-create' %}">Annual Plan</a></div><div class="col-6 col-lg-3"><a class="btn btn-warning w-100" href="{% url 'dow-create' %}">DOW Plan</a></div><div class="col-6 col-lg-3"><a class="btn btn-info w-100" href="{% url 'monthly-work' %}">Monthly Work</a></div><div class="col-6 col-lg-3"><a class="btn btn-secondary w-100" href="{% url 'teacher-assistant-page' %}">Teacher Assistant</a></div><div class="col-6 col-lg-3"><a class="btn btn-outline-primary w-100" href="{% url 'cpd-list' %}">CPD</a></div></div><div class="card shadow-sm mb-4"><div class="card-body"><h4>Daily Lesson Plans</h4><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Date</th><th>Subject</th><th>Class</th><th>Topic</th><th>Actions</th></tr></thead><tbody>{% for l in lessons %}<tr><td>{{l.date}}</td><td>{{l.subject.name}}</td><td>{{l.classroom}}</td><td>{{l.topic}}</td><td><a class="btn btn-sm btn-outline-primary" href="{% url 'lesson-plan-edit' l.id %}">Edit</a><a class="btn btn-sm btn-outline-success" href="{% url 'lesson-plan-pdf' l.id %}">Download PDF</a><form method="post" action="{% url 'lesson-plan-delete' l.id %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this lesson plan?')">Delete</button></form></td></tr>{% empty %}<tr><td colspan="5">No daily lesson plans.</td></tr>{% endfor %}</tbody></table></div></div></div><div class="card shadow-sm"><div class="card-body"><h4>Annual Lesson Plans</h4><div class="table-responsive"><table class="table"><thead><tr><th>Year</th><th>Subject</th><th>Class</th><th>Download</th></tr></thead><tbody>{% for p in annual_plans %}<tr><td>{{p.academic_year}}</td><td>{{p.subject.name}}</td><td>{{p.classroom}}</td><td><a class="btn btn-sm btn-success" href="{% url 'annual-lesson-plan-pdf' p.id %}">PDF</a><form class="d-inline" method="post" action="{% url 'annual-lesson-plan-delete' p.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" onclick="return confirm('Delete this annual plan?')">Delete</button></form></td></tr>{% empty %}<tr><td colspan="4">No annual plans.</td></tr>{% endfor %}</tbody></table></div></div></div></div>{% endblock %}

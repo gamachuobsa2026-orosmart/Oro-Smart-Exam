@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row">
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center">
+<div class="card-body">
+<h5>Students</h5>
+<h2>{{ students }}</h2>
+</div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center">
+<div class="card-body">
+<h5>Teachers</h5>
+<h2>{{ teachers }}</h2>
+</div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center">
+<div class="card-body">
+<h5>Subjects</h5>
+<h2>{{ subjects }}</h2>
+</div>
+</div>
+</div>
+
+<div class="col-md-3 mb-3">
+<div class="card shadow text-center">
+<div class="card-body">
+<h5>Exams</h5>
+<h2>{{ exams }}</h2>
+</div>
+</div>
+</div>
+
+</div>
+
+<hr>
+
+<h4>Quick Menu</h4>
+
+<div class="row">
+
+<div class="col-md-3 mb-2">
+<a href="/students/" class="btn btn-primary w-100">
+Students
+</a>
+</div>
+
+<div class="col-md-3 mb-2">
+<a href="/teachers/" class="btn btn-success w-100">
+Teachers
+</a>
+</div>
+
+<div class="col-md-3 mb-2">
+<a href="/school/" class="btn btn-warning w-100">
+School
+</a>
+</div>
+
+<div class="col-md-3 mb-2">
+<a href="/exams/" class="btn btn-danger w-100">
+Exams
+</a>
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

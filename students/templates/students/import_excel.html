@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Import Students{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+
+            <h3>📥 Import Students</h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <p>
+
+                Excel Columns:
+
+                <br>
+
+                <b>
+
+                username |
+                student_id |
+                classroom_id |
+                parent_name |
+                parent_phone
+                school_id
+
+                </b>
+
+            </p>
+
+            {% if global_admin %}
+            <div class="alert alert-info">
+                Global Admin: school_id column is required for every student row.
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                School Admin: students are automatically assigned to your school.
+                The school_id column is not required.
+            </div>
+            {% endif %}
+
+
+            <form method="post"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input
+                    type="file"
+                    name="file"
+                    class="form-control"
+                    required>
+
+                <br>
+
+                <button class="btn btn-success">
+
+                    Import Excel
+
+                </button>
+
+                <a href="{% url 'students-page' %}"
+                   class="btn btn-secondary">
+
+                    Cancel
+
+                </a>
+
+            </form>
+
+            <hr>
+
+            <a href="{% url 'student-template' %}"
+               class="btn btn-info">
+
+                ⬇ Download Excel Template
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

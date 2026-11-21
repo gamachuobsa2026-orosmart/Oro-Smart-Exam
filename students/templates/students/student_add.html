@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit %}Edit Student{% else %}Add Student{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow p-4">
+
+        <h2 class="mb-4">
+            {% if edit %}✏️ Edit Student{% else %}👨‍🎓 Add New Student{% endif %}
+        </h2>
+
+        {% if global_admin and not edit %}
+        <form method="get" class="mb-4">
+            <label class="form-label fw-bold">Select School</label>
+            <div class="input-group">
+                <select name="school_id" class="form-select" required>
+                    <option value="">-- Select School --</option>
+                    {% for item in schools %}
+                    <option value="{{ item.id }}"
+                        {% if selected_school_id|stringformat:"s" == item.id|stringformat:"s" %}selected{% endif %}>
+                        {{ item.school_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">
+                    Select
+                </button>
+            </div>
+        </form>
+        {% endif %}
+
+        {% if school or edit %}
+        {% if school %}
+        <div class="alert alert-info">
+            School: <strong>{{ school.school_name }}</strong>
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if global_admin and not edit %}
+            <input type="hidden" name="school_id" value="{{ school.id }}">
+            {% endif %}
+
+            {% if user_form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ user_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% if student_form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ student_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <h5 class="text-primary">👤 Account Information</h5>
+            <hr>
+
+            {{ user_form.as_p }}
+
+            {% if not edit %}
+            <div class="mb-3">
+                <label class="form-label" for="id_password">Password</label>
+                <input
+    type="password"
+    name="password"
+    id="id_password"
+    class="form-control"
+    minlength="12"
+    required
+    autocomplete="new-password"
+  >
+  <small class="text-muted">
+    Enter a unique password with at least 12 characters.
+  </small>
+            </div>
+            {% endif %}
+
+            <h5 class="text-primary mt-4">🎓 Student Information</h5>
+            <hr>
+
+            <div class="mb-3">
+                {{ student_form.student_id.errors }}
+                <label class="form-label" for="{{ student_form.student_id.id_for_label }}">
+                    Student ID
+                </label>
+                {{ student_form.student_id }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="student-grade">
+                    Grade
+                </label>
+                <select id="student-grade" class="form-select">
+                    <option value="">-- Select Grade --</option>
+                    {% for grade in grades %}
+                        <option value="{{ grade.id }}">
+                            Grade {{ grade.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.classroom.errors }}
+                <label class="form-label" for="{{ student_form.classroom.id_for_label }}">
+                    Class / Section
+                </label>
+
+                <select
+                    name="classroom"
+                    id="{{ student_form.classroom.id_for_label }}"
+                    class="form-select"
+                >
+                    <option value="">-- Select Grade First --</option>
+
+                    {% for classroom in classrooms %}
+                        <option
+                            value="{{ classroom.id }}"
+                            data-grade="{{ classroom.grade_id }}"
+                            {% if student_form.classroom.value|stringformat:"s" == classroom.id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            Grade {{ classroom.grade.name }} - Section {{ classroom.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.photo.errors }}
+                <label class="form-label" for="{{ student_form.photo.id_for_label }}">
+                    Photo
+                </label>
+                {{ student_form.photo }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.parent_name.errors }}
+                <label class="form-label" for="{{ student_form.parent_name.id_for_label }}">
+                    Parent Name
+                </label>
+                {{ student_form.parent_name }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.parent_phone.errors }}
+                <label class="form-label" for="{{ student_form.parent_phone.id_for_label }}">
+                    Parent Phone
+                </label>
+                {{ student_form.parent_phone }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.parent_email.errors }}
+                <label class="form-label" for="{{ student_form.parent_email.id_for_label }}">
+                    Parent Email
+                </label>
+                {{ student_form.parent_email }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.emergency_contact.errors }}
+                <label class="form-label" for="{{ student_form.emergency_contact.id_for_label }}">
+                    Emergency Contact
+                </label>
+                {{ student_form.emergency_contact }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.address.errors }}
+                <label class="form-label" for="{{ student_form.address.id_for_label }}">
+                    Address
+                </label>
+                {{ student_form.address }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.date_of_birth.errors }}
+                <label class="form-label" for="{{ student_form.date_of_birth.id_for_label }}">
+                    Date of Birth
+                </label>
+                {{ student_form.date_of_birth }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.gender.errors }}
+                <label class="form-label" for="{{ student_form.gender.id_for_label }}">
+                    Gender
+                </label>
+                {{ student_form.gender }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.blood_group.errors }}
+                <label class="form-label" for="{{ student_form.blood_group.id_for_label }}">
+                    Blood Group
+                </label>
+                {{ student_form.blood_group }}
+            </div>
+
+            <div class="mb-3">
+                {{ student_form.remark.errors }}
+                <label class="form-label" for="{{ student_form.remark.id_for_label }}">
+                    Remark
+                </label>
+                {{ student_form.remark }}
+            </div>
+
+            <div class="form-check mb-3">
+                {{ student_form.is_active }}
+                <label class="form-check-label" for="{{ student_form.is_active.id_for_label }}">
+                    Active Student
+                </label>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success">
+                    💾 {% if edit %}Update Student{% else %}Save Student{% endif %}
+                </button>
+
+                <a href="{% url 'students-page' %}" class="btn btn-secondary">
+                    ⬅ Back
+                </a>
+            </div>
+
+        </form>
+        {% else %}
+        <div class="alert alert-warning">
+            Select a school above before entering student information.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const gradeSelect = document.getElementById("student-grade");
+    const classroomSelect = document.getElementById("{{ student_form.classroom.id_for_label }}");
+
+    if (!gradeSelect || !classroomSelect) return;
+
+    const options = Array.from(classroomSelect.options);
+
+    function filterClassrooms() {
+        const gradeId = gradeSelect.value;
+
+        options.forEach(function (option) {
+            if (!option.value) return;
+
+            option.hidden = !gradeId || option.dataset.grade !== gradeId;
+        });
+
+        if (
+            classroomSelect.value &&
+            classroomSelect.selectedOptions[0] &&
+            classroomSelect.selectedOptions[0].dataset.grade !== gradeId
+        ) {
+            classroomSelect.value = "";
+        }
+
+        if (!gradeId) {
+            classroomSelect.value = "";
+        }
+    }
+
+    // When editing an existing student, automatically select its Grade.
+    const selectedClassroom = classroomSelect.selectedOptions[0];
+
+    if (
+        selectedClassroom &&
+        selectedClassroom.value &&
+        selectedClassroom.dataset.grade
+    ) {
+        gradeSelect.value = selectedClassroom.dataset.grade;
+    }
+
+    filterClassrooms();
+
+    gradeSelect.addEventListener("change", filterClassrooms);
+});
+</script>
+
+{% endblock %}

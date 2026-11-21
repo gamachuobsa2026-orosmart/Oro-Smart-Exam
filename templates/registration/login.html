@@ -1,0 +1,86 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GO SMART EXAM - Login</title>
+
+    <style>
+        body {
+            margin:0;
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:#f2f5f9;
+            font-family:Arial;
+        }
+
+        .login-box {
+            background:white;
+            width:350px;
+            padding:30px;
+            border-radius:15px;
+            box-shadow:0 0 15px #ccc;
+            text-align:center;
+        }
+
+        .login-box img {
+            width:100px;
+            height:100px;
+            object-fit:contain;
+        }
+
+        h2 {
+            color:#0066cc;
+        }
+
+        input {
+            width:90%;
+            padding:12px;
+            margin:8px;
+            border-radius:8px;
+            border:1px solid #ccc;
+        }
+
+        button {
+            width:95%;
+            padding:12px;
+            background:#0066cc;
+            color:white;
+            border:none;
+            border-radius:8px;
+            font-size:16px;
+        }
+
+        button:hover {
+            background:#004c99;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+<img src="{% static 'images/logo.png' %}">
+
+<h2>GO SMART EXAM</h2>
+
+<form method="post">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<button type="submit">
+Login
+</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

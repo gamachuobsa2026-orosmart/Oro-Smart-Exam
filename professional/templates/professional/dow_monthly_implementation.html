@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dow-report-page">
+
+    <!-- =====================================================
+         ACTION BAR
+         ===================================================== -->
+    <div class="no-print dow-actions">
+
+        <div>
+            <a
+                href="{% url 'dow-detail' plan.id %}"
+                class="btn btn-outline-secondary"
+            >
+                {{ labels.back }}
+            </a>
+        </div>
+
+        <div class="dow-action-right">
+
+            <select
+                class="form-select form-select-sm"
+                onchange="changeDOWLanguage(this.value)"
+            >
+                <option value="om" {% if language == "om" %}selected{% endif %}>
+                    Afaan Oromoo
+                </option>
+
+                <option value="en" {% if language == "en" %}selected{% endif %}>
+                    English
+                </option>
+
+                <option value="am" {% if language == "am" %}selected{% endif %}>
+                    አማርኛ
+                </option>
+            </select>
+
+            <form
+                method="post"
+                action="{% url 'dow-monthly-report' plan.id %}"
+                class="month-form"
+            >
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="language"
+                    value="{{ language }}"
+                >
+
+                <input
+                    type="month"
+                    name="month"
+                    value="{{ month }}"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    {{ labels.generate }}
+                </button>
+            </form>
+
+            {% if report %}
+                <a
+                    href="{% url 'dow-monthly-pdf' plan.id report.id %}?language={{ language }}"
+                    class="btn btn-danger"
+                >
+                    {{ labels.pdf }}
+                </a>
+            {% endif %}
+
+            <button
+                type="button"
+                class="btn btn-outline-dark"
+                onclick="window.print()"
+            >
+                {{ labels.print }}
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REPORT
+         ===================================================== -->
+
+    <div class="report-paper">
+
+        <!-- Top date -->
+        <div class="report-date">
+            {% if report.end_date %}
+                {% if language == "en" %}
+                    Date: {{ report.end_date|date:"d/m/Y" }}
+                {% elif language == "am" %}
+                    ቀን: {{ report.end_date|date:"d/m/Y" }}
+                {% else %}
+                    Guyyaa: {{ report.end_date|date:"d/m/Y" }}
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Title -->
+        <div class="report-title">
+            <strong>
+                {{ labels.title }} {{ month_name }}
+            </strong>
+        </div>
+
+        <!-- Teacher -->
+        <div class="teacher-line">
+            <strong>
+                {{ labels.teacher }}
+                {{ teacher_name }}
+            </strong>
+        </div>
+
+
+        <!-- =================================================
+             MAIN 7-COLUMN TABLE
+             ================================================= -->
+
+        {% if has_activities %}
+
+        <table class="dow-main-table">
+
+            <thead>
+                <tr>
+                    <th class="col-no">
+                        {{ labels.number }}
+                    </th>
+
+                    <th class="col-priority">
+                        {{ labels.priority }}
+                    </th>
+
+                    <th class="col-activity">
+                        {{ labels.activity }}
+                    </th>
+
+                    <th class="col-participants">
+                        {{ labels.participants }}
+                    </th>
+
+                    <th class="col-date">
+                        {{ labels.date }}
+                    </th>
+
+                    <th class="col-time">
+                        {{ labels.time }}
+                    </th>
+
+                    <th class="col-hours">
+                        {{ labels.hours }}
+                    </th>
+
+                    <th class="col-description">
+                        {{ labels.description }}
+                    </th>
+                </tr>
+            </thead>
+
+            {% regroup activity_rows by module_no as activity_groups %}
+            <tbody>
+                {% for group in activity_groups %}
+                    {% for row in group.list %}
+                    <tr>
+                        {% if forloop.first %}
+                        <td class="center" rowspan="{{ group.list|length }}">
+                            {{ group.grouper }}.
+                        </td>
+                        <td class="center" rowspan="{{ group.list|length }}">
+                            {{ row.priority }}
+                        </td>
+                        {% endif %}
+                        <td class="center">{{ row.activity }}</td>
+                        <td class="center">{{ row.participants }}</td>
+                        <td class="center">{{ row.date }}</td>
+                        <td class="center">{{ row.time|default:"-" }}</td>
+                        <td class="center">{{ row.hours }}</td>
+                        <td class="center">{{ row.description }}</td>
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty-report">
+            {{ labels.no_activity }}
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             SIGNATURES
+             ================================================= -->
+
+        <table class="signature-table">
+
+            <tr>
+
+                <td>
+                    <strong>
+                        {{ labels.signature_teacher }}:
+                    </strong>
+                    {{ teacher_name }}
+                    <br><br>
+
+                    <strong>
+                        {{ labels.signature }}:
+                    </strong>
+                    __________________________
+                    <br><br>
+
+                    <strong>
+                        {{ labels.day }}:
+                    </strong>
+                    __________________________
+                </td>
+
+                <td>
+                    <strong>
+                        {{ labels.signature_committee }}:
+                    </strong>
+                    {{ dow_coordinator }}
+                    <br><br>
+
+                    <strong>
+                        {{ labels.signature }}:
+                    </strong>
+                    __________________________
+                    <br><br>
+
+                    <strong>
+                        {{ labels.day }}:
+                    </strong>
+                    __________________________
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+function changeDOWLanguage(language) {
+    const url = new URL(window.location.href);
+
+    url.searchParams.set("language", language);
+    url.searchParams.set("month", "{{ month }}");
+
+    window.location.href = url.toString();
+}
+</script>
+
+
+<style>
+
+@page {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+body {
+    background: #ffffff !important;
+}
+
+.dow-report-page {
+    width: 100%;
+}
+
+.dow-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.dow-action-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dow-action-right select {
+    min-width: 145px;
+}
+
+.month-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.month-form input[type="month"] {
+    height: 38px;
+}
+
+.report-paper {
+    background: #ffffff;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 20px 28px 20px;
+    color: #000000;
+    font-family: Arial, "Noto Sans", sans-serif;
+}
+
+.report-date {
+    text-align: right;
+    font-size: 11px;
+    text-decoration: underline;
+    min-height: 18px;
+}
+
+.report-title {
+    text-align: left;
+    font-size: 17px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.teacher-line {
+    text-align: left;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.dow-main-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 10px;
+}
+
+.dow-main-table th,
+.dow-main-table td {
+    border: 1px solid #333333;
+    padding: 4px 4px;
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.15;
+    word-wrap: break-word;
+}
+
+.dow-main-table th {
+    text-align: center;
+    font-weight: 700;
+}
+
+.col-no {
+    width: 5%;
+}
+
+.col-priority {
+    width: 13%;
+}
+
+.col-activity {
+    width: 34%;
+}
+
+.col-participants {
+    width: 13%;
+}
+
+.col-date {
+    width: 9%;
+}
+
+.col-hours {
+    width: 7%;
+}
+
+.col-description {
+    width: 19%;
+}
+
+.center {
+    text-align: center;
+    vertical-align: middle !important;
+}
+
+.empty-report {
+    border: 1px solid #333333;
+    padding: 25px;
+    text-align: center;
+}
+
+.signature-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2px;
+    font-size: 9px;
+}
+
+.signature-table td {
+    width: 50%;
+    padding: 8px 10px 0 10px;
+    vertical-align: top;
+}
+
+@media print {
+
+    .no-print {
+        display: none !important;
+    }
+
+    .report-paper {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .dow-main-table {
+        font-size: 8px;
+    }
+
+    .dow-main-table th,
+    .dow-main-table td {
+        padding: 3px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

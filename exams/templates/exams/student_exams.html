@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>My Exams</title>
+
+    <style>
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+            padding:20px;
+        }
+
+        .container{
+            width:90%;
+            margin:auto;
+        }
+
+        .card{
+
+            background:white;
+            padding:20px;
+            margin-bottom:15px;
+            border-radius:8px;
+            box-shadow:0 2px 5px #ccc;
+
+        }
+
+        h2{
+            color:#333;
+        }
+
+        .btn{
+
+            background:#007bff;
+            color:white;
+            padding:10px 20px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+
+        }
+
+        .btn:hover{
+
+            background:#0056b3;
+
+        }
+
+        .empty{
+
+            background:white;
+            padding:20px;
+            border-radius:8px;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h2>
+    Available Exams
+</h2>
+
+
+{% if exams %}
+
+
+{% for exam in exams %}
+
+
+<div class="card">
+
+
+<h3>
+    {{ exam.title }}
+</h3>
+
+
+<p>
+    Subject:
+    {{ exam.subject.name }}
+</p>
+
+
+<p>
+    Class:
+    {{ exam.classroom }}
+</p>
+
+
+<p>
+    Duration:
+    {{ exam.duration_minutes }} Minutes
+</p>
+
+
+<p>
+    Total Mark:
+    {{ exam.total_mark }}
+</p>
+
+
+<a
+href="{% url 'take-exam' exam.id %}"
+class="btn"
+>
+
+START EXAM
+
+</a>
+
+
+</div>
+
+
+{% endfor %}
+
+
+{% else %}
+
+
+<div class="empty">
+
+<h3>
+    No Exam Available
+</h3>
+
+<p>
+    Your teacher has not published any exam yet.
+</p>
+
+</div>
+
+
+{% endif %}
+
+
+</div>
+
+
+</body>
+
+</html>

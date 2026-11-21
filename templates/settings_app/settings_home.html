@@ -1,0 +1,608 @@
+{% extends "base.html" %}
+
+{% block title %}
+Settings
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container">
+
+<h2 class="mb-4">
+⚙️ School Settings
+</h2>
+
+
+<!-- ================= SUBJECT ================= -->
+
+<div class="card p-4 shadow mb-4">
+
+<h3>📚 Subjects</h3>
+
+<form method="post">
+
+{% csrf_token %}
+
+{{ subject_form.as_p }}
+
+<input type="hidden"
+name="action"
+value="subject_add">
+
+
+<button class="btn btn-success">
+Add Subject
+</button>
+
+</form>
+
+
+<hr>
+
+
+<table class="table table-bordered">
+
+<tr>
+<th>Name</th>
+<th>Code</th>
+<th>Action</th>
+</tr>
+
+
+{% for s in subjects %}
+
+<tr>
+
+<td>{{s.name}}</td>
+
+<td>{{s.code}}</td>
+
+<td>
+
+<form method="post">
+
+{% csrf_token %}
+
+<input type="hidden"
+name="action"
+value="subject_delete">
+
+
+<input type="hidden"
+name="subject_id"
+value="{{s.id}}">
+
+
+<button class="btn btn-danger btn-sm">
+Delete
+</button>
+
+</form>
+
+</td>
+
+</tr>
+
+
+{% empty %}
+
+<tr>
+<td colspan="3">
+No Subject
+</td>
+</tr>
+
+
+{% endfor %}
+
+
+</table>
+
+</div>
+
+
+
+
+
+<!-- ================= ACADEMIC ================= -->
+
+
+<div class="card p-4 shadow mb-4">
+
+
+<h3>
+📅 Academic Year & Semester
+</h3>
+
+
+
+<h5>Add Academic Year</h5>
+
+
+<form method="post">
+
+{% csrf_token %}
+
+{{ academic_year_form.as_p }}
+
+
+<input type="hidden"
+name="action"
+value="academic_year_add">
+
+
+<button class="btn btn-success">
+Add Academic Year
+</button>
+
+
+</form>
+
+
+<hr>
+
+
+
+<h5>Current Semester</h5>
+
+
+<form method="post">
+
+{% csrf_token %}
+
+{{ academic_form.as_p }}
+
+
+<input type="hidden"
+name="action"
+value="academic_save">
+
+
+<button class="btn btn-primary">
+Save Semester
+</button>
+
+
+</form>
+
+
+<hr>
+
+
+
+<table class="table table-bordered">
+
+
+<tr>
+
+<th>Year</th>
+<th>Start</th>
+<th>End</th>
+<th>Status</th>
+
+</tr>
+
+
+
+{% for y in academic_years %}
+
+
+<tr>
+
+<td>
+{{y.name}}
+</td>
+
+
+<td>
+{{y.start_date}}
+</td>
+
+
+<td>
+{{y.end_date}}
+</td>
+
+
+<td>
+
+{% if y.is_current %}
+
+✅ Active
+
+{% else %}
+
+Old
+
+{% endif %}
+
+
+</td>
+
+
+</tr>
+
+
+{% empty %}
+
+
+<tr>
+
+<td colspan="4">
+
+No Academic Year
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</table>
+
+
+
+</div>
+
+
+
+
+
+<!-- ================= GRADE ================= -->
+
+
+<div class="card p-4 shadow mb-4">
+
+
+<h3>
+🎓 Grade Management
+</h3>
+
+
+<form method="post">
+
+{% csrf_token %}
+
+
+{{grade_form.as_p}}
+
+
+<input type="hidden"
+name="action"
+value="grade_add">
+
+
+<button class="btn btn-success">
+Add Grade
+</button>
+
+
+</form>
+
+
+
+<hr>
+
+
+<table class="table table-bordered">
+
+
+<tr>
+
+<th>Grade</th>
+<th>Action</th>
+
+</tr>
+
+
+
+{% for g in grades %}
+
+
+<tr>
+
+<td>
+{{g.name}}
+</td>
+
+
+<td>
+
+
+<form method="post">
+
+{% csrf_token %}
+
+
+<input type="hidden"
+name="action"
+value="grade_delete">
+
+
+<input type="hidden"
+name="grade_id"
+value="{{g.id}}">
+
+
+<button class="btn btn-danger btn-sm">
+Delete
+</button>
+
+
+</form>
+
+
+</td>
+
+
+</tr>
+
+
+{% empty %}
+
+<tr>
+
+<td colspan="2">
+No Grade
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+
+</table>
+
+
+</div>
+
+
+
+
+
+
+
+<!-- ================= CLASSROOM ================= -->
+
+
+<div class="card p-4 shadow mb-4">
+
+
+<h3>
+🏫 Section / Classroom
+</h3>
+
+
+
+<form method="post">
+
+
+{% csrf_token %}
+
+
+{{classroom_form.as_p}}
+
+
+
+<input type="hidden"
+name="action"
+value="classroom_add">
+
+
+
+<button class="btn btn-success">
+
+Add Class
+
+</button>
+
+
+</form>
+
+
+<hr>
+
+
+<table class="table table-bordered">
+
+
+<tr>
+
+<th>Grade</th>
+<th>Name</th>
+<th>Section</th>
+<th>Action</th>
+
+</tr>
+
+
+
+{% for c in classrooms %}
+
+
+
+<tr>
+
+
+<td>
+{{c.grade}}
+</td>
+
+
+<td>
+{{c.name}}
+</td>
+
+
+<td>
+{{c.section}}
+</td>
+
+
+
+<td>
+
+
+<form method="post">
+
+
+{% csrf_token %}
+
+
+<input type="hidden"
+name="action"
+value="classroom_delete">
+
+
+
+<input type="hidden"
+name="classroom_id"
+value="{{c.id}}">
+
+
+
+<button class="btn btn-danger btn-sm">
+
+Delete
+
+</button>
+
+
+
+</form>
+
+
+</td>
+
+
+</tr>
+
+
+
+{% empty %}
+
+
+<tr>
+
+<td colspan="4">
+
+No Classroom
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+
+</table>
+
+
+</div>
+
+
+
+
+
+
+
+<!-- ================= SCHOOL ================= -->
+
+
+<div class="card p-4 shadow mb-4">
+
+
+<h3>
+🏫 School Information
+</h3>
+
+
+
+<form method="post"
+enctype="multipart/form-data">
+
+
+{% csrf_token %}
+
+
+{{school_form.as_p}}
+
+<p class="text-muted small">The fields <b>Document header</b>, <b>Document subheader</b> and <b>Document footer</b> are stored in the database and are applied automatically to professional planning/report PDFs.</p>
+
+<input type="hidden"
+name="action"
+value="school_save">
+
+
+<button class="btn btn-primary">
+
+Save School
+
+</button>
+
+
+</form>
+
+
+</div>
+
+
+
+
+
+
+
+
+<!-- ================= FORMULA ================= -->
+
+
+<div class="card p-4 shadow mb-4">
+
+
+<h3>
+📊 Result Formula
+</h3>
+
+
+
+<form method="post">
+
+
+{% csrf_token %}
+
+
+{{formula_form.as_p}}
+
+
+
+<input type="hidden"
+name="action"
+value="formula_save">
+
+
+
+<button class="btn btn-primary">
+
+Save Formula
+
+</button>
+
+
+</form>
+
+
+</div>
+
+
+
+</div>
+
+
+{% endblock %}

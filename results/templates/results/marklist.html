@@ -1,0 +1,994 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    background:#fff;
+}
+
+
+/* HEADER */
+
+.mark-header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+
+.mark-header h2{
+    margin:5px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+
+.mark-header h3{
+    margin:8px;
+    font-size:18px;
+}
+
+
+/* INFO */
+
+.info-table{
+
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:15px;
+
+}
+
+
+.info-table td{
+
+    padding:6px;
+
+    font-size:14px;
+
+}
+
+
+
+/* MARK TABLE */
+
+.mark-table{
+
+    width:100%;
+    border-collapse:collapse;
+
+}
+
+
+.mark-table th{
+
+    background:#e8e8e8;
+
+    border:1px solid #000;
+
+    padding:6px;
+
+    text-align:center;
+
+    font-size:12px;
+
+}
+
+
+.mark-table td{
+
+    border:1px solid #000;
+
+    padding:4px;
+
+    text-align:center;
+
+    font-size:12px;
+
+}
+
+
+.name{
+
+    text-align:left !important;
+
+    width:220px;
+
+}
+
+
+
+/* INPUT */
+
+.mark-table input[type="number"]{
+
+    width:50px;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    text-align:center;
+
+    font-size:12px;
+
+}
+
+
+
+/* BUTTON AREA */
+
+.no-print{
+
+    margin-top:20px;
+
+    text-align:center;
+
+}
+
+
+
+.action-buttons{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+}
+
+
+
+.action-buttons button{
+
+    padding:8px 18px;
+
+    border:none;
+
+    border-radius:5px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+}
+
+
+
+.save-btn{
+
+    background:#28a745;
+
+    color:white;
+
+}
+
+
+.submit-btn{
+
+    background:#007bff;
+
+    color:white;
+
+}
+
+
+.delete-btn{
+
+    background:#dc3545;
+
+    color:white;
+
+}
+
+
+.print-btn{
+
+    background:#343a40;
+
+    color:white;
+
+}
+
+
+
+/* FOOTER */
+
+
+.footer{
+
+    margin-top:60px;
+
+}
+
+
+
+.footer table{
+
+    width:100%;
+
+}
+
+
+
+.footer td{
+
+    text-align:center;
+
+    height:100px;
+
+}
+
+
+
+/* PRINT */
+
+
+@media print{
+
+
+.no-print{
+
+    display:none !important;
+
+}
+
+
+
+.mark-table th{
+
+    background:#ddd !important;
+
+}
+
+
+
+body{
+
+    background:white;
+
+}
+
+
+
+@page{
+
+    size:landscape;
+
+    margin:10mm;
+
+}
+
+
+
+}
+
+
+
+</style>
+
+
+
+<!-- HEADER -->
+
+<div class="mark-header">
+
+
+{% if school_name %}
+
+<h2>
+
+{{ school_name }}
+
+</h2>
+
+{% endif %}
+
+
+
+{% if teacher_name %}
+
+{% endif %}
+
+
+
+<h3>
+
+STUDENT MARK LIST
+
+</h3>
+
+
+
+</div>
+
+
+
+
+
+<!-- INFORMATION -->
+
+
+<table class="info-table">
+
+
+<tr>
+
+
+<td>
+
+<b>Academic Year:</b>
+
+{{ academic_year.name }}
+
+</td>
+
+
+
+<td>
+
+<b>Semester:</b>
+
+{{ semester }}
+
+</td>
+
+
+
+</tr>
+
+
+
+<tr>
+
+
+<td>
+
+<b>Grade:</b>
+
+{{ classroom.grade.name }}
+
+</td>
+
+
+
+<td>
+
+<b>Section:</b>
+
+{{ classroom.name }}
+
+</td>
+
+
+
+</tr>
+
+
+
+
+<tr>
+
+
+<td>
+
+<b>Subject:</b>
+
+{{ subject.name }}
+
+</td>
+
+
+
+<td>
+
+<b>Teacher:</b>
+
+{{ teacher_name }}
+
+</td>
+
+
+
+</tr>
+
+
+</table>
+
+
+
+
+
+<form method="POST">
+
+{% csrf_token %}
+<!-- MARK TABLE -->
+
+<table class="mark-table">
+
+
+<thead>
+
+<tr>
+
+<th>No</th>
+
+<th>Full Name</th>
+
+<th>Sex</th>
+
+<th>Age</th>
+
+<th>Test 1</th>
+
+<th>Test 2</th>
+
+<th>Quiz</th>
+
+<th>Assignment 1</th>
+
+<th>Assignment 2</th>
+
+<th>Mid</th>
+
+<th>CA Total</th>
+
+<th>Final</th>
+
+<th>Total</th>
+
+
+</tr>
+
+</thead>
+
+
+
+
+<tbody>
+
+
+{% for student in students %}
+
+
+<tr>
+
+
+<td>
+
+{{ forloop.counter }}
+
+</td>
+
+
+
+
+<td class="name">
+
+{{ student.full_name }}
+
+</td>
+
+
+
+
+<td>
+
+{{ student.gender }}
+
+</td>
+
+
+
+
+<td>
+
+{{ student.age }}
+
+</td>
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="test1_{{ student.id }}"
+value="{{ student.mark_test1|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="test2_{{ student.id }}"
+value="{{ student.mark_test2|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="quiz_{{ student.id }}"
+value="{{ student.mark_quiz|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="assignment1_{{ student.id }}"
+value="{{ student.mark_assignment1|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="assignment2_{{ student.id }}"
+value="{{ student.mark_assignment2|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="mid_{{ student.id }}"
+value="{{ student.mark_mid|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input
+type="number"
+readonly
+id="ca_{{ student.id }}"
+value="{{ student.ca_total|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input 
+type="number"
+min="0"
+name="final_{{ student.id }}"
+value="{{ student.mark_final|default:0 }}"
+>
+
+</td>
+
+
+
+
+
+<td>
+
+<input
+type="number"
+readonly
+id="total_{{ student.id }}"
+value="{{ student.mark_total|default:0 }}"
+>
+
+</td>
+
+
+
+</tr>
+
+
+
+{% empty %}
+
+
+<tr>
+
+<td colspan="13">
+
+No Students Found
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+
+</tbody>
+
+
+</table>
+<!-- BUTTONS -->
+
+<div class="no-print">
+
+<div class="action-buttons">
+
+
+<button 
+class="save-btn"
+type="submit"
+name="action"
+value="save">
+
+SAVE
+
+</button>
+
+
+
+<button
+class="submit-btn"
+type="submit"
+name="action"
+value="submit">
+
+SUBMIT & TRANSFER
+
+</button>
+
+
+
+<button
+class="delete-btn"
+type="submit"
+name="action"
+value="delete">
+
+DELETE
+
+</button>
+
+
+
+<button
+class="print-btn"
+type="button"
+onclick="window.print()">
+
+PRINT
+
+</button>
+
+<a href="{% url 'download_marklist' %}" style="text-decoration:none;">
+
+<button
+type="button"
+class="print-btn">
+
+DOWNLOAD PDF
+
+</button>
+
+</a>
+</div>
+
+</div>
+
+
+
+</form>
+
+
+
+
+<!-- FOOTER -->
+
+<div class="footer">
+
+
+<table>
+
+
+<tr>
+
+
+
+<td>
+
+
+<b>
+Subject Teacher
+</b>
+
+
+<br><br>
+
+
+{% if teacher_name %}
+
+<strong>
+{{ teacher_name }}
+</strong>
+
+{% endif %}
+
+
+<br><br>
+
+
+Signature ___________
+
+</td>
+
+
+
+
+
+<td>
+
+
+<b>
+Department Head
+</b>
+
+
+<br><br>
+
+
+{% if department_head %}
+
+<strong>
+{{ department_head }}
+</strong>
+
+{% endif %}
+
+
+<br><br>
+
+
+Signature ___________
+
+</td>
+
+
+
+
+
+
+<td>
+
+
+<b>
+Principal
+</b>
+
+
+<br><br>
+
+
+{% if principal_name %}
+
+<strong>
+{{ principal_name }}
+</strong>
+
+{% endif %}
+
+
+<br><br>
+
+
+Signature ___________
+
+</td>
+
+
+
+
+</tr>
+
+
+</table>
+
+
+</div>
+
+
+
+
+
+
+<script>
+
+
+function calculate(id){
+
+
+
+let fields=[
+
+"test1",
+
+"test2",
+
+"quiz",
+
+"assignment1",
+
+"assignment2",
+
+"mid"
+
+];
+
+
+
+let ca=0;
+
+
+
+fields.forEach(function(field){
+
+
+let input=document.getElementsByName(
+
+field+"_"+id
+
+)[0];
+
+
+if(input){
+
+ca += Number(input.value) || 0;
+
+}
+
+
+});
+
+
+
+
+let caBox=document.getElementById(
+
+"ca_"+id
+
+);
+
+
+
+if(caBox){
+
+caBox.value=ca;
+
+}
+
+
+
+
+let finalBox=document.getElementsByName(
+
+"final_"+id
+
+)[0];
+
+
+
+let totalBox=document.getElementById(
+
+"total_"+id
+
+);
+
+
+
+if(totalBox){
+
+totalBox.value =
+ca + (Number(finalBox.value)||0);
+
+}
+
+
+
+}
+
+
+
+
+
+
+document
+.querySelectorAll(
+".mark-table input[type='number']"
+)
+.forEach(function(input){
+
+
+
+input.addEventListener(
+
+"input",
+
+function(){
+
+
+if(this.name.includes("_")){
+
+
+let id=this.name.split("_")[1];
+
+
+calculate(id);
+
+
+}
+
+
+}
+
+
+);
+
+
+
+});
+
+
+
+</script>
+
+
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3>School Admin Dashboard</h3>
+
+            <h5 class="mt-4">School Information</h5>
+
+            <p>
+                <strong>School:</strong>
+                {{ school.school_name }}
+            </p>
+
+            <p>
+                <strong>Approval Status:</strong>
+                {{ school.approval_status }}
+            </p>
+
+            <a href="{% url 'settings-home' %}"
+               class="btn btn-primary mt-3">
+                <i class="bi bi-gear-fill"></i>
+                Manage School Settings
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

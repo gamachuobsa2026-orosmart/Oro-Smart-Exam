@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>
+Student Exam Result
+</title>
+
+
+<style>
+
+body{
+
+    font-family:Arial;
+    background:#f5f5f5;
+    padding:20px;
+
+}
+
+
+.container{
+
+    width:90%;
+    margin:auto;
+
+}
+
+
+.card{
+
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 2px 5px #ccc;
+
+}
+
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+
+}
+
+
+th,td{
+
+    border:1px solid black;
+    padding:10px;
+    text-align:center;
+
+}
+
+
+th{
+
+    background:#ddd;
+
+}
+
+
+.btn{
+
+    display:inline-block;
+    padding:10px 15px;
+    margin:5px;
+    background:#007bff;
+    color:white;
+    text-decoration:none;
+    border-radius:5px;
+
+}
+
+
+.print{
+
+    background:green;
+
+}
+
+
+.delete{
+
+    background:red;
+
+}
+
+
+@media print{
+
+
+.no-print{
+
+    display:none;
+
+}
+
+
+body{
+
+    background:white;
+
+}
+
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<div class="no-print">
+
+
+<a href="javascript:history.back()"
+class="btn">
+
+BACK
+
+</a>
+
+
+<button onclick="window.print()"
+class="btn print">
+
+PRINT
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h2 align="center">
+
+Exam Result
+
+</h2>
+
+
+
+<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+{% if result.student.student_profile.photo %}<img src="{{ result.student.student_profile.photo.url }}" alt="Student photo" style="width:110px;height:135px;object-fit:cover;border:1px solid #ccc;border-radius:8px;">{% endif %}
+<div>
+<p>
+
+Student Name:
+
+<b>
+
+{{ result.student.get_full_name }}
+
+</b>
+
+</p>
+</div>
+</div>
+
+
+<p>
+
+Exam:
+
+<b>
+
+{{ result.exam.title }}
+
+</b>
+
+</p>
+
+
+
+<table>
+
+
+<tr>
+
+<th>
+Total Mark
+</th>
+
+
+<th>
+Percentage
+</th>
+
+
+<th>
+Grade
+</th>
+
+
+<th>
+Status
+</th>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+
+{{ result.total_mark }}
+
+</td>
+
+
+<td>
+
+{{ result.percentage }}
+
+%
+
+</td>
+
+
+<td>
+
+{{ result.grade }}
+
+</td>
+
+
+<td>
+
+{{ result.status }}
+
+</td>
+
+
+</tr>
+
+
+</table>
+
+
+
+<br>
+
+
+<div class="no-print">
+
+
+<a href="{% url 'certificate-pdf' result.id %}" class="btn">CERTIFICATE PDF</a>
+
+<a
+href="{% url 'download-result-pdf' result.id %}"
+class="btn">
+
+DOWNLOAD PDF
+
+</a>
+<form 
+method="POST"
+action="{% url 'delete-result' result.id %}"
+class="no-print">
+
+{% csrf_token %}
+
+<button 
+type="submit"
+class="btn delete">
+
+DELETE RESULT
+
+</button>
+
+</form>
+
+</div>
+
+
+
+</div>
+
+
+</div>
+
+
+
+</body>
+
+</html>

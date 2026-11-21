@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Annual Lesson Plan</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    padding:20px;
+    background:#f5f5f5;
+    color:#222
+}
+.container{
+    max-width:1500px;
+    margin:auto;
+    background:white;
+    padding:22px
+}
+h1{text-align:center;margin:0 0 20px}
+h2{margin-top:25px}
+.form-box{
+    border:1px solid #aaa;
+    padding:18px;
+    margin-bottom:25px;
+    background:#fafafa
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px
+}
+.field{display:flex;flex-direction:column}
+.field label{
+    font-weight:bold;
+    margin-bottom:5px
+}
+input,select,textarea{
+    width:100%;
+    padding:9px;
+    border:1px solid #888;
+    border-radius:4px;
+    font-size:14px
+}
+textarea{min-height:80px}
+.file-box{
+    border:1px dashed #777;
+    padding:12px;
+    background:white
+}
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:18px
+}
+button,.btn{
+    border:0;
+    padding:10px 18px;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+    text-decoration:none;
+    display:inline-block
+}
+.generate{background:#1976d2;color:white}
+.save{background:#2e7d32;color:white}
+.print{background:#555;color:white}
+.pdf{background:#c62828;color:white}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    font-size:12px
+}
+th,td{
+    border:1px solid #555;
+    padding:7px 5px;
+    vertical-align:top
+}
+th{
+    background:#eee;
+    text-align:center;
+    font-weight:bold
+}
+.center{text-align:center}
+.header-info{
+    border-bottom:2px solid #333;
+    padding-bottom:12px
+}
+.objectives-list{
+    padding-left:20px;
+    white-space:pre-wrap
+}
+.signatures{
+    margin-top:35px;
+    display:flex;
+    justify-content:space-between
+}
+.sig-box{width:30%}
+
+@media(max-width:900px){
+    .grid{grid-template-columns:1fr}
+    body{padding:8px}
+    .container{padding:10px}
+    table{font-size:10px}
+    th,td{padding:5px 3px}
+}
+
+@media print{
+    .form-box,.buttons{display:none!important}
+    body{background:white;padding:0}
+    .container{padding:0}
+    table{font-size:9px}
+}
+</style>
+<style id="annual-plan-table-style">
+
+/* Center Semester through Period columns */
+.annual-plan-table th:nth-child(1),
+.annual-plan-table td:nth-child(1),
+.annual-plan-table th:nth-child(2),
+.annual-plan-table td:nth-child(2),
+.annual-plan-table th:nth-child(3),
+.annual-plan-table td:nth-child(3),
+.annual-plan-table th:nth-child(4),
+.annual-plan-table td:nth-child(4),
+.annual-plan-table th:nth-child(5),
+.annual-plan-table td:nth-child(5),
+.annual-plan-table th:nth-child(6),
+.annual-plan-table td:nth-child(6),
+.annual-plan-table th:nth-child(7),
+.annual-plan-table td:nth-child(7),
+.annual-plan-table th:nth-child(8),
+.annual-plan-table td:nth-child(8),
+.annual-plan-table th:nth-child(9),
+.annual-plan-table td:nth-child(9) {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+
+
+/* =========================================================
+   ANNUAL LESSON PLAN TABLE
+   Screen: horizontal scrolling
+   Print/PDF: A3 landscape
+   ========================================================= */
+
+.annual-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 15px;
+    border: 1px solid #999;
+    background: #fff;
+}
+
+
+.annual-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    margin: 0;
+    padding: 0;
+}
+
+.annual-plan-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 1100px;
+    table-layout: fixed !important;
+    border-collapse: collapse;
+    margin: 0 !important;
+}
+
+.annual-plan-table th,
+.annual-plan-table td {
+    box-sizing: border-box;
+    padding: 4px 3px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+}
+
+.annual-plan-table th {
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.15;
+}
+
+.annual-plan-table td {
+    font-size: 9px;
+    line-height: 1.2;
+}
+
+/* 13 columns */
+.annual-plan-table th:nth-child(1),
+.annual-plan-table td:nth-child(1) { width: 4%; }
+
+.annual-plan-table th:nth-child(2),
+.annual-plan-table td:nth-child(2) { width: 6%; }
+
+.annual-plan-table th:nth-child(3),
+.annual-plan-table td:nth-child(3) { width: 5%; }
+
+.annual-plan-table th:nth-child(4),
+.annual-plan-table td:nth-child(4) { width: 8%; }
+
+.annual-plan-table th:nth-child(5),
+.annual-plan-table td:nth-child(5) { width: 6%; }
+
+.annual-plan-table th:nth-child(6),
+.annual-plan-table td:nth-child(6) { width: 13%; }
+
+.annual-plan-table th:nth-child(7),
+.annual-plan-table td:nth-child(7) { width: 13%; }
+
+.annual-plan-table th:nth-child(8),
+.annual-plan-table td:nth-child(8) { width: 5%; }
+
+.annual-plan-table th:nth-child(9),
+.annual-plan-table td:nth-child(9) { width: 12%; }
+
+.annual-plan-table th:nth-child(10),
+.annual-plan-table td:nth-child(10) { width: 5%; }
+
+.annual-plan-table th:nth-child(11),
+.annual-plan-table td:nth-child(11) { width: 8%; }
+
+.annual-plan-table th:nth-child(12),
+.annual-plan-table td:nth-child(12) { width: 7%; }
+
+.annual-plan-table th:nth-child(13),
+.annual-plan-table td:nth-child(13) { width: 8%; }
+
+.annual-plan-table thead {
+    display: table-header-group;
+}
+
+.annual-plan-table tr {
+    page-break-inside: avoid;
+}
+
+.annual-plan-table .empty-row td {
+    width: 100% !important;
+}
+
+</style>
+
+<style>
+.annual-plan-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 11px;
+}
+
+.annual-plan-table th,
+.annual-plan-table td {
+    box-sizing: border-box;
+    padding: 5px 4px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+}
+
+.annual-plan-table th:nth-child(1),
+.annual-plan-table td:nth-child(1) { width: 5%; }
+
+.annual-plan-table th:nth-child(2),
+.annual-plan-table td:nth-child(2) { width: 7%; }
+
+.annual-plan-table th:nth-child(3),
+.annual-plan-table td:nth-child(3) { width: 5%; }
+
+.annual-plan-table th:nth-child(4),
+.annual-plan-table td:nth-child(4) { width: 9%; }
+
+.annual-plan-table th:nth-child(5),
+.annual-plan-table td:nth-child(5) { width: 7%; }
+
+.annual-plan-table th:nth-child(6),
+.annual-plan-table td:nth-child(6) { width: 15%; }
+
+.annual-plan-table th:nth-child(7),
+.annual-plan-table td:nth-child(7) { width: 6%; }
+
+.annual-plan-table th:nth-child(8),
+.annual-plan-table td:nth-child(8) { width: 13%; }
+
+.annual-plan-table th:nth-child(9),
+.annual-plan-table td:nth-child(9) { width: 10%; }
+
+.annual-plan-table th:nth-child(10),
+.annual-plan-table td:nth-child(10) { width: 9%; }
+
+.annual-plan-table th:nth-child(11),
+.annual-plan-table td:nth-child(11) { width: 8%; }
+
+.annual-plan-table th:nth-child(12),
+.annual-plan-table td:nth-child(12) { width: 6%; }
+
+.annual-plan-table td {
+    line-height: 1.25;
+}
+
+.annual-plan-table .empty-row td {
+    width: 100% !important;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ANNUAL LESSON PLAN</h1>
+
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="form-box">
+
+<h2>Annual Lesson Plan Information</h2>
+
+<div class="grid">
+
+<div class="field">
+<label>School Name</label>
+<input type="text"
+       name="school_name"
+       value="{{ plan.school_name|default:'' }}"
+       placeholder="Enter school name">
+</div>
+
+<div class="field">
+<label>Teacher</label>
+<input type="text"
+       value="{{ plan.teacher_name|default:request.user.username }}"
+       readonly>
+</div>
+
+<div class="field">
+<label>Subject</label>
+<select name="subject" required>
+<option value="">-- Select Subject --</option>
+{% for subject in subjects %}
+<option value="{{ subject.id }}"
+{% if plan.subject_id|stringformat:"s" == subject.id|stringformat:"s" %}
+selected
+{% endif %}>
+{{ subject.name }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="field">
+<label>Class / Grade</label>
+<div class="row g-3">
+
+    <div class="col-md-6">
+        <label class="form-label">Grade</label>
+        <select name="grade" id="annualGrade" class="form-select" required>
+            <option value="">-- Select Grade --</option>
+
+            {% regroup classrooms by grade as grade_groups %}
+            {% for group in grade_groups %}
+                {% if group.grouper %}
+                    <option value="{{ group.grouper.id }}"
+                        {% if plan.grade|stringformat:"s" == group.grouper.name|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        Grade {{ group.grouper.name }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Class / Section</label>
+        <select name="classroom"
+                id="annualClassroom"
+                class="form-select"
+                required>
+
+            <option value="">-- Select Section --</option>
+
+            {% for classroom in classrooms %}
+                {% if classroom.grade %}
+                    <option value="{{ classroom.id }}"
+                            data-grade="{{ classroom.grade.id }}"
+                            {% if plan.classroom_id|stringformat:"s" == classroom.id|stringformat:"s" %}
+                                selected
+                            {% endif %}>
+                        Section {{ classroom.name }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+
+        </select>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const grade = document.getElementById("annualGrade");
+    const classroom = document.getElementById("annualClassroom");
+
+    if (!grade || !classroom) return;
+
+    function filterSections() {
+        const gradeId = grade.value;
+
+        Array.from(classroom.options).forEach(function (option) {
+            if (!option.value) return;
+
+            const match = option.dataset.grade === gradeId;
+
+            option.hidden = !match;
+            option.disabled = !match;
+        });
+    }
+
+    grade.addEventListener("change", function () {
+        classroom.value = "";
+        filterSections();
+    });
+
+    filterSections();
+})();
+</script>
+</div>
+
+<div class="field">
+<label>Academic Year</label>
+<input type="text"
+       name="academic_year"
+       value="{{ plan.academic_year|default:'' }}"
+       placeholder="Academic year">
+
+<div class="row" style="margin-top:12px;">
+    <div class="col-md-6">
+        <label for="semester1_start"><strong>Semester I Start Date</strong></label>
+        
+<div class="ethiopian-date-picker" data-date-name="semester1_start" style="margin:8px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:4px;">
+        Semester I Start Date (Ethiopian Calendar)
+    </label>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <select class="ec-year" style="min-width:95px;" required>
+            <option value="">Year</option>
+        </select>
+
+        <select class="ec-month" style="min-width:180px;" required>
+            <option value="">Month</option>
+            
+<option value="1">September</option>
+<option value="2">October</option>
+<option value="3">November</option>
+<option value="4">December</option>
+<option value="5">January</option>
+<option value="6">February</option>
+<option value="7">March</option>
+<option value="8">April</option>
+<option value="9">May</option>
+<option value="10">June</option>
+<option value="11">July</option>
+<option value="12">August</option>
+<option value="13">September</option>
+
+        </select>
+
+        <select class="ec-day" style="min-width:75px;" required>
+            <option value="">Day</option>
+            <option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+        </select>
+    </div>
+
+    <input
+        type="hidden"
+        name="semester1_start"
+        class="ec-gregorian-value"
+        value="{{ plan.semester1_start|default:'' }}"
+    >
+</div>
+
+    </div>
+
+    <div class="col-md-6">
+        <label for="semester1_end"><strong>Semester I End Date</strong></label>
+        
+<div class="ethiopian-date-picker" data-date-name="semester1_end" style="margin:8px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:4px;">
+        Semester I End Date (Ethiopian Calendar)
+    </label>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <select class="ec-year" style="min-width:95px;" required>
+            <option value="">Year</option>
+        </select>
+
+        <select class="ec-month" style="min-width:180px;" required>
+            <option value="">Month</option>
+            
+<option value="1">September</option>
+<option value="2">October</option>
+<option value="3">November</option>
+<option value="4">December</option>
+<option value="5">January</option>
+<option value="6">February</option>
+<option value="7">March</option>
+<option value="8">April</option>
+<option value="9">May</option>
+<option value="10">June</option>
+<option value="11">July</option>
+<option value="12">August</option>
+<option value="13">September</option>
+
+        </select>
+
+        <select class="ec-day" style="min-width:75px;" required>
+            <option value="">Day</option>
+            <option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+        </select>
+    </div>
+
+    <input
+        type="hidden"
+        name="semester1_end"
+        class="ec-gregorian-value"
+        value="{{ plan.semester1_end|default:'' }}"
+    >
+</div>
+
+    </div>
+</div>
+
+<div class="row" style="margin-top:12px;">
+    <div class="col-md-6">
+        <label for="semester2_start"><strong>Semester II Start Date</strong></label>
+        
+<div class="ethiopian-date-picker" data-date-name="semester2_start" style="margin:8px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:4px;">
+        Semester II Start Date (Ethiopian Calendar)
+    </label>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <select class="ec-year" style="min-width:95px;" required>
+            <option value="">Year</option>
+        </select>
+
+        <select class="ec-month" style="min-width:180px;" required>
+            <option value="">Month</option>
+            
+<option value="1">September</option>
+<option value="2">October</option>
+<option value="3">November</option>
+<option value="4">December</option>
+<option value="5">January</option>
+<option value="6">February</option>
+<option value="7">March</option>
+<option value="8">April</option>
+<option value="9">May</option>
+<option value="10">June</option>
+<option value="11">July</option>
+<option value="12">August</option>
+<option value="13">September</option>
+
+        </select>
+
+        <select class="ec-day" style="min-width:75px;" required>
+            <option value="">Day</option>
+            <option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+        </select>
+    </div>
+
+    <input
+        type="hidden"
+        name="semester2_start"
+        class="ec-gregorian-value"
+        value="{{ plan.semester2_start|default:'' }}"
+    >
+</div>
+
+    </div>
+
+    <div class="col-md-6">
+        <label for="semester2_end"><strong>Semester II End Date</strong></label>
+        
+<div class="ethiopian-date-picker" data-date-name="semester2_end" style="margin:8px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:4px;">
+        Semester II End Date (Ethiopian Calendar)
+    </label>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <select class="ec-year" style="min-width:95px;" required>
+            <option value="">Year</option>
+        </select>
+
+        <select class="ec-month" style="min-width:180px;" required>
+            <option value="">Month</option>
+            
+<option value="1">September</option>
+<option value="2">October</option>
+<option value="3">November</option>
+<option value="4">December</option>
+<option value="5">January</option>
+<option value="6">February</option>
+<option value="7">March</option>
+<option value="8">April</option>
+<option value="9">May</option>
+<option value="10">June</option>
+<option value="11">July</option>
+<option value="12">August</option>
+<option value="13">September</option>
+
+        </select>
+
+        <select class="ec-day" style="min-width:75px;" required>
+            <option value="">Day</option>
+            <option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+        </select>
+    </div>
+
+    <input
+        type="hidden"
+        name="semester2_end"
+        class="ec-gregorian-value"
+        value="{{ plan.semester2_end|default:'' }}"
+    >
+</div>
+
+    </div>
+</div>
+
+<div style="margin-top:8px; font-size:13px;">
+    <small>
+        Enter the actual teaching-period boundaries for Semester I and
+        Semester II. Weekends and online public holidays are excluded
+        automatically from the Annual Lesson Plan calendar.
+    </small>
+</div>
+
+</div>
+
+<div class="field">
+<label>Number of Periods in a Year</label>
+<input type="number"
+       name="periods_year"
+       value="{{ plan.periods_year|default:'' }}"
+       min="1">
+</div>
+
+<div class="field">
+<label>Number of Periods in a Week</label>
+<input type="number"
+       name="periods_week"
+       value="{{ plan.periods_week|default:'' }}"
+       min="1">
+</div>
+
+<div class="field">
+<label>Duration of One Period (minutes)</label>
+<input type="number"
+       name="duration"
+       value="{{ plan.duration|default:'45' }}"
+       min="1">
+</div>
+
+<div class="field">
+<label>Topic</label>
+<input type="text"
+       name="topic"
+       value="{{ plan.topic|default:'' }}"
+       placeholder="Annual lesson plan topic">
+</div>
+
+</div>
+
+
+<h2>Annual Curriculum Input</h2>
+
+<div class="calendar-info"
+     style="margin:12px 0;padding:12px;border:1px solid #ccc;border-radius:8px;">
+  <strong>Enter the curriculum topics below.</strong>
+  Add as many rows as required. Unit, Main Topic, Subtopic,
+  Page Interval and Period entered here are authoritative.
+</div>
+
+<div class="form-box" style="margin-top:15px;">
+  <div style="overflow-x:auto;">
+    <table id="annual-input-table"
+           style="width:100%;border-collapse:collapse;min-width:850px;">
+      <thead>
+        <tr>
+          <th style="border:1px solid #999;padding:7px;">No.</th>
+          <th style="border:1px solid #999;padding:7px;">Unit</th>
+          <th style="border:1px solid #999;padding:7px;">
+            Main Topic / Content
+          </th>
+          <th style="border:1px solid #999;padding:7px;">Subtopic</th>
+          <th style="border:1px solid #999;padding:7px;">
+            Page Interval of Subtopic
+          </th>
+          <th style="border:1px solid #999;padding:7px;">Period</th>
+          <th style="border:1px solid #999;padding:7px;">Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="annual-input-body">
+        {% if plan.rows %}
+          {% for row in plan.rows %}
+          <tr>
+            <td class="annual-row-number"
+                style="border:1px solid #999;padding:6px;text-align:center;">
+              {{ forloop.counter }}
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_unit[]"
+                     value="{{ row.unit|default:'' }}"
+                     placeholder="Unit"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_main_topic[]"
+                     value="{{ row.main_topic|default:row.unit_content|default:'' }}"
+                     placeholder="Main Topic / Content"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_subtopic[]"
+                     value="{{ row.subtopic|default:'' }}"
+                     placeholder="Subtopic"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_page[]"
+                     value="{{ row.page_interval|default:row.page|default:'' }}"
+                     placeholder="e.g. 12-15"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;text-align:center;">
+              <input type="number"
+                     name="annual_input_period[]"
+                     value="{{ row.period|default:'' }}"
+                     min="1"
+                     step="1"
+                     placeholder="0"
+                     style="width:80px;padding:7px;text-align:center;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;text-align:center;">
+              <button type="button"
+                      class="annual-remove-row"
+                      onclick="removeAnnualInputRow(this)"
+                      style="padding:6px 10px;">
+                Remove
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td class="annual-row-number"
+                style="border:1px solid #999;padding:6px;text-align:center;">
+              1
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_unit[]"
+                     placeholder="Unit"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_main_topic[]"
+                     placeholder="Main Topic / Content"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_subtopic[]"
+                     placeholder="Subtopic"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;">
+              <input type="text"
+                     name="annual_input_page[]"
+                     placeholder="e.g. 12-15"
+                     style="width:100%;box-sizing:border-box;padding:7px;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;text-align:center;">
+              <input type="number"
+                     name="annual_input_period[]"
+                     min="1"
+                     step="1"
+                     placeholder="0"
+                     style="width:80px;padding:7px;text-align:center;">
+            </td>
+
+            <td style="border:1px solid #999;padding:6px;text-align:center;">
+              <button type="button"
+                      class="annual-remove-row"
+                      onclick="removeAnnualInputRow(this)"
+                      style="padding:6px 10px;">
+                Remove
+              </button>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button type="button"
+            id="annual-add-row"
+            class="generate"
+            style="padding:9px 16px;">
+      + Add Row
+    </button>
+  </div>
+
+  <p style="font-size:12px;margin-top:9px;">
+    Unit, Main Topic / Content, Subtopic, Page Interval and Period
+    entered in this table will be used to generate the Annual Lesson Plan.
+  </p>
+</div>
+
+<div class="calendar-info" style="margin:12px 0;padding:12px;border:1px solid #ccc;border-radius:8px;">
+  <strong>Academic Calendar:</strong>
+  Ethiopian school academic calendar will be discovered dynamically
+  and used to calculate teaching days, Semester, Month, Week and Date.
+  Weekends, holidays, breaks and non-teaching periods are excluded.
+</div>
+
+<h2>General Objectives</h2>
+
+<div class="field">
+<textarea name="general_objectives"
+placeholder="General objectives from the source">{{ plan.general_objectives|default:'' }}</textarea>
+</div>
+
+
+
+<div class="buttons">
+
+<button type="submit"
+        name="generate_plan"
+        value="1"
+        class="generate">
+Generate Annual Plan
+</button>
+
+<label style="display:flex;align-items:center;gap:7px;padding:10px">
+<input type="checkbox"
+       name="generate_ai"
+       value="1"
+       {% if plan.ai_used %}checked{% endif %}>
+Generate AI Pedagogical Fields
+</label>
+
+<button type="submit"
+        name="save_plan"
+        value="1"
+        class="save">
+Save Plan
+</button>
+
+<button type="button"
+        onclick="window.print()"
+        class="print">
+Print
+</button>
+
+{% if plan.id %}
+<a class="btn pdf"
+   href="{% url 'annual-lesson-plan-pdf' plan.id %}">
+Download PDF
+</a>
+{% endif %}
+
+</div>
+
+</div>
+</form>
+
+
+<div class="header-info">
+
+<p>
+<strong>Name of School:</strong>
+{{ plan.school_name|default:"" }}
+</p>
+
+<p>
+<strong>Name of Teacher:</strong>
+{{ plan.teacher_name|default:request.user.get_full_name|default:request.user.username }}
+</p>
+
+<p>
+<strong>Subject:</strong>
+{{ plan.subject|default:"" }}
+</p>
+
+<p>
+<strong>Grade / Class:</strong>
+{{ plan.grade|default:"" }}
+{% if plan.classroom %}
+&nbsp; — &nbsp;{{ plan.classroom }}
+{% endif %}
+</p>
+
+<p>
+<strong>Academic Year:</strong>
+{{ plan.academic_year|default:"" }}
+</p>
+
+<p>
+<strong>Number of periods in a year:</strong>
+{{ plan.periods_year|default:"" }}
+&nbsp; | &nbsp;
+
+<strong>Number of periods in a week:</strong>
+{{ plan.periods_week|default:"" }}
+&nbsp; | &nbsp;
+
+<strong>Duration of one period:</strong>
+{{ plan.duration|default:"" }}
+</p>
+
+{% if plan.general_objectives %}
+<h3 style="text-align:left">General Objectives</h3>
+<div class="objectives-list">
+{{ plan.general_objectives|linebreaksbr }}
+</div>
+{% endif %}
+
+</div>
+
+
+
+<style id="annual-plan-center-required-columns">
+.annual-plan-table th:nth-child(1),
+.annual-plan-table td:nth-child(1),
+.annual-plan-table th:nth-child(2),
+.annual-plan-table td:nth-child(2),
+.annual-plan-table th:nth-child(3),
+.annual-plan-table td:nth-child(3),
+.annual-plan-table th:nth-child(4),
+.annual-plan-table td:nth-child(4),
+.annual-plan-table th:nth-child(5),
+.annual-plan-table td:nth-child(5),
+.annual-plan-table th:nth-child(6),
+.annual-plan-table td:nth-child(6),
+.annual-plan-table th:nth-child(8),
+.annual-plan-table td:nth-child(8),
+.annual-plan-table th:nth-child(9),
+.annual-plan-table td:nth-child(9) {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+</style>
+
+<table class="annual-plan-table" style="width:100%;border-collapse:collapse;">
+    <thead>
+        <tr>
+            <th>Semester</th>
+            <th>Month</th>
+            <th>Week</th>
+            <th>Date</th>
+            <th>Unit / Main Topic</th>
+            <th>Unit Content</th>
+            <th>Subtopic / Contents</th>
+            <th>Page</th>
+            <th>Period</th>
+            <th>Specific Objective</th>
+            <th>Teaching Method</th>
+            <th>Teaching Aid</th>
+            <th>Evaluation</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for row in plan.rows %}
+        <tr>
+            <td class="annual-group-semester">{{ row.semester|default:"-" }}</td>
+            <td class="annual-group-month">{{ row.month|default:"-" }}</td>
+            <td class="annual-group-week">{{ row.week|default:"-" }}</td>
+            <td>{{ row.date|default:"-" }}</td>
+            <td class="annual-group-unit">{{ row.unit|default:"-" }}</td>
+            <td class="annual-group-main-topic">{{ row.unit_content|default:row.main_topic|default:"-" }}</td>
+            <td>{{ row.subtopic|default:"-" }}</td>
+            <td>{{ row.page_interval|default:row.page|default:"-" }}</td>
+            <td>{{ row.period|default:"-" }}</td>
+            <td>{{ row.specific_objective|default:"-" }}</td>
+            <td>{{ row.teaching_method|default:"-" }}</td>
+            <td>{{ row.teaching_aid|default:"-" }}</td>
+            <td>{{ row.evaluation|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="13" style="text-align:center;padding:15px;">
+                No Annual Lesson Plan rows generated yet.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+
+<div class="signatures">
+
+<div class="sig-box">
+<p><strong>Teacher's Name:</strong>
+{{ plan.teacher_name|default:request.user.username }}</p>
+<p>Sign: __________________</p>
+<p>Date: __________________</p>
+</div>
+
+<div class="sig-box">
+<p><strong>H/Dep't Name:</strong> {{ department_head_name|default:"" }}</p>
+<p>Sign: __________________</p>
+<p>Date: __________________</p>
+</div>
+
+<div class="sig-box">
+<p><strong>V/Dir. Name:</strong> {{ vda_name|default:"" }}</p>
+<p>Sign: __________________</p>
+<p>Date: __________________</p>
+</div>
+
+</div>
+
+</div>
+
+
+<script id="annual-input-table-js">
+(function () {
+    function renumberAnnualRows() {
+        var rows = document.querySelectorAll(
+            "#annual-input-body tr"
+        );
+
+        rows.forEach(function (row, index) {
+            var number = row.querySelector(".annual-row-number");
+            if (number) {
+                number.textContent = index + 1;
+            }
+        });
+    }
+
+    window.removeAnnualInputRow = function (button) {
+        var body = document.getElementById("annual-input-body");
+        if (!body) return;
+
+        var rows = body.querySelectorAll("tr");
+
+        if (rows.length <= 1) {
+            alert("At least one curriculum row is required.");
+            return;
+        }
+
+        var row = button.closest("tr");
+        if (row) {
+            row.remove();
+            renumberAnnualRows();
+        }
+    };
+
+    function addAnnualInputRow() {
+        var body = document.getElementById("annual-input-body");
+        if (!body) return;
+
+        var row = document.createElement("tr");
+
+        row.innerHTML = `
+<td class="annual-row-number"
+    style="border:1px solid #999;padding:6px;text-align:center;"></td>
+
+<td style="border:1px solid #999;padding:6px;">
+  <input type="text"
+         name="annual_input_unit[]"
+         placeholder="Unit"
+         style="width:100%;box-sizing:border-box;padding:7px;">
+</td>
+
+<td style="border:1px solid #999;padding:6px;">
+  <input type="text"
+         name="annual_input_main_topic[]"
+         placeholder="Main Topic / Content"
+         style="width:100%;box-sizing:border-box;padding:7px;">
+</td>
+
+<td style="border:1px solid #999;padding:6px;">
+  <input type="text"
+         name="annual_input_subtopic[]"
+         placeholder="Subtopic"
+         style="width:100%;box-sizing:border-box;padding:7px;">
+</td>
+
+<td style="border:1px solid #999;padding:6px;">
+  <input type="text"
+         name="annual_input_page[]"
+         placeholder="e.g. 12-15"
+         style="width:100%;box-sizing:border-box;padding:7px;">
+</td>
+
+<td style="border:1px solid #999;padding:6px;text-align:center;">
+  <input type="number"
+         name="annual_input_period[]"
+         min="1"
+         step="1"
+         placeholder="0"
+         style="width:80px;padding:7px;text-align:center;">
+</td>
+
+<td style="border:1px solid #999;padding:6px;text-align:center;">
+  <button type="button"
+          class="annual-remove-row"
+          onclick="removeAnnualInputRow(this)"
+          style="padding:6px 10px;">
+    Remove
+  </button>
+</td>
+`;
+
+        body.appendChild(row);
+        renumberAnnualRows();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var addButton = document.getElementById("annual-add-row");
+
+        if (addButton) {
+            addButton.addEventListener("click", addAnnualInputRow);
+        }
+
+        renumberAnnualRows();
+    });
+})();
+</script>
+
+
+
+<script id="annual-sem-month-week-grouping">
+(function () {
+    "use strict";
+
+    function normalize(value) {
+        return (value || "")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function formatUnit(value) {
+        value = normalize(value);
+
+        if (!value || value === "-") {
+            return value || "-";
+        }
+
+        /*
+         * If backend gives:
+         *   1
+         *   Unit 1
+         *   unit 1
+         * all are displayed as:
+         *   Unit 1
+         */
+        if (/^unit\s+/i.test(value)) {
+            return value.replace(/^unit\s+/i, "Unit ");
+        }
+
+        if (/^\d+$/.test(value)) {
+            return "Unit " + value;
+        }
+
+        return value;
+    }
+
+    function applyAnnualGrouping() {
+
+        document.querySelectorAll("table").forEach(function (table) {
+
+            const rows = Array.from(
+                table.querySelectorAll("tbody tr")
+            );
+
+            if (!rows.length) {
+                return;
+            }
+
+            /*
+             * Save the original values BEFORE any rowspan cell
+             * is removed. This is important because after Semester
+             * is merged, later rows no longer contain a Semester cell.
+             */
+            const values = {};
+
+            const groupingClasses = [
+                "annual-group-semester",
+                "annual-group-month",
+                "annual-group-week",
+                "annual-group-unit",
+                "annual-group-main-topic"
+            ];
+
+            groupingClasses.forEach(function (className) {
+                values[className] = rows.map(function (row) {
+                    const cell = row.querySelector("." + className);
+                    return cell ? normalize(cell.textContent) : "";
+                });
+            });
+
+            /*
+             * Display Unit as "Unit 1", "Unit 2", ...
+             */
+            rows.forEach(function (row, index) {
+                const cell = row.querySelector(".annual-group-unit");
+                if (cell) {
+                    const formatted = formatUnit(cell.textContent);
+                    cell.textContent = formatted;
+                    values["annual-group-unit"][index] = formatted;
+                }
+            });
+
+            function sameParent(index1, index2, parents) {
+                for (const parent of parents) {
+                    if (
+                        values[parent][index1] !==
+                        values[parent][index2]
+                    ) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            function groupColumn(className, parents) {
+
+                let i = 0;
+
+                while (i < rows.length) {
+
+                    const firstCell =
+                        rows[i].querySelector("." + className);
+
+                    if (!firstCell) {
+                        i++;
+                        continue;
+                    }
+
+                    const value =
+                        values[className][i];
+
+                    if (!value || value === "-") {
+                        i++;
+                        continue;
+                    }
+
+                    let span = 1;
+
+                    for (
+                        let j = i + 1;
+                        j < rows.length;
+                        j++
+                    ) {
+
+                        if (
+                            values[className][j] !== value
+                        ) {
+                            break;
+                        }
+
+                        if (
+                            !sameParent(i, j, parents)
+                        ) {
+                            break;
+                        }
+
+                        span++;
+                    }
+
+                    if (span > 1) {
+
+                        firstCell.rowSpan = span;
+
+                        for (
+                            let j = i + 1;
+                            j < i + span;
+                            j++
+                        ) {
+                            const duplicate =
+                                rows[j].querySelector(
+                                    "." + className
+                                );
+
+                            if (duplicate) {
+                                duplicate.remove();
+                            }
+                        }
+                    }
+
+                    i += span;
+                }
+            }
+
+            /*
+             * 1. Semester
+             */
+            groupColumn(
+                "annual-group-semester",
+                []
+            );
+
+            /*
+             * 2. Month
+             * Same Month is merged only inside the same Semester.
+             */
+            groupColumn(
+                "annual-group-month",
+                [
+                    "annual-group-semester"
+                ]
+            );
+
+            /*
+             * 3. Week
+             * Same Week is merged only inside the same
+             * Semester + Month.
+             */
+            groupColumn(
+                "annual-group-week",
+                [
+                    "annual-group-semester",
+                    "annual-group-month"
+                ]
+            );
+
+            /*
+             * 4. Unit
+             *
+             * One Unit cell contains all consecutive rows
+             * belonging to that Unit, even when the Unit
+             * continues into another week/month.
+             */
+            groupColumn(
+                "annual-group-unit",
+                []
+            );
+
+            /*
+             * 5. Main Topic
+             *
+             * Main Topic belongs to its Unit.
+             * Therefore it is merged only when both Unit
+             * and Main Topic are the same.
+             */
+            groupColumn(
+                "annual-group-main-topic",
+                [
+                    "annual-group-unit"
+                ]
+            );
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            applyAnnualGrouping
+        );
+    } else {
+        applyAnnualGrouping();
+    }
+
+})();
+</script>
+
+</body>
+</html>
+
+
+<!-- ETHIOPIAN_DATE_SELECTOR_V1 -->
+
+<script>
+/* =========================================================
+   ANNUAL SAVE vs GENERATE VALIDATION
+   ---------------------------------------------------------
+   Generate:
+       semester dates remain required.
+
+   Save:
+       semester date controls are temporarily disabled so
+       the browser does not ask for the dates again.
+   ========================================================= */
+(function () {
+    var form = document.querySelector("form");
+    if (!form) return;
+
+    form.addEventListener("click", function (event) {
+        var button = event.target.closest("button[name='save_plan']");
+        if (!button) return;
+
+        document.querySelectorAll(
+            ".ethiopian-date-picker .ec-year, " +
+            ".ethiopian-date-picker .ec-month, " +
+            ".ethiopian-date-picker .ec-day"
+        ).forEach(function (el) {
+            el.dataset.annualSaveDisabled = "1";
+            el.disabled = true;
+        });
+    }, true);
+})();
+</script>
+
+<script>
+(function () {
+    "use strict";
+
+    function gregorianDateForEthiopianYearStart(ey) {
+        /*
+         * Ethiopian year 2019 begins on Gregorian 2026-09-11.
+         * If the previous Ethiopian year was a leap year
+         * ((ey - 1) % 4 === 3), the new year starts one day later.
+         */
+        var gy = ey + 7;
+        var d = new Date(Date.UTC(gy, 8, 11));
+
+        if (((ey - 1) % 4) === 3) {
+            d.setUTCDate(d.getUTCDate() + 1);
+        }
+
+        return d;
+    }
+
+    function isPagumeLeapYear(ey) {
+        return (ey % 4) === 3;
+    }
+
+    function daysBeforeEthiopianMonth(month) {
+        if (month <= 12) {
+            return (month - 1) * 30;
+        }
+
+        return 360;
+    }
+
+    function ethiopianToGregorian(ey, em, ed) {
+        var start = gregorianDateForEthiopianYearStart(ey);
+
+        var offset =
+            daysBeforeEthiopianMonth(em) +
+            (ed - 1);
+
+        var g = new Date(start.getTime());
+        g.setUTCDate(g.getUTCDate() + offset);
+
+        function pad(n) {
+            return String(n).padStart(2, "0");
+        }
+
+        return (
+            g.getUTCFullYear() + "-" +
+            pad(g.getUTCMonth() + 1) + "-" +
+            pad(g.getUTCDate())
+        );
+    }
+
+    function currentEthiopianYear() {
+        var now = new Date();
+
+        var gy = now.getFullYear();
+        var start = new Date(gy, 8, 11);
+
+        if (now >= start) {
+            return gy - 7;
+        }
+
+        return gy - 8;
+    }
+
+    function fillYears(select) {
+        if (!select || select.options.length > 1) {
+            return;
+        }
+
+        var current = currentEthiopianYear();
+
+        for (var y = current - 2; y <= current + 3; y++) {
+            var option = document.createElement("option");
+            option.value = String(y);
+            option.textContent = y + " E.C.";
+            select.appendChild(option);
+        }
+
+        select.value = String(current);
+    }
+
+    function updateDays(wrapper) {
+        var year = parseInt(
+            wrapper.querySelector(".ec-year").value || "0",
+            10
+        );
+
+        var month = parseInt(
+            wrapper.querySelector(".ec-month").value || "0",
+            10
+        );
+
+        var daySelect = wrapper.querySelector(".ec-day");
+
+        if (!daySelect) {
+            return;
+        }
+
+        var oldValue = daySelect.value;
+
+        while (daySelect.options.length > 1) {
+            daySelect.remove(1);
+        }
+
+        var maxDay = month === 13
+            ? (isPagumeLeapYear(year) ? 6 : 5)
+            : 30;
+
+        if (!year || !month) {
+            return;
+        }
+
+        for (var d = 1; d <= maxDay; d++) {
+            var option = document.createElement("option");
+            option.value = String(d);
+            option.textContent = String(d);
+            daySelect.appendChild(option);
+        }
+
+        if (oldValue && parseInt(oldValue, 10) <= maxDay) {
+            daySelect.value = oldValue;
+        }
+    }
+
+    function updateHidden(wrapper) {
+        var y = parseInt(
+            wrapper.querySelector(".ec-year").value || "0",
+            10
+        );
+
+        var m = parseInt(
+            wrapper.querySelector(".ec-month").value || "0",
+            10
+        );
+
+        var d = parseInt(
+            wrapper.querySelector(".ec-day").value || "0",
+            10
+        );
+
+        var hidden = wrapper.querySelector(".ec-gregorian-value");
+
+        if (!hidden) {
+            return;
+        }
+
+        /*
+         * IMPORTANT:
+         * Do not erase an already submitted Gregorian date merely
+         * because the visible Ethiopian selectors have not yet been
+         * restored after Generate reloads the form.
+         */
+        if (!y || !m || !d) {
+            return;
+        }
+
+        hidden.value = ethiopianToGregorian(y, m, d);
+    }
+
+    function gregorianToEthiopian(isoValue) {
+        if (!isoValue || !/^\d{4}-\d{2}-\d{2}$/.test(isoValue)) {
+            return null;
+        }
+
+        var parts = isoValue.split("-");
+        var gy = parseInt(parts[0], 10);
+        var gm = parseInt(parts[1], 10);
+        var gd = parseInt(parts[2], 10);
+
+        if (!gy || !gm || !gd) {
+            return null;
+        }
+
+        var target = new Date(Date.UTC(gy, gm - 1, gd));
+        var approximate = gy - 7;
+
+        for (var ey = approximate - 2; ey <= approximate + 2; ey++) {
+            var start = gregorianDateForEthiopianYearStart(ey);
+            var nextStart = gregorianDateForEthiopianYearStart(ey + 1);
+
+            if (target >= start && target < nextStart) {
+                var diffMs = target.getTime() - start.getTime();
+                var offset = Math.floor(diffMs / 86400000);
+
+                var month = Math.floor(offset / 30) + 1;
+                var day = (offset % 30) + 1;
+
+                return {
+                    year: ey,
+                    month: month,
+                    day: day
+                };
+            }
+        }
+
+        return null;
+    }
+
+    function restorePickerFromHidden(wrapper) {
+        var year = wrapper.querySelector(".ec-year");
+        var month = wrapper.querySelector(".ec-month");
+        var day = wrapper.querySelector(".ec-day");
+        var hidden = wrapper.querySelector(".ec-gregorian-value");
+
+        if (!year || !month || !day || !hidden) {
+            return;
+        }
+
+        var restored = gregorianToEthiopian(hidden.value || "");
+
+        if (!restored) {
+            return;
+        }
+
+        var yearValue = String(restored.year);
+        var found = false;
+
+        for (var i = 0; i < year.options.length; i++) {
+            if (year.options[i].value === yearValue) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            var option = document.createElement("option");
+            option.value = yearValue;
+            option.textContent = restored.year + " E.C.";
+            year.appendChild(option);
+        }
+
+        year.value = yearValue;
+        month.value = String(restored.month);
+
+        updateDays(wrapper);
+
+        day.value = String(restored.day);
+    }
+
+    function setupPicker(wrapper) {
+        var year = wrapper.querySelector(".ec-year");
+        var month = wrapper.querySelector(".ec-month");
+        var day = wrapper.querySelector(".ec-day");
+
+        fillYears(year);
+
+        /*
+         * Restore the submitted hidden Gregorian date BEFORE
+         * allowing any update of the hidden field.
+         */
+        restorePickerFromHidden(wrapper);
+
+        year.addEventListener("change", function () {
+            updateDays(wrapper);
+            updateHidden(wrapper);
+        });
+
+        month.addEventListener("change", function () {
+            updateDays(wrapper);
+            updateHidden(wrapper);
+        });
+
+        day.addEventListener("change", function () {
+            updateHidden(wrapper);
+        });
+    }
+
+    function setupAll() {
+        document
+            .querySelectorAll(".ethiopian-date-picker")
+            .forEach(setupPicker);
+
+        var form = document.querySelector("form");
+
+        if (form) {
+            form.addEventListener("submit", function () {
+                document
+                    .querySelectorAll(".ethiopian-date-picker")
+                    .forEach(updateHidden);
+            });
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupAll);
+    } else {
+        setupAll();
+    }
+})();
+</script>
+<!-- /ETHIOPIAN_DATE_SELECTOR_V1 -->

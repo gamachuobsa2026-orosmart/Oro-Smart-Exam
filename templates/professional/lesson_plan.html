@@ -1,0 +1,4484 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+/* FINAL PROFESSIONAL PRINT / PDF */
+
+
+
+
+/* =========================================================
+   WEEKLY LESSON PLAN
+   AMBO IFA BORU SPECIAL BOARDING SECONDARY SCHOOL
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+.weekly-plan-page {
+    width: 100%;
+    max-width: 1450px;
+    margin: 15px auto;
+    padding: 15px;
+    background: #fff;
+    color: #222;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.plan-header {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.school-name {
+    margin: 0;
+    text-align: center;
+    color: #075b2c;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.plan-title {
+    margin: 5px 0 12px;
+    text-align: center;
+    color: #075b2c;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.header-info {
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 1.1fr;
+    gap: 25px;
+    width: 100%;
+}
+
+.header-group {
+    min-width: 0;
+}
+
+.header-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    margin-bottom: 4px;
+    color: #075b2c;
+}
+
+.header-line label {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.header-line input,
+.header-line select {
+    min-width: 0;
+    flex: 1;
+    height: 30px;
+    padding: 3px 7px;
+    border: none;
+    border-bottom: 1.5px solid #075b2c;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    color: #222;
+}
+
+.header-line input:focus,
+.header-line select:focus {
+    border-bottom: 2px solid #075b2c;
+}
+
+.header-line span {
+    font-weight: 700;
+    white-space: nowrap;
+    color: #075b2c;
+}
+
+/* =========================================================
+   TABLE WRAPPER
+   ========================================================= */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* =========================================================
+   MAIN TABLE
+   ========================================================= */
+
+.weekly-table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1.5px solid #075b2c;
+}
+
+.weekly-table th,
+.weekly-table td {
+    border: 1px solid #075b2c;
+    vertical-align: middle;
+    padding: 6px;
+    word-break: normal;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+.weekly-table th {
+    height: 90px;
+    background: #fff;
+    color: #075b2c;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.25;
+
+    /* IMPORTANT:
+       No writing-mode
+       No transform rotate
+    */
+    writing-mode: horizontal-tb;
+    transform: none;
+}
+
+.weekly-table th small {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.weekly-table td {
+    color: #222;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+/* =========================================================
+   COLUMN WIDTHS
+   ========================================================= */
+
+.col-day {
+    width: 9%;
+}
+
+.col-unit {
+    width: 10%;
+}
+
+.col-subtopic {
+    width: 11%;
+}
+
+.col-objectives {
+    width: 14%;
+}
+
+.col-phase {
+    width: 8%;
+}
+
+.col-time {
+    width: 5%;
+}
+
+.col-teacher {
+    width: 15%;
+}
+
+.col-student {
+    width: 15%;
+}
+
+.col-material {
+    width: 13%;
+}
+
+/* =========================================================
+   DAY CELL
+   ========================================================= */
+
+.day-cell {
+    text-align: center;
+    font-weight: 700;
+    color: #075b2c;
+    font-size: 13px;
+    vertical-align: middle !important;
+}
+
+.day-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.day-date {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: #333;
+}
+
+/* =========================================================
+   INPUT CELLS
+   ========================================================= */
+
+.cell-input,
+.cell-textarea {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: #222;
+    resize: vertical;
+}
+
+.cell-input {
+    min-height: 28px;
+}
+
+.cell-textarea {
+    min-height: 115px;
+    line-height: 1.4;
+}
+
+.cell-input:focus,
+.cell-textarea:focus {
+    background: #f7fbf8;
+}
+
+/* =========================================================
+   OBJECTIVES
+   ========================================================= */
+
+.objective-list {
+    margin: 0;
+    padding-left: 17px;
+}
+
+.objective-list li {
+    margin-bottom: 7px;
+    line-height: 1.4;
+}
+
+/* =========================================================
+   PHASE
+   ========================================================= */
+
+.phase-cell {
+    text-align: center;
+    font-weight: 700;
+    color: #075b2c;
+    font-size: 11px;
+}
+
+.time-cell {
+    text-align: center;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   LISTS
+   ========================================================= */
+
+.activity-list,
+.student-list,
+.material-list {
+    margin: 0;
+    padding-left: 16px;
+}
+
+.activity-list li,
+.student-list li,
+.material-list li {
+    margin-bottom: 3px;
+}
+
+.activity-list li:last-child,
+.student-list li:last-child,
+.material-list li:last-child {
+    margin-bottom: 0;
+}
+
+/* =========================================================
+   DAY SEPARATOR
+   ========================================================= */
+
+.day-start td {
+    border-top: 2px solid #075b2c;
+}
+
+/* =========================================================
+   BOTTOM SECTION
+   ========================================================= */
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-top: 10px;
+    border: 1.5px solid #075b2c;
+}
+
+.bottom-box {
+    min-height: 125px;
+    padding: 10px 14px;
+}
+
+.bottom-box + .bottom-box {
+    border-left: 1px solid #075b2c;
+}
+
+.bottom-title {
+    text-align: center;
+    color: #075b2c;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.bottom-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.bottom-lines div {
+    border-bottom: 1px solid #075b2c;
+    height: 18px;
+}
+
+/* =========================================================
+   SIGNATURE SECTION
+   ========================================================= */
+
+.signature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    margin-top: 0;
+    border-left: 1.5px solid #075b2c;
+    border-right: 1.5px solid #075b2c;
+    border-bottom: 1.5px solid #075b2c;
+}
+
+.signature-box {
+    min-height: 105px;
+    padding: 10px 14px;
+}
+
+.signature-box + .signature-box {
+    border-left: 1px solid #075b2c;
+}
+
+.signature-title {
+    margin-bottom: 14px;
+    color: #075b2c;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.signature-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+.signature-line span {
+    white-space: nowrap;
+    font-weight: 700;
+    color: #075b2c;
+}
+
+.signature-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    border-bottom: 1px solid #075b2c;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.plan-footer {
+    text-align: center;
+    margin-top: 10px;
+    color: #075b2c;
+}
+
+.plan-footer strong {
+    display: block;
+    font-size: 13px;
+}
+
+.plan-footer span {
+    display: block;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.plan-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.plan-actions button {
+    border: none;
+    border-radius: 5px;
+    padding: 8px 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.btn-save {
+    background: #075b2c;
+    color: #fff;
+}
+
+.btn-print {
+    background: #1f6feb;
+    color: #fff;
+}
+
+.btn-save:hover,
+.btn-print:hover {
+    opacity: 0.9;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .weekly-plan-page {
+        padding: 8px;
+        margin: 5px auto;
+    }
+
+    .school-name {
+        font-size: 18px;
+    }
+
+    .plan-title {
+        font-size: 21px;
+        margin-bottom: 10px;
+    }
+
+    .header-info {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .header-line {
+        min-height: 32px;
+    }
+
+    .header-line label {
+        font-size: 12px;
+    }
+
+    .header-line input,
+    .header-line select {
+        font-size: 12px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /*
+       Do NOT shrink the table too much.
+       Keep it wide and allow horizontal scrolling.
+    */
+    .weekly-table {
+        min-width: 1200px;
+    }
+
+    .bottom-grid,
+    .signature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-box + .bottom-box,
+    .signature-box + .signature-box {
+        border-left: none;
+        border-top: 1px solid #075b2c;
+    }
+
+    .plan-actions {
+        justify-content: stretch;
+    }
+
+    .plan-actions button {
+        flex: 1;
+    }
+}
+
+/* =========================================================
+   PRINT / PDF
+   ========================================================= */
+
+    /* =====================================================
+       HEADER
+       ===================================================== */
+
+    .plan-header {
+        margin-bottom: 5px !important;
+    }
+
+    .school-name {
+        font-size: 16px !important;
+        margin: 0 !important;
+        line-height: 1.1 !important;
+    }
+
+    .plan-title {
+        font-size: 18px !important;
+        margin: 2px 0 5px !important;
+        line-height: 1.1 !important;
+    }
+
+    .header-info {
+        gap: 8px !important;
+    }
+
+    .header-line {
+        min-height: 18px !important;
+        margin-bottom: 1px !important;
+        gap: 4px !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        font-size: 7px !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        height: 16px !important;
+        font-size: 7px !important;
+    }
+
+    /* =====================================================
+       TABLE
+       ===================================================== */
+
+    .table-wrapper {
+        width: 100% !important;
+        overflow: visible !important;
+    }
+
+    .weekly-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+
+    .weekly-table th,
+    .weekly-table td {
+        border: 1px solid #075b2c !important;
+        padding: 2px 3px !important;
+        overflow: visible !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+    }
+
+    .weekly-table th {
+        height: 42px !important;
+        font-size: 7px !important;
+        line-height: 1.1 !important;
+        writing-mode: horizontal-tb !important;
+        transform: none !important;
+    }
+
+    .weekly-table th small {
+        font-size: 5.5px !important;
+        margin-top: 2px !important;
+    }
+
+    .weekly-table td {
+        font-size: 6.5px !important;
+        line-height: 1.15 !important;
+    }
+
+    .cell-input,
+    .cell-textarea {
+        width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        font-size: 6.5px !important;
+        line-height: 1.15 !important;
+        resize: none !important;
+    }
+
+    .cell-textarea {
+        min-height: 60px !important;
+    }
+
+    .day-name {
+        font-size: 7px !important;
+        margin-bottom: 3px !important;
+    }
+
+    .day-date {
+        font-size: 6px !important;
+    }
+
+    .phase-cell,
+    .time-cell {
+        font-size: 6.5px !important;
+    }
+
+    .activity-list,
+    .student-list,
+    .material-list {
+        margin: 0 !important;
+        padding-left: 10px !important;
+    }
+
+    .activity-list li,
+    .student-list li,
+    .material-list li {
+        margin-bottom: 1px !important;
+    }
+
+    /* =====================================================
+       KEEP EACH DAY TOGETHER
+       ===================================================== */
+
+    .weekly-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .day-start {
+        page-break-before: auto !important;
+    }
+
+    /* =====================================================
+       BOTTOM SECTIONS
+       ===================================================== */
+
+    .bottom-grid {
+        margin-top: 4px !important;
+        border: 1px solid #075b2c !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .bottom-box {
+        min-height: 55px !important;
+        padding: 4px 6px !important;
+    }
+
+    .bottom-title {
+        font-size: 7px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .bottom-box .cell-textarea {
+        min-height: 35px !important;
+    }
+
+    /* =====================================================
+       SIGNATURES
+       ===================================================== */
+
+    .signature-grid {
+        margin-top: 0 !important;
+        border-left: 1px solid #075b2c !important;
+        border-right: 1px solid #075b2c !important;
+        border-bottom: 1px solid #075b2c !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .signature-box {
+        min-height: 50px !important;
+        padding: 4px 6px !important;
+    }
+
+    .signature-title,
+    .signature-line {
+        font-size: 7px !important;
+    }
+
+    .signature-title {
+        margin-bottom: 5px !important;
+    }
+
+    .signature-line {
+        margin-top: 4px !important;
+        gap: 4px !important;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+
+    .plan-footer {
+        margin-top: 4px !important;
+    }
+
+    .plan-footer strong,
+    .plan-footer span {
+        font-size: 6px !important;
+    }
+
+    /* =====================================================
+       PRINT COLORS
+       ===================================================== */
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
+.btn-ai {
+    background: #075b2c;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-save {
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-print {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.plan-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+
+
+/* ===== FINAL ONE-PASS LESSON PLAN FIX ===== */
+
+
+
+</style>
+<style>
+/* =========================================================
+   FINAL PROFESSIONAL LAYOUT FIX
+   CENTERED VIEW + A4 LANDSCAPE PRINT/PDF
+   ========================================================= */
+
+.weekly-plan-page {
+    width: min(100%, 1450px) !important;
+    max-width: 1450px !important;
+    margin: 20px auto !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+}
+
+/* ---------------- HEADER ---------------- */
+
+.plan-header {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto 18px auto !important;
+    text-align: center !important;
+}
+
+.school-name,
+.plan-title {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    text-align: center !important;
+}
+
+.school-name {
+    font-size: 27px !important;
+    line-height: 1.2 !important;
+}
+
+.plan-title {
+    font-size: 29px !important;
+    line-height: 1.2 !important;
+    margin-top: 6px !important;
+    margin-bottom: 14px !important;
+}
+
+.header-info {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    gap: 18px !important;
+    align-items: start !important;
+}
+
+.header-group {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.header-line {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-bottom: 5px !important;
+}
+
+.header-line label {
+    flex: 0 0 auto !important;
+}
+
+.header-line input,
+.header-line select {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 auto !important;
+}
+
+/* ---------------- TABLE VIEW ---------------- */
+
+.table-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+}
+
+.weekly-table {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 1200px !important;
+    margin: 0 auto !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+}
+
+.weekly-table th,
+.weekly-table td {
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+}
+
+/* Keep important columns readable */
+.col-day        { width: 9% !important; }
+.col-unit       { width: 11% !important; }
+.col-subtopic   { width: 11% !important; }
+.col-objectives { width: 14% !important; }
+.col-phase      { width: 8% !important; }
+.col-time       { width: 5% !important; }
+.col-teacher    { width: 15% !important; }
+.col-student    { width: 14% !important; }
+.col-material   { width: 13% !important; }
+
+/* ---------------- BOTTOM ---------------- */
+
+.bottom-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 12px auto 0 auto !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+}
+
+.signature-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+}
+
+.plan-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 12px auto 0 auto !important;
+    text-align: center !important;
+    clear: both !important;
+}
+
+/* =========================================================
+   PRINT / PDF
+   ========================================================= */
+
+</style>
+
+<div class="weekly-plan-page">
+
+    <!-- =====================================================
+         ACTION BUTTONS
+         ===================================================== -->
+         <form method="post" id="weeklyLessonPlanForm">
+              {% csrf_token %}
+
+        <div class="plan-actions">
+
+        <button
+            type="submit"
+            name="generate_ai"
+            value="1"
+            class="btn-ai"
+        >
+            ✨ Generate / Complete with AI
+        </button>
+
+        <button
+            type="submit"
+            name="save_plan"
+            value="1"
+            class="btn-save"
+        >
+            💾 Save Lesson Plan
+        </button>
+
+        <button
+            type="button"
+            class="btn-print"
+            onclick="window.print()"
+        >
+            🖨 Print
+        </button>
+
+        </div>
+         
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <div class="plan-header">
+
+            <h1 class="school-name">
+                {{ school_name|default:"AMBO IFA BORU SPECIAL BOARDING SECONDARY SCHOOL" }}
+            </h1>
+
+            <h2 class="plan-title">
+                WEEKLY LESSON PLAN
+            </h2>
+
+            <div class="header-info">
+
+                <!-- ================= LEFT ================= -->
+
+                <div class="header-group">
+
+                    <div class="header-line">
+
+                        <label>
+                            Teacher's Name:
+                        </label>
+
+                        <input
+                            type="text"
+                            name="teacher_name"
+                            value="{{ teacher_name|default:'' }}"
+                            readonly
+                        >
+
+                    </div>
+
+                    <div class="header-line">
+
+                        <label>
+                            Grade:
+                        </label>
+
+                        <select name="grade" id="lesson-grade" class="form-select" required>
+                            <option value="">Select Grade</option>
+                            {% for grade in grades %}
+                                <option value="{{ grade.id }}"
+                                    {% if lesson and lesson.grade == grade.name %}selected{% endif %}>
+                                    {{ grade.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <label>
+                            Section:
+                        </label>
+
+                        <select name="classroom" id="lesson-section" class="form-select" required>
+                            <option value="">Select Section</option>
+                            {% for classroom in classrooms %}
+                                {% if classroom.grade %}
+                                    <option value="{{ classroom.id }}"
+                                        data-grade="{{ classroom.grade_id }}"
+                                        {% if selected_classroom_id and selected_classroom_id|stringformat:"s" == classroom.id|stringformat:"s" %}
+                                            selected
+                                        {% elif lesson and lesson.classroom_id == classroom.id %}
+                                            selected
+                                        {% endif %}>
+                                        {{ classroom.name }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+
+                        <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const grade = document.getElementById("lesson-grade");
+                            const section = document.getElementById("lesson-section");
+
+                            function filterSections() {
+                                const gradeId = grade.value;
+
+                                Array.from(section.options).forEach(function (option) {
+                                    if (!option.value) {
+                                        option.hidden = false;
+                                        return;
+                                    }
+                                    option.hidden = option.dataset.grade !== gradeId;
+                                });
+
+                                if (
+                                    section.selectedOptions.length &&
+                                    section.selectedOptions[0].hidden
+                                ) {
+                                    section.value = "";
+                                }
+                            }
+
+                            grade.addEventListener("change", filterSections);
+                            filterSections();
+                        });
+                        </script>
+
+                    </div>
+
+                </div>
+
+                <!-- ================= CENTER ================= -->
+
+                <div class="header-group">
+
+                    <div class="header-line">
+
+                        <label>
+                            Subject:
+                        </label>
+
+                        <select name="subject" required>
+
+                            <option value="">
+                                Select Subject
+                            </option>
+
+                            {% for subject_item in subjects %}
+
+                                <option
+                                    value="{{ subject_item.id }}"
+                                    {% if selected_subject_id and selected_subject_id|stringformat:"s" == subject_item.id|stringformat:"s" %}
+                                        selected
+                                    {% elif lesson and lesson.subject_id == subject_item.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ subject_item }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="header-line">
+
+                        <label>
+                            Week:
+                        </label>
+
+                        <input
+                            type="date"
+                            name="week_start"
+                            value="{{ week_start|default:'' }}"
+                        >
+
+                        <span>
+                            to
+                        </span>
+
+                        <input
+                            type="date"
+                            name="week_end"
+                            value="{{ week_end|default:'' }}"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- ================= RIGHT ================= -->
+
+                <div class="header-group">
+
+                    <div class="header-line">
+
+                        <label>
+                            Academic Year:
+                        </label>
+
+                        <input
+                            type="text"
+                            name="academic_year"
+                            value="{{ academic_year|default:'' }}"
+                            placeholder="Academic Year"
+                        >
+
+                    </div>
+                    <div class="header-line">
+                    <label>Duration of Period:</label>
+                    <input
+                        type="number"
+                        name="period_duration"
+                        value="{{ period_duration|default:45 }}"
+                        min="1"
+                        placeholder="Minutes"
+                    >
+                    <span>minutes</span>
+                    </div>
+
+                    <div class="header-line">
+
+                        <label>
+                            Page:
+                        </label>
+
+                        <input
+                            type="number"
+                            name="page_number"
+                            value="{{ page_number|default:1 }}"
+                            min="1"
+                        >
+
+                        <span>
+                            of
+                        </span>
+
+                        <input
+                            type="text"
+                            name="total_pages"
+                            value="{{ total_pages|default:'' }}"
+                            placeholder="_____"
+                        >
+
+                    </div>
+
+                
+<div class="header-line">
+
+</div>
+<div class="header-line">
+
+</div>
+<div class="header-line">
+
+</div>
+</div>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             WEEKLY TABLE
+             ================================================= -->
+
+        <div class="table-wrapper">
+
+            <table class="weekly-table">
+
+                <colgroup>
+
+                    <col class="col-day">
+                    <col class="col-unit">
+                    <col class="col-subtopic">
+                    <col class="col-objectives">
+                    <col class="col-phase">
+                    <col class="col-time">
+                    <col class="col-teacher">
+                    <col class="col-student">
+                    <col class="col-material">
+
+                </colgroup>
+
+                <!-- =================================================
+                     TABLE HEADER
+                     ================================================= -->
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Day / Date
+                        </th>
+
+                        <th>
+                            Unit / Main Topic
+                            <br>
+                            <small>
+                                (Teacher Input)
+                            </small>
+                        </th>
+
+                        <th>
+                            Sub Topic
+                            <br>
+                            <small>
+                                (Teacher Input)
+                            </small>
+                        </th>
+
+                        <th>
+
+                            Specific Objectives
+
+                            <br>
+
+                            <small>At the end of the lesson, learners will be able to:</small>
+
+                        </th>
+
+                        <th>
+                            Phases
+                        </th>
+
+                        <th>
+                            Time
+                        </th>
+
+                        <th>
+
+                            Teacher's Activity
+
+                            <br>
+
+                        </th>
+
+                        <th>
+
+                            Students' Activity
+
+                            <br>
+
+                        </th>
+
+                        <th>
+
+                            Teaching Materials
+                            and Aids
+
+                            <br>
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <!-- =================================================
+                     TABLE BODY
+                     ================================================= -->
+
+                <tbody>
+
+                    <!-- =================================================
+                         MONDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td
+                            rowspan="4"
+                            class="day-cell"
+                        >
+
+                            <span class="day-name">
+                                MONDAY
+                            </span>
+
+                            <input
+                                type="date"
+                                name="monday_date"
+                                value="{{ monday_date|default:'' }}"
+                                class="cell-input"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="monday_unit"
+                                value="{{ monday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="monday_subtopic"
+                                value="{{ monday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <textarea
+                                class="cell-textarea"
+                                name="monday_objectives"
+                                placeholder="At the end of the lesson, learners will be able to..."
+                            >{{ monday_objectives|default:'' }}</textarea>
+
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            {{ intro_minutes }}'
+                        </td>
+
+                        <td>
+                            <div class="dynamic-activity">{{ monday_teacher_introduction|default:''|linebreaksbr }}</div>
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_student_introduction|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <div class="dynamic-material">{{ monday_teaching_aids|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Presentation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ presentation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_teacher_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_student_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Stabilization
+                        </td>
+
+                        <td class="time-cell">
+                            {{ stabilization_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_teacher_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_student_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Evaluation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ evaluation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_teacher_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ monday_student_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- =================================================
+                         TUESDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+
+                            <span class="day-name">
+                                TUESDAY
+                            </span>
+
+                           <input
+                               type="date"
+                               name="tuesday_date"
+                               value="{{ tuesday_date|default:'' }}"
+                               class="cell-input"
+                           >
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="tuesday_unit"
+                                value="{{ tuesday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="tuesday_subtopic"
+                                value="{{ tuesday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <textarea
+                                class="cell-textarea"
+                                name="tuesday_objectives"
+                                placeholder="At the end of the lesson, learners will be able to..."
+                            >{{ tuesday_objectives|default:'' }}</textarea>
+
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            {{ intro_minutes }}'
+                        </td>
+
+                        <td>
+                            <div class="dynamic-activity">{{ tuesday_teacher_introduction|default:''|linebreaksbr }}</div>
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_student_introduction|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <div class="dynamic-material">{{ tuesday_teaching_aids|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Presentation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ presentation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_teacher_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_student_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Stabilization
+                        </td>
+
+                        <td class="time-cell">
+                            {{ stabilization_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_teacher_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_student_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Evaluation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ evaluation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_teacher_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ tuesday_student_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- =================================================
+                         WEDNESDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+
+                            <span class="day-name">
+                                WEDNESDAY
+                            </span>
+                            <input
+                                type="date"
+                                name="wednesday_date"
+                                value="{{ wednesday_date|default:'' }}"
+                                class="cell-input"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="wednesday_unit"
+                                value="{{ wednesday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="wednesday_subtopic"
+                                value="{{ wednesday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <textarea
+                                class="cell-textarea"
+                                name="wednesday_objectives"
+                                placeholder="At the end of the lesson, learners will be able to..."
+                            >{{ wednesday_objectives|default:'' }}</textarea>
+
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            {{ intro_minutes }}'
+                        </td>
+
+                        <td>
+                            <div class="dynamic-activity">{{ wednesday_teacher_introduction|default:''|linebreaksbr }}</div>
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_student_introduction|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <div class="dynamic-material">{{ wednesday_teaching_aids|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Presentation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ presentation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_teacher_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_student_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Stabilization
+                        </td>
+
+                        <td class="time-cell">
+                            {{ stabilization_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_teacher_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_student_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Evaluation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ evaluation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_teacher_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ wednesday_student_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- =================================================
+                         THURSDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+
+                            <span class="day-name">
+                                THURSDAY
+                            </span>
+
+                            <input
+                                type="date"
+                                name="thursday_date"
+                                value="{{ thursday_date|default:'' }}"
+                                class="cell-input"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="thursday_unit"
+                                value="{{ thursday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="thursday_subtopic"
+                                value="{{ thursday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <textarea
+                                class="cell-textarea"
+                                name="thursday_objectives"
+                                placeholder="At the end of the lesson, learners will be able to..."
+                            >{{ thursday_objectives|default:'' }}</textarea>
+
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            {{ intro_minutes }}'
+                        </td>
+
+                        <td>
+                            <div class="dynamic-activity">{{ thursday_teacher_introduction|default:''|linebreaksbr }}</div>
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_student_introduction|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <div class="dynamic-material">{{ thursday_teaching_aids|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Presentation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ presentation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_teacher_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_student_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Stabilization
+                        </td>
+
+                        <td class="time-cell">
+                            {{ stabilization_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_teacher_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_student_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Evaluation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ evaluation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_teacher_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ thursday_student_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- =================================================
+                         FRIDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+
+                            <span class="day-name">
+                                FRIDAY
+                            </span>
+
+                            <input
+                                type="date"
+                                name="friday_date"
+                                value="{{ friday_date|default:'' }}"
+                                class="cell-input"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="friday_unit"
+                                value="{{ friday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="friday_subtopic"
+                                value="{{ friday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <textarea
+                                class="cell-textarea"
+                                name="friday_objectives"
+                                placeholder="At the end of the lesson, learners will be able to..."
+                            >{{ friday_objectives|default:'' }}</textarea>
+
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            {{ intro_minutes }}'
+                        </td>
+
+                        <td>
+                            <div class="dynamic-activity">{{ friday_teacher_introduction|default:''|linebreaksbr }}</div>
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_student_introduction|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td rowspan="4">
+
+                            <div class="dynamic-material">{{ friday_teaching_aids|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Presentation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ presentation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_teacher_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_student_presentation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Stabilization
+                        </td>
+
+                        <td class="time-cell">
+                            {{ stabilization_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_teacher_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_student_stabilization|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Evaluation
+                        </td>
+
+                        <td class="time-cell">
+                            {{ evaluation_minutes }}'
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_teacher_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="dynamic-activity">{{ friday_student_evaluation|default:''|linebreaksbr }}</div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- =====================================================
+             WEEKLY HOMEWORK + REFLECTION
+             ===================================================== -->
+
+        <div class="bottom-grid">
+
+            <div class="bottom-box">
+
+                <div class="bottom-title">
+                    Weekly Homework / Assignment
+                </div>
+
+                <textarea
+                    name="weekly_homework"
+                    class="cell-textarea"
+                    style="min-height:80px;"
+                >{{ weekly_homework|default:'' }}</textarea>
+
+            </div>
+
+            <div class="bottom-box">
+
+                <div class="bottom-title">
+                    Reflection / Remedial / Enrichment Action
+                </div>
+
+                <textarea
+                    name="weekly_reflection"
+                    class="cell-textarea"
+                    style="min-height:80px;"
+              >{{ weekly_reflection|default:'' }}</textarea>
+            </div>
+
+        </div>
+
+        <!-- =====================================================
+             SIGNATURES
+             ===================================================== -->
+
+        <div class="signature-grid">
+
+            <!-- TEACHER -->
+
+            <div class="signature-box">
+
+                <div class="signature-title">
+
+                    Teacher's Name:
+                    {{ teacher_name|default:'' }}
+
+                </div>
+
+                <div class="signature-line">
+
+                    <span>
+                        Date:
+                    </span>
+
+                    <input
+                        type="date"
+                        name="teacher_date"
+                        class="signature-input"
+                        value="{{ teacher_date|default:'' }}"
+                    >
+
+                    <span>
+                        Sign:
+                    </span>
+
+                    <input
+                        type="text"
+                        name="teacher_signature"
+                        class="signature-input"
+                        placeholder="Signature"
+                    >
+
+                </div>
+
+            </div>
+
+            <!-- DEPARTMENT HEAD -->
+
+            <div class="signature-box">
+
+                <div class="signature-title">
+
+                    Department Head's Name:
+                    {{ dept_head_name|default:'' }}
+
+                </div>
+
+                <div class="signature-line">
+
+                    <span>
+                        Date:
+                    </span>
+
+                    <input
+                        type="date"
+                        name="dept_head_date"
+                        class="signature-input"
+                        value="{{ dept_head_date|default:'' }}"
+                    >
+
+                    <span>
+                        Sign:
+                    </span>
+
+                    <input
+                        type="text"
+                        name="dept_head_signature"
+                        class="signature-input"
+                        placeholder="Signature"
+                    >
+
+                </div>
+
+            </div>
+
+            <!-- V/D/A/A -->
+
+            <div class="signature-box">
+
+                <div class="signature-title">
+
+                    Vice Director's Name:
+                    {{ vda_name|default:'' }}
+
+                </div>
+
+                <div class="signature-line">
+
+                    <span>
+                        Date:
+                    </span>
+
+                    <input
+                        type="date"
+                        name="vda_date"
+                        class="signature-input"
+                        value="{{ vda_date|default:'' }}"
+                    >
+
+                    <span>
+                        Sign:
+                    </span>
+
+                    <input
+                        type="text"
+                        name="vda_signature"
+                        class="signature-input"
+                        placeholder="Signature"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+/* =========================================================
+   FINAL WEEKLY LESSON PLAN PRINT / PDF POLISH
+   ========================================================= */
+
+</style>
+
+<style>
+/* =========================================================
+   WEEKLY LESSON PLAN - SCREEN VIEW
+   Keep table readable and prevent columns from crushing.
+   ========================================================= */
+
+@media screen {
+
+    .weekly-plan-page {
+        width: 98% !important;
+        max-width: 1800px !important;
+        margin: 15px auto !important;
+        padding: 18px !important;
+    }
+
+    .table-wrapper {
+        width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .weekly-table {
+        width: 1700px !important;
+        min-width: 1700px !important;
+        max-width: none !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+
+    .weekly-table th,
+    .weekly-table td {
+        padding: 8px !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        vertical-align: middle !important;
+    }
+
+    .weekly-table th {
+        min-height: 70px !important;
+        font-size: 13px !important;
+        line-height: 1.25 !important;
+    }
+
+    .weekly-table td {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Wider columns for readable activities */
+    .col-day        { width: 120px !important; }
+    .col-unit       { width: 170px !important; }
+    .col-subtopic   { width: 180px !important; }
+    .col-objectives { width: 230px !important; }
+    .col-phase      { width: 120px !important; }
+    .col-time       { width: 75px !important; }
+    .col-teacher    { width: 270px !important; }
+    .col-student    { width: 270px !important; }
+    .col-material   { width: 265px !important; }
+
+    .cell-input,
+    .cell-textarea {
+        width: 100% !important;
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+        box-sizing: border-box !important;
+    }
+
+    .cell-textarea {
+        min-height: 120px !important;
+    }
+
+    .activity-list,
+    .student-list,
+    .material-list,
+    .objective-list {
+        padding-left: 18px !important;
+        margin: 0 !important;
+    }
+
+    .activity-list li,
+    .student-list li,
+    .material-list li,
+    .objective-list li {
+        margin-bottom: 4px !important;
+        line-height: 1.35 !important;
+    }
+}
+
+/* =========================================================
+   CLEAN PROFESSIONAL A4 LANDSCAPE PRINT
+   ========================================================= */
+
+
+
+
+
+
+
+/* =========================================================
+   FINAL HEADER + FOOTER NORMAL PRINT/PDF
+   CENTERED — BALANCED — NO SIDE SHIFT
+   ========================================================= */
+
+
+
+
+
+/* =========================================================
+   ABSOLUTE FINAL HEADER / FOOTER PRINT FIX
+   NORMAL SIZE — CENTERED — NO SHRINK — NO SIDE SHIFT
+   TABLE NOT TOUCHED
+   ========================================================= */
+
+
+
+
+
+@page {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+
+
+
+
+/* FINAL MOBILE VIEW FIX — HEADER TABLE FOOTER */
+@media screen and (max-width: 768px) {
+
+    html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box !important;
+    }
+
+    .weekly-plan-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 12px 10px !important;
+        overflow: visible !important;
+        transform: none !important;
+        left: auto !important;
+        right: auto !important;
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .plan-actions {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin: 0 0 18px 0 !important;
+    }
+
+    .plan-actions button {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 78px !important;
+        padding: 8px 5px !important;
+        font-size: 15px !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+    }
+
+    /* ===== HEADER ===== */
+    .plan-header {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 auto 18px auto !important;
+        padding: 0 !important;
+        text-align: center !important;
+        overflow: visible !important;
+    }
+
+    .school-name {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto 8px auto !important;
+        padding: 0 !important;
+        font-size: clamp(24px, 7vw, 38px) !important;
+        line-height: 1.08 !important;
+        text-align: center !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .plan-title {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto 18px auto !important;
+        padding: 0 !important;
+        font-size: clamp(23px, 7vw, 36px) !important;
+        line-height: 1.08 !important;
+        text-align: center !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .header-info {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .header-group {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .header-line {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 38px !important;
+        margin: 0 !important;
+        padding: 3px 0 !important;
+        display: grid !important;
+        grid-template-columns: minmax(90px, auto) minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 7px !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        min-width: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.15 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 34px !important;
+        margin: 0 !important;
+        padding: 3px 7px !important;
+        font-size: 13px !important;
+    }
+
+    /* ===== TABLE — NO SIDE CLIPPING ===== */
+    .table-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        border: 0 !important;
+    }
+
+    .weekly-table {
+        width: max-content !important;
+        min-width: 900px !important;
+        max-width: none !important;
+        margin: 0 !important;
+        table-layout: fixed !important;
+        transform: none !important;
+    }
+
+    .weekly-table th,
+    .weekly-table td {
+        box-sizing: border-box !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        vertical-align: middle !important;
+    }
+
+    .weekly-table th {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        padding: 7px 5px !important;
+    }
+
+    .weekly-table td {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        padding: 7px 5px !important;
+    }
+
+    .cell-input,
+    .cell-textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        font-size: 11px !important;
+    }
+
+    /* ===== BOTTOM BOXES ===== */
+    .bottom-grid {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 14px 0 0 0 !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        overflow: hidden !important;
+    }
+
+    .bottom-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 100px !important;
+        padding: 10px !important;
+    }
+
+    .bottom-title {
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+    }
+
+    /* ===== SIGNATURE ===== */
+    .signature-grid {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        overflow: hidden !important;
+    }
+
+    .signature-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 85px !important;
+        padding: 10px !important;
+    }
+
+    .signature-title {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+    }
+
+    .signature-line {
+        width: 100% !important;
+        min-width: 0 !important;
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr) !important;
+        gap: 6px !important;
+    }
+
+    .signature-input {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 12px !important;
+    }
+
+    /* ===== FOOTER ===== */
+    .plan-footer {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 16px 0 0 0 !important;
+        padding: 12px 8px !important;
+        text-align: center !important;
+        position: static !important;
+        transform: none !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .plan-footer strong {
+        display: block !important;
+        width: 100% !important;
+        font-size: 13px !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+    }
+
+    .plan-footer span {
+        display: block !important;
+        width: 100% !important;
+        margin-top: 4px !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+    }
+}
+
+/* Very small phones */
+@media screen and (max-width: 420px) {
+
+    .weekly-plan-page {
+        padding: 8px 6px !important;
+    }
+
+    .plan-actions {
+        gap: 5px !important;
+    }
+
+    .plan-actions button {
+        min-height: 72px !important;
+        font-size: 12px !important;
+        padding: 6px 3px !important;
+    }
+
+    .header-line {
+        grid-template-columns: minmax(78px, auto) minmax(0, 1fr) !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        font-size: 11px !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        font-size: 11px !important;
+        height: 31px !important;
+    }
+
+    .school-name {
+        font-size: 25px !important;
+    }
+
+    .plan-title {
+        font-size: 25px !important;
+    }
+
+    .plan-footer strong {
+        font-size: 11px !important;
+    }
+
+    .plan-footer span {
+        font-size: 10px !important;
+    }
+}
+
+
+
+
+
+/* =========================================================
+   CLEAN RESPONSIVE PROFESSIONAL LAYOUT
+   SCREEN = NORMAL
+   PRINT = A4 LANDSCAPE
+   TABLE = UNTOUCHED
+   ========================================================= */
+
+/* ---------- NORMAL SCREEN ---------- */
+
+.plan-header {
+    width: 100%;
+    box-sizing: border-box;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.school-name,
+.plan-title {
+    text-align: center;
+    width: 100%;
+}
+
+.header-info {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.header-group {
+    min-width: 0;
+    width: 100%;
+}
+
+.header-line {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+}
+
+.header-line label,
+.header-line span {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.header-line input,
+.header-line select {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+}
+
+/* Assignment + Reflection */
+.bottom-grid {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+}
+
+.bottom-box {
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.bottom-box .cell-textarea,
+.bottom-box textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+}
+
+/* Footer 3 columns on normal wide screen */
+.signature-grid {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+}
+
+.signature-box {
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+/* ---------- MOBILE SCREEN ---------- */
+
+@media screen and (max-width: 768px) {
+
+    .weekly-plan-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 12px !important;
+        box-sizing: border-box !important;
+    }
+
+    .plan-header {
+        width: 100% !important;
+        margin: 0 auto 16px auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .school-name {
+        width: 100% !important;
+        font-size: 30px !important;
+        line-height: 1.15 !important;
+        text-align: center !important;
+        white-space: normal !important;
+    }
+
+    .plan-title {
+        width: 100% !important;
+        font-size: 28px !important;
+        line-height: 1.15 !important;
+        text-align: center !important;
+        white-space: normal !important;
+    }
+
+    /* IMPORTANT:
+       Mobile header must NOT use 3 columns.
+       Each group gets its own normal row.
+    */
+    .header-info {
+        width: 100% !important;
+        display: block !important;
+        margin: 14px auto 0 auto !important;
+    }
+
+    .header-group {
+        width: 100% !important;
+        display: block !important;
+        margin: 0 0 8px 0 !important;
+        padding: 0 !important;
+    }
+
+    .header-line,
+    .header-group:nth-child(1) .header-line,
+    .header-group:nth-child(2) .header-line,
+    .header-group:nth-child(3) .header-line {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 0 8px 0 !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        max-width: 100% !important;
+    }
+
+    /* Assignment and Reflection normal mobile rows */
+    .bottom-grid {
+        width: 100% !important;
+        display: block !important;
+        margin-top: 14px !important;
+    }
+
+    .bottom-box {
+        width: 100% !important;
+        min-height: 170px !important;
+        height: auto !important;
+        padding: 14px !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+    }
+
+    .bottom-title {
+        width: 100% !important;
+        text-align: center !important;
+        font-size: 18px !important;
+        line-height: 1.3 !important;
+        white-space: normal !important;
+    }
+
+    .bottom-box .cell-textarea,
+    .bottom-box textarea {
+        width: 100% !important;
+        min-height: 120px !important;
+        height: auto !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* Mobile footer = normal vertical blocks */
+    .signature-grid {
+        width: 100% !important;
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    .signature-box {
+        width: 100% !important;
+        min-height: 125px !important;
+        padding: 14px !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+    }
+
+    .signature-title {
+        font-size: 17px !important;
+        line-height: 1.3 !important;
+        white-space: normal !important;
+    }
+
+    .signature-line {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    .signature-input {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+
+    .plan-footer {
+        width: 100% !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* =========================================================
+   PRINT ONLY
+   Header = LEFT / CENTER / RIGHT
+   Footer = Teacher / Department Head / V/D
+   Assignment + Reflection = LARGE
+   ========================================================= */
+
+
+
+
+/* FINAL FIX: hide weekly selection/dropdown controls */
+@media screen, print {
+    .weekly-table select,
+    .weekly-table .selection-control,
+    .weekly-table .weekly-selection,
+    .weekly-table input[type="checkbox"],
+    .weekly-table input[type="radio"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Hide native dropdown arrow where selects remain elsewhere */
+    .header-line select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        background-image: none !important;
+    }
+}
+
+/* FINAL FIX: footer data-entry fields remain editable */
+.signature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.signature-input {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0 !important;
+}
+
+
+
+/* FINAL: HIDE SELECTION / DROPDOWN SYMBOLS
+   HEADER + FOOTER ONLY — KEEP DATA ENTRY WORKING
+*/
+@media screen, print {
+
+    /* HEADER SELECTS: keep selectable, hide native arrow */
+    .plan-header select,
+    .header-info select,
+    .header-line select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        background-image: none !important;
+        background: transparent !important;
+        padding-right: 4px !important;
+    }
+
+    /* FOOTER DATE / SELECT CONTROLS: hide native picker/arrow */
+    .signature-grid select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        background-image: none !important;
+        background: transparent !important;
+    }
+
+    .signature-grid input[type="date"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: textfield !important;
+        background-image: none !important;
+        background: transparent !important;
+    }
+
+    .signature-grid input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+        -webkit-appearance: none !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    .signature-grid input[type="date"]::-webkit-inner-spin-button,
+    .signature-grid input[type="date"]::-webkit-clear-button {
+        display: none !important;
+    }
+
+    /* Keep footer fields editable */
+    .signature-grid input,
+    .signature-grid select {
+        pointer-events: auto !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+}
+
+
+
+/* =========================================================
+   FINAL PRINT / PDF FIX
+   HEADER + FOOTER — CENTERED, CLEAN, NO DROPDOWN SYMBOL
+   TABLE STRUCTURE UNTOUCHED
+   ========================================================= */
+
+@media print {
+
+    /* ---------- PAGE ---------- */
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    /* ---------- HEADER ---------- */
+    .plan-header {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto 5mm auto !important;
+        padding: 0 !important;
+        text-align: center !important;
+        position: static !important;
+        transform: none !important;
+        float: none !important;
+    }
+
+    .school-name,
+    .plan-title {
+        width: 100% !important;
+        max-width: none !important;
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        transform: none !important;
+    }
+
+    .school-name {
+        font-size: 18pt !important;
+        line-height: 1.15 !important;
+        margin-bottom: 2mm !important;
+    }
+
+    .plan-title {
+        font-size: 17pt !important;
+        line-height: 1.15 !important;
+        margin-bottom: 4mm !important;
+    }
+
+    .header-info {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .header-group {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .header-line {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        min-height: 17px !important;
+        margin-bottom: 2px !important;
+        gap: 3px !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        font-size: 7.5pt !important;
+        white-space: nowrap !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        height: 16px !important;
+        min-width: 0 !important;
+        font-size: 7.5pt !important;
+        padding: 0 2px !important;
+        border: 0 !important;
+        border-bottom: 1px solid #075b2c !important;
+        background: transparent !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+    }
+
+    /* ---------- TABLE ---------- */
+    .table-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        margin: 0 !important;
+    }
+
+    .weekly-table {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+
+    /* ---------- BOTTOM ---------- */
+    .bottom-grid {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        margin: 4mm 0 0 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .bottom-box {
+        min-height: 35mm !important;
+        height: auto !important;
+        padding: 3mm !important;
+        overflow: visible !important;
+    }
+
+    .bottom-box textarea,
+    .bottom-box .cell-textarea {
+        min-height: 25mm !important;
+        height: auto !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* ---------- FOOTER / SIGNATURE ---------- */
+    .signature-grid {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        margin: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .signature-box {
+        min-height: 25mm !important;
+        height: auto !important;
+        padding: 3mm !important;
+        overflow: visible !important;
+    }
+
+    .signature-title {
+        font-size: 8pt !important;
+        margin-bottom: 3mm !important;
+    }
+
+    .signature-line {
+        display: flex !important;
+        align-items: center !important;
+        gap: 3px !important;
+        font-size: 7.5pt !important;
+    }
+
+    .signature-input {
+        min-width: 0 !important;
+        font-size: 7.5pt !important;
+        border: 0 !important;
+        border-bottom: 1px solid #075b2c !important;
+        background: transparent !important;
+    }
+
+    .signature-grid input[type="date"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+    }
+
+    .signature-grid input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    /* ---------- FOOTER TEXT ---------- */
+    .plan-footer {
+        width: 100% !important;
+        text-align: center !important;
+        margin: 2mm auto 0 auto !important;
+        clear: both !important;
+    }
+
+    .plan-footer strong {
+        font-size: 7.5pt !important;
+    }
+
+    .plan-footer span {
+        font-size: 6.5pt !important;
+    }
+
+    /* ---------- PRINT COLORS ---------- */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+
+    /* ===== FINAL USER PRINT/PDF FIX ===== */
+
+    @page {
+        size: A4 landscape;
+        margin: 5mm;
+    }
+
+    html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    /* Never print action buttons */
+    .plan-actions,
+    .plan-actions button,
+    .btn-ai,
+    .btn-save,
+    .btn-print {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Keep the lesson-plan content centered */
+    .weekly-plan-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .plan-header {
+        width: 100% !important;
+        text-align: center !important;
+        margin: 0 auto 2mm auto !important;
+    }
+
+    .school-name,
+    .plan-title {
+        width: 100% !important;
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    /* Hide dropdown/calendar symbols but preserve values */
+    .header-line select,
+    .header-line input[type="date"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+    }
+
+    .header-line select::-ms-expand {
+        display: none !important;
+    }
+
+    .header-line input[type="date"]::-webkit-calendar-picker-indicator,
+    .signature-grid input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    /* Keep footer names/data visible */
+    .signature-grid,
+    .signature-box,
+    .signature-title,
+    .signature-line,
+    .signature-input {
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .signature-grid {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .plan-footer {
+        width: 100% !important;
+        margin: 1mm auto 0 auto !important;
+        text-align: center !important;
+    }
+
+    /* Try to keep the complete plan together */
+    .weekly-plan-page,
+    .table-wrapper,
+    .bottom-grid,
+    .signature-grid {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+}
+
+</style>
+
+<style id="ORO-LESSON-PLAN-FINAL-CSS">
+
+/* =========================================================
+   ORO SMART LESSON PLAN
+   SINGLE FINAL CSS
+   MOBILE + PRINT/PDF
+   ========================================================= */
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   MAIN PAGE
+   ========================================================= */
+
+.weekly-plan-page {
+    width: min(100%, 1400px);
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.plan-header {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto 14px auto;
+    padding: 0;
+    text-align: center;
+    overflow: visible;
+}
+
+.school-name,
+.plan-title {
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.header-info {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+.header-group,
+.header-line {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.header-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+}
+
+.header-line label,
+.header-line span {
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.header-line input,
+.header-line select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   SELECT / DATE
+   ========================================================= */
+
+select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: none !important;
+}
+
+select::-ms-expand {
+    display: none !important;
+}
+
+input[type="date"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: textfield !important;
+    background-image: none !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* =========================================================
+   WEEKLY TABLE
+   ========================================================= */
+
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.weekly-table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+/* Hide UI-only controls */
+.weekly-table select,
+.weekly-table input[type="checkbox"],
+.weekly-table input[type="radio"],
+.weekly-table .selection-control,
+.weekly-table .weekly-selection {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* =========================================================
+   BOTTOM
+   ========================================================= */
+
+.bottom-grid {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.bottom-box {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+}
+
+.bottom-box textarea,
+.bottom-box .cell-textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   SIGNATURE
+   ========================================================= */
+
+.signature-grid {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.signature-box {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+}
+
+.signature-line {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.signature-input {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media screen and (max-width: 768px) {
+
+    html,
+    body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+    }
+
+    .weekly-plan-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 8px !important;
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
+    }
+
+    .plan-header {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto 14px auto !important;
+        overflow: visible !important;
+    }
+
+    .school-name {
+        width: 100% !important;
+        font-size: clamp(22px, 7vw, 42px) !important;
+        line-height: 1.05 !important;
+        text-align: center !important;
+    }
+
+    .plan-title {
+        width: 100% !important;
+        font-size: clamp(20px, 6vw, 34px) !important;
+        line-height: 1.05 !important;
+        text-align: center !important;
+    }
+
+    /* One mobile header column */
+    .header-info {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .header-group {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .header-line {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+
+        display: grid !important;
+        grid-template-columns: max-content minmax(0, 1fr) !important;
+
+        align-items: center !important;
+        column-gap: 8px !important;
+
+        margin: 0 0 10px 0 !important;
+        padding: 0 !important;
+
+        overflow: visible !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        font-size: 15px !important;
+        line-height: 1.2 !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 5px 6px !important;
+        font-size: 15px !important;
+        line-height: 1.2 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Weekly table scroll */
+    .table-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .weekly-table {
+        width: 1100px !important;
+        min-width: 1100px !important;
+        max-width: none !important;
+    }
+
+    /* Bottom sections */
+    .bottom-grid {
+        width: 100% !important;
+        max-width: 100% !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .bottom-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Signatures */
+    .signature-grid {
+        width: 100% !important;
+        max-width: 100% !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .signature-box,
+    .signature-line {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .signature-input {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+/* =========================================================
+   PRINT / PDF
+   A4 LANDSCAPE
+   ========================================================= */
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 5mm;
+    }
+
+    html,
+    body {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+    }
+
+    /* Hide controls */
+    .plan-actions,
+    .plan-actions button,
+    .btn-ai,
+    .btn-save,
+    .btn-print,
+    button {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    .weekly-plan-page {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        overflow: visible !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    /* Print header */
+    .plan-header {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 0 3mm 0 !important;
+        padding: 0 !important;
+        text-align: center !important;
+        position: static !important;
+        transform: none !important;
+        float: none !important;
+        overflow: visible !important;
+    }
+
+    .school-name,
+    .plan-title {
+        width: 100% !important;
+        max-width: none !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        text-align: center !important;
+        overflow: visible !important;
+    }
+
+    .school-name {
+        font-size: 15pt !important;
+        line-height: 1.05 !important;
+        margin-bottom: 1mm !important;
+    }
+
+    .plan-title {
+        font-size: 12pt !important;
+        line-height: 1.05 !important;
+        margin-bottom: 2mm !important;
+    }
+
+    /* Print header = 3 columns */
+    .header-info {
+        width: 100% !important;
+        max-width: none !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 2mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .header-group {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .header-line {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 12px !important;
+        min-height: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 1px !important;
+        margin-bottom: 1px !important;
+        overflow: hidden !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        flex: 0 0 auto !important;
+        font-size: 6pt !important;
+        white-space: nowrap !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        flex: 1 1 0 !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: 12px !important;
+        font-size: 6pt !important;
+        padding: 0 1px !important;
+        border: 0 !important;
+        border-bottom: 0.4pt solid #075b2c !important;
+        background: transparent !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+    }
+
+    /* Print table */
+    .table-wrapper {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .weekly-table {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    .weekly-table thead {
+        display: table-header-group !important;
+    }
+
+    .weekly-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .weekly-table th,
+    .weekly-table td {
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* Homework / reflection */
+    .bottom-grid {
+        width: 100% !important;
+        max-width: none !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 3mm !important;
+        margin: 2mm 0 0 0 !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    .bottom-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 18mm !important;
+        height: auto !important;
+        padding: 1.5mm !important;
+        overflow: visible !important;
+    }
+
+    .bottom-box textarea,
+    .bottom-box .cell-textarea {
+        width: 100% !important;
+        min-height: 12mm !important;
+        height: auto !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* Signatures */
+    .signature-grid {
+        width: 100% !important;
+        max-width: none !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 3mm !important;
+        margin: 2mm 0 0 0 !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    .signature-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 15mm !important;
+        height: auto !important;
+        padding: 1.5mm !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .signature-title {
+        font-size: 6.5pt !important;
+        margin-bottom: 1mm !important;
+    }
+
+    .signature-line {
+        display: flex !important;
+        align-items: center !important;
+        gap: 1px !important;
+        font-size: 6pt !important;
+    }
+
+    .signature-input {
+        flex: 1 1 0 !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        font-size: 6pt !important;
+        border: 0 !important;
+        border-bottom: 0.4pt solid #075b2c !important;
+        background: transparent !important;
+    }
+
+    /* Footer */
+    .plan-footer {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 1.5mm auto 0 auto !important;
+        text-align: center !important;
+        clear: both !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .plan-footer strong {
+        font-size: 6pt !important;
+    }
+
+    .plan-footer span {
+        font-size: 5pt !important;
+    }
+
+    /* Hide table UI controls */
+    .weekly-table select,
+    .weekly-table input[type="checkbox"],
+    .weekly-table input[type="radio"],
+    .weekly-table .selection-control,
+    .weekly-table .weekly-selection {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Hide date picker */
+    input[type="date"] {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: textfield !important;
+        background-image: none !important;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
+</style>
+
+
+<style id="ORO-LESSON-PLAN-PAGE-FLOW-FIX">
+/* =========================================================
+   ORO SMART LESSON PLAN
+   FINAL HEADER -> TABLE PAGE FLOW FIX
+   ========================================================= */
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 4mm;
+    }
+
+    html,
+    body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    /* Main container must start normally */
+    .weekly-plan-page {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: auto !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: auto !important;
+
+        overflow: visible !important;
+    }
+
+    /* =====================================================
+       HEADER
+       ===================================================== */
+
+    .plan-header {
+        display: block !important;
+
+        width: 100% !important;
+        max-width: none !important;
+
+        margin: 0 0 2mm 0 !important;
+        padding: 0 !important;
+
+        position: static !important;
+        top: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        float: none !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: avoid !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: avoid !important;
+
+        overflow: visible !important;
+    }
+
+    .school-name,
+    .plan-title {
+        display: block !important;
+
+        width: 100% !important;
+        max-width: none !important;
+
+        margin-left: auto !important;
+        margin-right: auto !important;
+
+        text-align: center !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+
+        overflow: visible !important;
+    }
+
+    .school-name {
+        margin-top: 0 !important;
+        margin-bottom: 1mm !important;
+        font-size: 15pt !important;
+        line-height: 1 !important;
+    }
+
+    .plan-title {
+        margin-top: 0 !important;
+        margin-bottom: 1.5mm !important;
+        font-size: 11pt !important;
+        line-height: 1 !important;
+    }
+
+    /* Header information stays immediately below title */
+    .header-info {
+        display: grid !important;
+
+        width: 100% !important;
+        max-width: none !important;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr)) !important;
+
+        gap: 1.5mm !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: avoid !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: avoid !important;
+    }
+
+    .header-group {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .header-line {
+        width: 100% !important;
+        min-width: 0 !important;
+
+        height: 11px !important;
+        min-height: 11px !important;
+
+        display: flex !important;
+        align-items: center !important;
+
+        gap: 1px !important;
+
+        margin: 0 0 1px 0 !important;
+        padding: 0 !important;
+
+        overflow: hidden !important;
+    }
+
+    .header-line label,
+    .header-line span {
+        flex: 0 0 auto !important;
+
+        font-size: 6pt !important;
+        line-height: 1 !important;
+
+        white-space: nowrap !important;
+    }
+
+    .header-line input,
+    .header-line select {
+        flex: 1 1 0 !important;
+
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+
+        height: 11px !important;
+
+        margin: 0 !important;
+        padding: 0 1px !important;
+
+        font-size: 6pt !important;
+        line-height: 1 !important;
+
+        border: 0 !important;
+        border-bottom: 0.4pt solid #075b2c !important;
+
+        background: transparent !important;
+    }
+
+    /* =====================================================
+       CRITICAL:
+       TABLE MUST FOLLOW HEADER.
+       NO FORCED PAGE BREAK.
+       ===================================================== */
+
+    .table-wrapper {
+        display: block !important;
+
+        width: 100% !important;
+        max-width: none !important;
+
+        margin-top: 1mm !important;
+        margin-bottom: 0 !important;
+
+        padding: 0 !important;
+
+        position: static !important;
+        top: auto !important;
+        transform: none !important;
+        float: none !important;
+
+        overflow: visible !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: auto !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: auto !important;
+    }
+
+    .weekly-table {
+        display: table !important;
+
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+
+        margin-top: 0 !important;
+
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: auto !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: auto !important;
+    }
+
+    .weekly-table thead {
+        display: table-header-group !important;
+    }
+
+    .weekly-table tbody {
+        display: table-row-group !important;
+    }
+
+    .weekly-table tr {
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: avoid !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: avoid !important;
+    }
+
+    .weekly-table th,
+    .weekly-table td {
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+    }
+
+    /* =====================================================
+       REMOVE COMMON SOURCES OF EMPTY PAGE
+       ===================================================== */
+
+    .plan-header + .table-wrapper {
+        margin-top: 1mm !important;
+
+        page-break-before: auto !important;
+        break-before: auto !important;
+    }
+
+    .plan-header + * {
+        page-break-before: auto !important;
+        break-before: auto !important;
+    }
+
+    /* Never create a blank page before the table */
+    .table-wrapper:first-child,
+    .weekly-table:first-child {
+        page-break-before: auto !important;
+        break-before: auto !important;
+    }
+
+    /* =====================================================
+       BOTTOM SECTIONS
+       ===================================================== */
+
+    .bottom-grid {
+        width: 100% !important;
+        max-width: none !important;
+
+        margin-top: 2mm !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: auto !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: auto !important;
+    }
+
+    .signature-grid {
+        width: 100% !important;
+        max-width: none !important;
+
+        margin-top: 2mm !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: auto !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: auto !important;
+    }
+
+    .signature-box {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+
+    .plan-footer {
+        width: 100% !important;
+        max-width: none !important;
+
+        margin: 1mm auto 0 auto !important;
+
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        page-break-inside: avoid !important;
+
+        break-before: auto !important;
+        break-after: auto !important;
+        break-inside: avoid !important;
+    }
+
+    /* =====================================================
+       HIDE CONTROLS
+       ===================================================== */
+
+    .plan-actions,
+    .plan-actions button,
+    .btn-ai,
+    .btn-save,
+    .btn-print,
+    button {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    .weekly-table select,
+    .weekly-table input[type="checkbox"],
+    .weekly-table input[type="radio"],
+    .weekly-table .selection-control,
+    .weekly-table .weekly-selection {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+</style>
+
+
+{% endblock %}
+
+
+
+
+
+
+

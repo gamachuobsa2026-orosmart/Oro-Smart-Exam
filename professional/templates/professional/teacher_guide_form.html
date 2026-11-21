@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Guide{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h4>Teacher Guide Source</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Subject</label>
+                        <select
+                            name="subject"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">-- Select Subject --</option>
+                            {% for s in subjects %}
+                            <option value="{{ s.id }}">
+                                {{ s.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Grade</label>
+                        <input
+                            type="text"
+                            name="grade"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Academic Year</label>
+                        <input
+                            type="text"
+                            name="academic_year"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Guide Title</label>
+                        <input
+                            type="text"
+                            name="title"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Unit</label>
+                        <input type="text" name="unit" class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Topic</label>
+                        <input type="text" name="topic" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Guidance</label>
+                        <textarea
+                            name="guidance"
+                            class="form-control"
+                            rows="5"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Competencies</label>
+                        <textarea
+                            name="competencies"
+                            class="form-control"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Suggested Methods</label>
+                        <textarea
+                            name="suggested_methods"
+                            class="form-control"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Suggested Teaching Aids</label>
+                        <textarea
+                            name="suggested_aids"
+                            class="form-control"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Assessment Guidance</label>
+                        <textarea
+                            name="assessment_guidance"
+                            class="form-control"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea
+                            name="notes"
+                            class="form-control"
+                            rows="3"
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-success" type="submit">
+                        Save Teacher Guide
+                    </button>
+
+                    <a
+                        href="{% url 'annual-lesson-plan-create' %}"
+                        class="btn btn-secondary"
+                    >
+                        Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

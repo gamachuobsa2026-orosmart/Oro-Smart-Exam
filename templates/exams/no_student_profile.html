@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+
+<div class="table-container text-center">
+
+    <h3 class="text-danger">
+        Student Profile Not Found
+    </h3>
+
+    <p>
+        Your account does not have a Student Profile.
+    </p>
+
+    <a href="{% url 'dashboard-home' %}" class="btn btn-primary">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

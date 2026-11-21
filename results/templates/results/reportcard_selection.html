@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Report Card{% endblock %}
+
+{% block content %}
+
+<h2>Select Student</h2>
+
+<form method="post" action="{% url 'open_reportcard' %}">
+    {% csrf_token %}
+
+    <select name="student_id" required>
+        <option value="">Select Student</option>
+
+        {% for student in students %}
+            <option value="{{ student.id }}">
+                {{ student.first_name }} {{ student.last_name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">
+        Open Report Card
+    </button>
+</form>
+
+{% endblock %}

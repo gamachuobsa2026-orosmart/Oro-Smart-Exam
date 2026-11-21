@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Calendar{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h4>Academic Calendar</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Academic Year</label>
+                        <input
+                            type="text"
+                            name="academic_year"
+                            class="form-control"
+                            placeholder="2018 E.C"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Semester</label>
+                        <select name="semester" class="form-select">
+                            <option value="I">Semester I</option>
+                            <option value="II">Semester II</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Month</label>
+                        <input type="text" name="month" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Week</label>
+                        <input type="text" name="week" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="start_date" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">End Date</label>
+                        <input type="date" name="end_date" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Calendar Activity / Event</label>
+                        <input
+                            type="text"
+                            name="title"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea
+                            name="description"
+                            class="form-control"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Teaching Days</label>
+                        <input
+                            type="number"
+                            name="teaching_days"
+                            class="form-control"
+                            min="0"
+                            value="0"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Teaching Periods</label>
+                        <input
+                            type="number"
+                            name="teaching_periods"
+                            class="form-control"
+                            min="0"
+                            value="0"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-success" type="submit">
+                        Save Calendar
+                    </button>
+
+                    <a
+                        href="{% url 'annual-lesson-plan-create' %}"
+                        class="btn btn-secondary"
+                    >
+                        Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Edit Question</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            background: #fd7e14;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .save-btn {
+            background: #198754;
+        }
+
+        .cancel-btn {
+            background: #6c757d;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h2>
+            ✏️ Edit Question
+        </h2>
+
+        <div>
+            {{ exam.title }}
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="
+                    {% if message.tags == 'success' %}
+                        success
+                    {% else %}
+                        error
+                    {% endif %}
+                ">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <form
+            method="post"
+            action="{% url 'edit-question' question.id %}"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- QUESTION -->
+
+            <div class="field">
+
+                <label for="question_text">
+                    Question
+                </label>
+
+                <textarea
+                    id="question_text"
+                    name="question_text"
+                    required
+                >{{ question.question_text }}</textarea>
+
+            </div>
+
+
+            <!-- QUESTION TYPE -->
+
+            <div class="field">
+
+                <label for="question_type">
+                    Question Type
+                </label>
+
+                <select
+                    id="question_type"
+                    name="question_type"
+                >
+
+                    <option
+                        value="MCQ"
+                        {% if question.question_type == "MCQ" %}
+                            selected
+                        {% endif %}
+                    >
+                        Multiple Choice
+                    </option>
+
+                    <option
+                        value="TEXT"
+                        {% if question.question_type == "TEXT" %}
+                            selected
+                        {% endif %}
+                    >
+                        Text
+                    </option>
+
+                    <option
+                        value="TRUE_FALSE"
+                        {% if question.question_type == "TRUE_FALSE" %}
+                            selected
+                        {% endif %}
+                    >
+                        True / False
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- MARK -->
+
+            <div class="field">
+
+                <label for="mark">
+                    Mark
+                </label>
+
+                <input
+                    type="number"
+                    id="mark"
+                    name="mark"
+                    value="{{ question.mark }}"
+                    min="1"
+                    required
+                >
+
+            </div>
+
+
+            <!-- OPTIONS -->
+
+            <div class="field">
+
+                <label>
+                    Answer Options
+                </label>
+
+                <div class="options">
+
+                    <input
+                        type="text"
+                        name="option_a"
+                        value="{{ question.option_a }}"
+                        placeholder="Option A"
+                    >
+
+                    <input
+                        type="text"
+                        name="option_b"
+                        value="{{ question.option_b }}"
+                        placeholder="Option B"
+                    >
+
+                    <input
+                        type="text"
+                        name="option_c"
+                        value="{{ question.option_c }}"
+                        placeholder="Option C"
+                    >
+
+                    <input
+                        type="text"
+                        name="option_d"
+                        value="{{ question.option_d }}"
+                        placeholder="Option D"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- CORRECT ANSWER -->
+
+            <div class="field">
+
+                <label for="correct_answer">
+                    Correct Answer
+                </label>
+
+                <input
+                    type="text"
+                    id="correct_answer"
+                    name="correct_answer"
+                    value="{{ question.correct_answer }}"
+                    placeholder="Fakkeenya: A"
+                >
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="buttons">
+
+                <button
+                    type="submit"
+                    class="btn save-btn"
+                >
+                    💾 SAVE CHANGES
+                </button>
+
+
+                <a
+                    href="{% url 'question-list' exam.id %}"
+                    class="btn cancel-btn"
+                >
+                    ← CANCEL
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

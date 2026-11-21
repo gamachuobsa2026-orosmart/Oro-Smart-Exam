@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Teacher Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-4 text-primary">
+        🤖 GO SMART Teacher Assistant
+    </h2>
+
+    <div class="row">
+
+        <!-- Lesson Plan -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>📘</h1>
+                <h5>Lesson Plan</h5>
+                <p>Create daily lesson plans.</p>
+                <a href="{% url 'lesson-plan-create' %}" class="btn btn-primary">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- CPD -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>🎓</h1>
+                <h5>CPD</h5>
+                <p>Create CPD activities.</p>
+                <a href="{% url 'cpd-list' %}" class="btn btn-success">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- Exam Generator -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>📝</h1>
+                <h5>Exam Generator</h5>
+                <p>Create examination questions.</p>
+                <a href="{% url 'exam-generator' %}" class="btn btn-warning">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- Marking Scheme -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>📄</h1>
+                <h5>Marking Scheme</h5>
+                <p>Create answer keys.</p>
+                <a href="{% url 'result-management' %}" class="btn btn-info">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- Report Comments -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>💬</h1>
+                <h5>Report Comments</h5>
+                <p>Generate student comments.</p>
+                <a href="{% url 'assistant' %}" class="btn btn-secondary">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- Teaching Tips -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>📚</h1>
+                <h5>Teaching Tips</h5>
+                <p>AI teaching ideas.</p>
+                <a href="{% url 'assistant' %}" class="btn btn-dark">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- Official Letter -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>📨</h1>
+                <h5>Official Letter</h5>
+                <p>Create official letters.</p>
+                <a href="{% url 'assistant' %}" class="btn btn-primary">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- AI Chat -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow h-100 text-center p-4">
+                <h1>🤖</h1>
+                <h5>AI Chat</h5>
+                <p>Ask GO SMART AI.</p>
+                <a href="{% url 'assistant' %}" class="btn btn-success">
+                    Open Chat
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="card shadow p-4">
+
+        <h3 class="mb-3">
+            🤖 Ask Teacher Assistant
+        </h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Subject
+                </label>
+
+                <select class="form-select" name="subject">
+                    <option>Mathematics</option>
+                    <option>English</option>
+                    <option>Physics</option>
+                    <option>Chemistry</option>
+                    <option>Biology</option>
+                    <option>ICT</option>
+                    <option>Geography</option>
+                    <option>History</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Question
+                </label>
+
+                <textarea
+                    class="form-control"
+                    rows="8"
+                    name="question"
+                    placeholder="Type your question here..."></textarea>
+            </div>
+
+            <button class="btn btn-primary">
+                Generate Answer
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Result Selection</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" name="action" value="marklist">
+        Mark List
+    </button>
+
+    <button type="submit" name="action" value="roster">
+        Class Roster
+    </button>
+
+    <button type="submit" name="action" value="reportcard">
+        Report Card
+    </button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="mb-1">School Settings</h2>
+    <p class="text-muted mb-4">Manage school information and academic settings.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    {% if is_global_admin %}
+    <div class="card mb-4 border-primary">
+        <div class="card-header"><strong>Select Approved School</strong></div>
+        <div class="card-body">
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="select_school">
+                <div class="col-md-9">
+                    <label class="form-label">School</label>
+                    <select name="school_id" class="form-select" required>
+                        <option value="">Select an approved school</option>
+                        {% for s in schools %}
+                        <option value="{{ s.pk }}"
+                            {% if school and school.pk == s.pk %}selected{% endif %}>
+                            {{ s.school_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">
+                        Select School
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if is_school_admin and school %}
+    <div class="alert alert-info">
+        <strong>School Admin:</strong> {{ school.school_name }}
+        <br>You can manage only this approved school.
+    </div>
+    {% endif %}
+
+    {% if not school %}
+    <div class="alert alert-warning">
+        Please select an approved school before managing its settings.
+    </div>
+    {% endif %}
+
+    {% if school %}
+
+    <!-- 1. SCHOOL INFORMATION -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>1. School Information, Logo and Stamp</strong></div>
+        <div class="card-body">
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="school">
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label">School Name</label>
+                        <input class="form-control" name="school_name"
+                               value="{{ school.school_name|default:'' }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Director Name</label>
+                        <input class="form-control" name="director_name"
+                               value="{{ school.principal|default:'' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Vice Director Name</label>
+                        <input class="form-control" name="vice_director_name"
+                               value="{{ school_setting.vda_name|default:'' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Phone</label>
+                        <input class="form-control" name="phone"
+                               value="{{ school.phone|default:'' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="email"
+                               value="{{ school.email|default:'' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Address</label>
+                        <input class="form-control" name="address"
+                               value="{{ school.address|default:'' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">School Logo</label>
+                        <input class="form-control" type="file" name="logo" accept=".png,image/png">
+                        {% if school.logo %}
+                            <div class="mt-2">
+                                <img src="{{ school.logo.url }}" alt="School logo"
+                                     style="max-width:130px;max-height:100px;">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">School Stamp</label>
+                        <input class="form-control" type="file" name="stamp" accept="image/*">
+                        {% if school.stamp %}
+                            <div class="mt-2">
+                                <img src="{{ school.stamp.url }}" alt="School stamp"
+                                     style="max-width:130px;max-height:100px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button class="btn btn-primary mt-3" type="submit">
+                    Save School Information
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DOCUMENT SETTINGS -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>Document Header and Footer</strong></div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="document_settings">
+
+                <label class="form-label">Document Header</label>
+                <textarea class="form-control mb-3" name="document_header" rows="2">{{ school_setting.document_header|default:'' }}</textarea>
+
+                <label class="form-label">Document Subheader</label>
+                <textarea class="form-control mb-3" name="document_subheader" rows="2">{{ school_setting.document_subheader|default:'' }}</textarea>
+
+                <label class="form-label">Document Footer</label>
+                <textarea class="form-control mb-3" name="document_footer" rows="2">{{ school_setting.document_footer|default:'' }}</textarea>
+
+                <button class="btn btn-primary" type="submit">Save Document Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. DEPARTMENTS -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>2. Departments</strong></div>
+        <div class="card-body">
+
+            <form method="post" class="mb-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="department_add">
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <input class="form-control" name="name"
+                               placeholder="Department name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <input class="form-control" name="head_name"
+                               placeholder="Department head">
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-2">Add Department</button>
+            </form>
+
+            {% for d in departments %}
+                <div class="border rounded p-3 mb-3">
+                    <form method="post" class="row g-2 align-items-center">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ d.pk }}">
+
+                        <div class="col-md-5">
+                            <label class="form-label">Department</label>
+                            <input class="form-control" name="name"
+                                   value="{{ d.name }}" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Department Head</label>
+                            <input class="form-control" name="head_name"
+                                   value="{{ d.head_name|default:'' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-success btn-sm mt-4"
+                                    name="action" value="department_edit">Edit</button>
+                        </div>
+                    </form>
+
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this department?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="department_delete">
+                        <input type="hidden" name="item_id" value="{{ d.pk }}">
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="text-muted">No departments found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 3. GRADES -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>3. Grade Management</strong></div>
+        <div class="card-body">
+
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="grade_add">
+                <label class="form-label">Grade Number</label>
+                <input class="form-control" name="name" inputmode="numeric"
+                       pattern="[0-9]+" placeholder="Example: 9" required>
+                <button class="btn btn-primary mt-2">Add Grade</button>
+            </form>
+
+            {% for g in grades %}
+                <div class="border rounded p-3 mb-2">
+                    <form method="post" class="d-flex gap-2 align-items-center">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ g.pk }}">
+                        <input class="form-control" name="name" value="{{ g.name }}"
+                               inputmode="numeric" pattern="[0-9]+" required>
+                        <button class="btn btn-success"
+                                name="action" value="grade_edit">Edit</button>
+                    </form>
+
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this grade?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="grade_delete">
+                        <input type="hidden" name="item_id" value="{{ g.pk }}">
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="text-muted">No grades found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 4. CLASSROOMS / SECTIONS -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>4. Class / Section Management</strong></div>
+        <div class="card-body">
+
+            <form method="post" class="row g-2 mb-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="classroom_add">
+
+                <div class="col-md-5">
+                    <label class="form-label">Grade</label>
+                    <select class="form-select" name="grade_id" required>
+                        <option value="">Select Grade</option>
+                        {% for g in grades %}
+                            <option value="{{ g.id }}">{{ g.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Section</label>
+                    <input class="form-control" name="name" maxlength="1"
+                           pattern="[A-Za-z]" placeholder="A" required>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-primary mt-4">Add Section</button>
+                </div>
+            </form>
+
+            {% for c in classrooms %}
+                <div class="border rounded p-3 mb-3">
+                    <form method="post" class="row g-2 align-items-end">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ c.pk }}">
+
+                        <div class="col-md-5">
+                            <label class="form-label">Grade</label>
+                            <select class="form-select" name="grade_id" required>
+                                {% for g in grades %}
+                                    <option value="{{ g.id }}"
+                                        {% if c.grade_id == g.id %}selected{% endif %}>
+                                        {{ g.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">Section</label>
+                            <input class="form-control" name="name" maxlength="1"
+                                   pattern="[A-Za-z]" value="{{ c.name }}" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <button class="btn btn-success"
+                                    name="action" value="classroom_edit">Edit</button>
+                        </div>
+                    </form>
+
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this section?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="classroom_delete">
+                        <input type="hidden" name="item_id" value="{{ c.pk }}">
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="text-muted">No sections found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 5. SUBJECTS -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>5. Subject Management</strong></div>
+        <div class="card-body">
+
+            <form method="post" class="mb-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="subject_add">
+                {{ subject_form.as_p }}
+                <button class="btn btn-primary">Add Subject</button>
+            </form>
+
+            <hr>
+            {% for subject in subjects %}
+                <div class="border rounded p-3 mb-3">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ subject.pk }}">
+
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label">Subject</label>
+                                <input class="form-control" name="name"
+                                       value="{{ subject.name }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Code</label>
+                                <input class="form-control" name="code"
+                                       value="{{ subject.code }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Credit</label>
+                                <input class="form-control" name="credit"
+                                       value="{{ subject.credit }}" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Description</label>
+                                <input class="form-control" name="description"
+                                       value="{{ subject.description|default:'' }}">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success mt-2"
+                                name="action" value="subject_edit">Edit Subject</button>
+                    </form>
+
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this subject?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="subject_delete">
+                        <input type="hidden" name="item_id" value="{{ subject.pk }}">
+                        <button class="btn btn-danger btn-sm">Delete Subject</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="text-muted">No subjects found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 6. ACADEMIC YEARS -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>6. Academic Year Management</strong></div>
+        <div class="card-body">
+
+            <form method="post" class="mb-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="academic_year_add">
+                {{ academic_year_form.as_p }}
+                <button class="btn btn-primary">Add Academic Year</button>
+            </form>
+
+            {% for year in academic_years %}
+                <div class="border rounded p-3 mb-3">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ year.pk }}">
+                        {{ academic_year_form.fields.name.label_tag }}
+                        <input class="form-control mb-2" name="name"
+                               value="{{ year.name }}" required>
+
+                        <label class="form-label">Start Date</label>
+                        <input class="form-control mb-2" type="date" name="start_date"
+                               value="{{ year.start_date|date:'Y-m-d' }}" required>
+
+                        <label class="form-label">End Date</label>
+                        <input class="form-control mb-2" type="date" name="end_date"
+                               value="{{ year.end_date|date:'Y-m-d' }}" required>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox"
+                                   name="is_active" value="on"
+                                   {% if year.is_active %}checked{% endif %}>
+                            <label class="form-check-label">Active</label>
+                        </div>
+
+                        <button class="btn btn-success"
+                                name="action" value="academic_year_edit">Edit Year</button>
+                    </form>
+
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this academic year?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="academic_year_delete">
+                        <input type="hidden" name="item_id" value="{{ year.pk }}">
+                        <button class="btn btn-danger btn-sm">Delete Year</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="text-muted">No academic years found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 7. ACADEMIC SETTING -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>7. Current Academic Semester</strong></div>
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="academic_setting_save">
+                {{ academic_setting_form.as_p }}
+                <button class="btn btn-primary">Save Current Semester</button>
+            </form>
+
+            {% for item in academic_settings %}
+                <div class="border rounded p-2 mt-3">
+                    <strong>{{ item.academic_year.name }}</strong>
+                    — Semester {{ item.semester }}
+                    {% if item.is_current %}
+                        <span class="badge bg-success">Current</span>
+                    {% endif %}
+
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this academic setting?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="academic_setting_delete">
+                        <input type="hidden" name="item_id" value="{{ item.pk }}">
+                        <button class="btn btn-danger btn-sm">Delete Setting</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% endif %}
+
+    {% if is_global_admin %}
+    <!-- 8. RESULT FORMULA -->
+      <div class="card mb-4">
+          <div class="card-header">
+              <strong>8. Result Status Formula</strong>
+          </div>
+          <div class="card-body">
+
+              {% if result_formula %}
+                  <p><strong>Formula name:</strong> {{ result_formula.name }}</p>
+                  <label class="form-label">Total Formula (Read Only)</label>
+                  <pre class="form-control mb-3">{{ result_formula.total_formula }}</pre>
+              {% else %}
+                  <div class="alert alert-info">
+                      Status formula haaraa galchi.
+                  </div>
+              {% endif %}
+
+              <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="formula_save">
+
+                  <label class="form-label">Status Formula</label>
+                  <textarea name="status_formula"
+                            class="form-control"
+                            rows="6"
+                            required>{% if result_formula %}{{ result_formula.status_formula }}{% else %}INCOMPLETE if missing_subject > 0
+PROMOTED if average >= 80
+UNDER STANDARD if average < 80{% endif %}</textarea>
+
+                  <button type="submit" class="btn btn-primary mt-3">
+                      {% if result_formula %}Update Status Formula{% else %}Save Status Formula{% endif %}
+                  </button>
+              </form>
+
+              {% if result_formula %}
+                  <form method="post" class="mt-2"
+                        onsubmit="return confirm('Delete this status formula?');">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="formula_delete">
+                      <button type="submit" class="btn btn-danger">
+                          Delete Status Formula
+                      </button>
+                  </form>
+              {% endif %}
+
+          </div>
+      </div>
+
+  </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

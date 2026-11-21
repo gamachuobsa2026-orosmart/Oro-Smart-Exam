@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Delete Exam</title>
+<style>
+body{
+font-family:Arial;
+background:#f4f6f9;
+padding:20px;
+}
+.box{
+background:white;
+padding:25px;
+border-radius:12px;
+max-width:500px;
+margin:auto;
+text-align:center;
+}
+button,a{
+padding:10px 20px;
+border-radius:6px;
+text-decoration:none;
+border:none;
+color:white;
+}
+button{
+background:#dc3545;
+}
+a{
+background:#6c757d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Delete Exam</h2>
+
+<p>
+Exam kana haquu barbaaddaa?
+</p>
+
+<h3>{{ exam.title }}</h3>
+
+
+<form method="post">
+{% csrf_token %}
+
+<button type="submit">
+YES DELETE
+</button>
+
+<a href="{% url 'exam-detail' exam.id %}">
+BACK
+</a>
+
+</form>
+
+
+</div>
+
+</body>
+</html>

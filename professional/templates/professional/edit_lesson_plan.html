@@ -1,0 +1,80 @@
+<!doctype html><html><body style="font-family:Arial;padding:20px"><h2>Edit Daily Lesson Plan</h2><form method="post">{% csrf_token %}<p>Topic <input name="topic" value="{{lesson.topic}}"></p><p>Competency<br><textarea name="competency">{{lesson.competency}}</textarea></p><p>Prior Knowledge<br><textarea name="prior_knowledge">{{lesson.prior_knowledge}}</textarea></p><p>Objective<br><textarea name="objective">{{lesson.objective}}</textarea></p><p>Method<br><textarea name="teaching_method">{{lesson.teaching_method}}</textarea></p><p>Sub Topic<br><input name="sub_topic" value="{{lesson.sub_topic}}"></p><p>Phases<br><textarea name="phases">{{lesson.phases}}</textarea></p><p>Teacher Activity<br><textarea name="teacher_activity">{{lesson.teacher_activity}}</textarea></p><p>Student Activity<br><textarea name="student_activity">{{lesson.student_activity}}</textarea></p><p>Teaching Aids<br><textarea name="teaching_aids">{{lesson.teaching_aids}}</textarea></p><p>Assessment<br><textarea name="assessment">{{lesson.assessment}}</textarea></p><p>Homework<br><textarea name="homework">{{lesson.homework}}</textarea></p><p>Reflection<br><textarea name="reflection">{{lesson.reflection}}</textarea></p><button>Save</button>
+        <!-- =================================================
+             APPROVAL / SIGNATURE
+             ================================================= -->
+        <div class="section-title">
+            Approval and Signature
+        </div>
+
+        <table class="signature-table">
+            <tr>
+                <td>
+                    <strong>Teacher Signature:</strong><br><br>
+                    <input
+                        type="text"
+                        name="teacher_signature"
+                        class="form-control"
+                        value="{{ lesson.teacher_signature|default:'' }}"
+                        placeholder="Teacher signature"
+                    >
+                </td>
+
+                <td>
+                    <strong>Teacher Date:</strong><br><br>
+                    <input
+                        type="date"
+                        name="teacher_date"
+                        class="form-control"
+                        value="{{ lesson.teacher_date|date:'Y-m-d' }}"
+                    >
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    <strong>Department Head Signature:</strong><br><br>
+                    <input
+                        type="text"
+                        name="dept_head_signature"
+                        class="form-control"
+                        value="{{ lesson.dept_head_signature|default:'' }}"
+                        placeholder="Department Head signature"
+                    >
+                </td>
+
+                <td>
+                    <strong>Department Head Date:</strong><br><br>
+                    <input
+                        type="date"
+                        name="dept_head_date"
+                        class="form-control"
+                        value="{{ lesson.dept_head_date|date:'Y-m-d' }}"
+                    >
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    <strong>Vice / Director / Approver Signature:</strong><br><br>
+                    <input
+                        type="text"
+                        name="vda_signature"
+                        class="form-control"
+                        value="{{ lesson.vda_signature|default:'' }}"
+                        placeholder="Signature"
+                    >
+                </td>
+
+                <td>
+                    <strong>Vice / Director / Approver Date:</strong><br><br>
+                    <input
+                        type="date"
+                        name="vda_date"
+                        class="form-control"
+                        value="{{ lesson.vda_date|date:'Y-m-d' }}"
+                    >
+                </td>
+            </tr>
+        </table>
+
+</form></body></html>

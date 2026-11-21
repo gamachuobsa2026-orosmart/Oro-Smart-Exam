@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Annual Roster Selection</title>
+
+
+<style>
+
+body{
+
+    margin:0;
+    padding:0;
+
+    font-family: Arial, sans-serif;
+
+    background:#eef3f9;
+
+}
+
+
+
+.container{
+
+    width:92%;
+    max-width:500px;
+
+    margin:30px auto;
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:18px;
+
+    box-shadow:0 6px 18px rgba(0,0,0,0.15);
+
+}
+
+
+
+.title{
+
+    background:#0d47a1;
+
+    color:white;
+
+    text-align:center;
+
+    padding:18px;
+
+    border-radius:15px 15px 0 0;
+
+    margin:-25px -25px 25px -25px;
+
+}
+
+
+.title h2{
+
+    margin:0;
+
+    font-size:24px;
+
+}
+
+
+
+label{
+
+    display:block;
+
+    margin-top:18px;
+
+    margin-bottom:7px;
+
+    font-size:17px;
+
+    font-weight:bold;
+
+    color:#333;
+
+}
+
+
+
+select{
+
+    width:100%;
+
+    padding:14px;
+
+    border-radius:10px;
+
+    border:1px solid #bbb;
+
+    font-size:16px;
+
+    background:#fff;
+
+}
+
+
+
+select:focus{
+
+    outline:none;
+
+    border-color:#0d47a1;
+
+}
+
+
+
+.open-btn{
+
+    width:100%;
+
+    margin-top:30px;
+
+    padding:15px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#198754;
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+}
+
+
+
+.open-btn:hover{
+
+    background:#146c43;
+
+}
+
+
+
+.footer-text{
+
+    text-align:center;
+
+    margin-top:20px;
+
+    color:#777;
+
+    font-size:14px;
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<div class="title">
+
+<h2>ANNUAL ROSTER</h2>
+
+</div>
+
+
+
+<form method="POST" action="{% url 'roster_annual_selection' %}">
+
+{% csrf_token %}
+
+
+
+<label>
+School Name
+</label>
+
+
+<select name="school" required>
+
+
+<option value="">
+Select School
+</option>
+
+
+{% for school in schools %}
+
+
+<option value="{{school.id}}">
+
+{{school.school_name}}
+
+</option>
+
+
+{% endfor %}
+
+
+</select>
+
+
+
+
+
+<label>
+Grade
+</label>
+
+
+<select name="grade" required>
+
+
+<option value="">
+Select Grade
+</option>
+
+
+{% for grade in grades %}
+
+
+<option value="{{grade.id}}">
+
+Grade {{grade.name}}
+
+</option>
+
+
+{% endfor %}
+
+
+</select>
+
+
+<label>
+    Section
+</label>
+
+<select name="classroom" required>
+    <option value="">
+        Select Section
+    </option>
+
+    {% for section in sections %}
+        <option value="{{ section.id }}">
+            {{ section.name }}
+        </option>
+    {% endfor %}
+</select>
+
+
+<label>
+Section
+</label>
+
+
+<select name="section_id" required>
+
+
+<option value="">
+Select Section
+</option>
+
+
+
+{% for section in sections %}
+
+
+<option value="{{section.id}}">
+
+{{section.name}}
+
+</option>
+
+
+
+{% endfor %}
+
+
+</select>
+
+
+
+
+
+<label>
+Academic Year
+</label>
+
+
+<select name="academic_year" required>
+
+
+<option value="">
+Select Academic Year
+</option>
+
+
+
+{% for year in academic_years %}
+
+
+<option value="{{year.id}}">
+
+{{year.name}}
+
+</option>
+
+
+
+{% endfor %}
+
+
+</select>
+
+
+
+
+
+<button type="submit" class="open-btn">
+
+OPEN ANNUAL ROSTER
+
+</button>
+
+
+
+</form>
+
+
+
+<div class="footer-text">
+
+School Management System
+
+</div>
+
+
+</div>
+
+
+
+</body>
+
+</html>

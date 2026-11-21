@@ -1,0 +1,451 @@
+/* =========================
+GLOBAL STYLE
+========================= */
+
+*{
+    box-sizing:border-box;
+}
+
+
+body{
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background:#f4f6f9;
+
+    color:#333;
+
+}
+
+
+/* =========================
+CARDS
+========================= */
+
+
+.dashboard-card{
+
+    border:none;
+
+    border-radius:15px;
+
+    padding:20px;
+
+    background:white;
+
+    box-shadow:0 4px 15px rgba(0,0,0,0.08);
+
+    transition:.3s;
+
+}
+
+
+.dashboard-card:hover{
+
+    transform:translateY(-5px);
+
+}
+
+
+.card-icon{
+
+    font-size:35px;
+
+    margin-bottom:10px;
+
+}
+
+
+.card-title{
+
+    font-size:15px;
+
+    color:#666;
+
+}
+
+
+.card-number{
+
+    font-size:32px;
+
+    font-weight:bold;
+
+}
+
+
+/* =========================
+BUTTONS
+========================= */
+
+
+.btn{
+
+    border-radius:8px;
+
+    padding:8px 16px;
+
+    font-weight:bold;
+
+}
+
+
+.btn-primary{
+
+    background:#0d6efd;
+
+    border:none;
+
+}
+
+
+.btn-success{
+
+    background:#198754;
+
+    border:none;
+
+}
+
+
+.btn-danger{
+
+    background:#dc3545;
+
+    border:none;
+
+}
+
+
+.btn-warning{
+
+    background:#ffc107;
+
+    border:none;
+
+    color:#000;
+
+}
+
+
+
+.btn:hover{
+
+    opacity:.85;
+
+}
+
+
+/* =========================
+TABLE STYLE
+========================= */
+
+
+.table-container{
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+
+}
+
+
+table{
+
+    width:100%;
+
+}
+
+
+.table thead{
+
+    background:#0d6efd;
+
+    color:white;
+
+}
+
+
+.table tbody tr:hover{
+
+    background:#f1f5ff;
+
+}
+
+
+
+/* =========================
+FORMS
+========================= */
+
+
+.form-card{
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:15px;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+
+}
+
+
+input,select,textarea{
+
+    border-radius:8px !important;
+
+}
+
+
+
+/* =========================
+BADGES
+========================= */
+
+
+.badge-pass{
+
+    background:#198754;
+
+    color:white;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+}
+
+
+.badge-fail{
+
+    background:#dc3545;
+
+    color:white;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+}
+
+
+
+/* =========================
+REPORT CARD
+========================= */
+
+
+.report-card{
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:10px;
+
+    box-shadow:0 3px 12px rgba(0,0,0,.1);
+
+}
+
+
+.report-header{
+
+    text-align:center;
+
+    border-bottom:2px solid #0d6efd;
+
+    padding-bottom:15px;
+
+}
+
+
+
+/* =========================
+PRINT
+========================= */
+
+
+@media print{
+
+    .sidebar,
+    .top-navbar,
+    .btn{
+
+        display:none !important;
+
+    }
+
+
+    .content{
+
+        margin:0;
+
+        padding:0;
+
+    }
+
+}
+
+
+
+/* =========================
+MOBILE
+========================= */
+
+
+@media(max-width:768px){
+
+
+    .dashboard-card{
+
+        margin-bottom:15px;
+
+    }
+
+
+    table{
+
+        font-size:12px;
+
+    }
+
+
+}
+/* ===========================
+   DASHBOARD CARDS
+=========================== */
+
+.dashboard-card{
+    border:none;
+    border-radius:15px;
+    background:#ffffff;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+    transition:.3s;
+    margin-bottom:20px;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+}
+
+.dashboard-card .card-body{
+    padding:25px;
+}
+
+.dashboard-card h2{
+    font-size:34px;
+    font-weight:bold;
+    margin:0;
+}
+
+.dashboard-card p{
+    color:#666;
+    margin-top:8px;
+}
+
+
+/* ===========================
+   BUTTONS
+=========================== */
+
+.btn{
+    border-radius:10px;
+    font-weight:600;
+    padding:10px 18px;
+}
+
+.btn-primary{
+    background:#0d6efd;
+    border:none;
+}
+
+.btn-success{
+    background:#198754;
+    border:none;
+}
+
+.btn-warning{
+    border:none;
+}
+
+.btn-danger{
+    border:none;
+}
+
+
+/* ===========================
+   TABLE
+=========================== */
+
+.table{
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+.table thead{
+    background:#0d6efd;
+    color:white;
+}
+
+.table th,
+.table td{
+    vertical-align:middle;
+}
+
+
+/* ===========================
+   PAGE TITLE
+=========================== */
+
+.page-title{
+    font-size:28px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+
+/* ===========================
+   CONTENT BOX
+=========================== */
+
+.table-container{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 2px 12px rgba(0,0,0,.08);
+    margin-bottom:25px;
+}
+
+
+/* ===========================
+   MOBILE
+=========================== */
+
+@media(max-width:768px){
+
+    .dashboard-card{
+        margin-bottom:15px;
+    }
+
+    .page-title{
+        font-size:22px;
+    }
+
+    .table{
+        font-size:13px;
+    }
+
+    .btn{
+        width:100%;
+        margin-bottom:8px;
+    }
+
+}

@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.exam-page {
+    padding: 10px;
+}
+
+.exam-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.exam-header h2 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.exam-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.exam-btn {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: white !important;
+    font-weight: 600;
+    border: none;
+}
+
+.create-btn {
+    background: #198754;
+}
+
+.import-btn {
+    background: #0d6efd;
+}
+
+.view-btn {
+    background: #6f42c1;
+    padding: 7px 12px;
+    font-size: 14px;
+}
+
+.exam-card {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    overflow-x: auto;
+}
+
+.exam-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.exam-table th {
+    background: #f1f3f5;
+    padding: 12px;
+    text-align: left;
+    font-weight: 700;
+}
+
+.exam-table td {
+    padding: 12px;
+    border-top: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.exam-title {
+    font-weight: 700;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-published {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-draft {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+.status-closed {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.empty-box {
+    text-align: center;
+    padding: 35px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+
+    .exam-header {
+        align-items: flex-start;
+    }
+
+    .exam-header h2 {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .exam-actions {
+        width: 100%;
+    }
+
+    .exam-btn {
+        flex: 1;
+        text-align: center;
+    }
+
+    .exam-card {
+        padding: 8px;
+    }
+}
+</style>
+
+
+<div class="exam-page">
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <div class="exam-header">
+
+        <h2>
+            📝 Exams
+        </h2>
+
+        <div class="exam-actions">
+
+            <!-- CREATE EXAM -->
+            <a
+                href="{% url 'create-exam' %}"
+                class="exam-btn create-btn"
+            >
+                ➕ Create Exam
+            </a>
+
+
+            <!-- IMPORT WORD -->
+            <a
+                href="{% url 'import-exam-word' %}"
+                class="exam-btn import-btn"
+            >
+                📄 Import Word
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         EXAM LIST
+    ========================== -->
+
+    <div class="exam-card">
+
+        {% if exams %}
+
+        <table class="exam-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Title
+                    </th>
+
+                    <th>
+                        Subject
+                    </th>
+
+                    <th>
+                        Class
+                    </th>
+
+                    <th>
+                        Teacher
+                    </th>
+
+                    <th>
+                        Type
+                    </th>
+
+                    <th>
+                        Duration
+                    </th>
+
+                    <th>
+                        Total Mark
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Action
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for exam in exams %}
+
+                <tr>
+
+                    <td class="exam-title">
+                        {{ exam.title }}
+                    </td>
+
+
+                    <td>
+                        {{ exam.subject.name }}
+                    </td>
+
+
+                    <td>
+                        {{ exam.classroom }}
+                    </td>
+
+
+                    <td>
+
+                        {% if exam.assignment %}
+
+                            {{ exam.assignment.teacher.user.get_full_name }}
+
+                        {% else %}
+
+                            -
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+                        {{ exam.exam_type }}
+                    </td>
+
+
+                    <td>
+                        {{ exam.duration_minutes }} min
+                    </td>
+
+
+                    <td>
+                        {{ exam.total_mark }}
+                    </td>
+
+
+                    <td>
+
+                        {% if exam.status == "PUBLISHED" %}
+
+                            <span class="status status-published">
+                                PUBLISHED
+                            </span>
+
+                        {% elif exam.status == "CLOSED" %}
+
+                            <span class="status status-closed">
+                                CLOSED
+                            </span>
+
+                        {% else %}
+
+                            <span class="status status-draft">
+                                DRAFT
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        <a
+                            href="{% url 'take-exam' exam.id %}"
+                            class="exam-btn view-btn"
+                        >
+                            View
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+
+        {% else %}
+
+        <div class="empty-box">
+
+            <h4>
+                📭 No Exams Available
+            </h4>
+
+            <p>
+                Create a new exam or import an exam from Word.
+            </p>
+
+            <div class="exam-actions"
+                 style="justify-content:center;">
+
+                <a
+                    href="{% url 'create-exam' %}"
+                    class="exam-btn create-btn"
+                >
+                    ➕ Create Exam
+                </a>
+
+                <a
+                    href="{% url 'import-exam-word' %}"
+                    class="exam-btn import-btn"
+                >
+                    📄 Import Word
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roster Selection</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.12);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #1976d2;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        button:active {
+            background: #125aa0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Semester Roster Selection</h2>
+
+    <form method="POST">
+       {% csrf_token %}
+
+        <label>School</label>
+        <select name="school" id="school" required>
+            <option value="">-- Select School --</option>
+
+            {% for school in schools %}
+                <option value="{{ school.id }}">
+                    {{ school.school_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+
+        <label>Grade</label>
+        <select name="grade" id="grade" required>
+            <option value="">-- Select Grade --</option>
+
+            {% for grade in grades %}
+                <option value="{{ grade.id }}">
+                    {{ grade.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+
+        <label>Class / Section</label>
+        <select name="classroom" id="classroom" required>
+            <option value="">-- Select Class --</option>
+
+            {% for classroom in sections %}
+                <option
+                    value="{{ classroom.id }}"
+                    data-school="{{ classroom.school_id }}"
+                    data-grade="{{ classroom.grade_id }}"
+                >
+                    {{ classroom.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+
+        <label>Academic Year</label>
+        <select name="academic_year" required>
+            <option value="">-- Select Academic Year --</option>
+
+            {% for year in academic_years %}
+                <option value="{{ year.id }}">
+                    {{ year.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+
+        <label>Semester</label>
+        <label>Semester</label>
+
+<select name="semester" id="semester" required>
+
+    <option value="">
+        -- Select Semester --
+    </option>
+
+    <option value="I">
+        Semester I
+    </option>
+
+    <option value="II">
+        Semester II
+    </option>
+
+</select>
+
+
+        <button type="submit">
+            Open Roster
+        </button>
+
+    </form>
+
+</div>
+
+
+<script>
+const schoolSelect = document.getElementById("school");
+const gradeSelect = document.getElementById("grade");
+const classroomSelect = document.getElementById("classroom");
+
+function filterClassrooms() {
+
+    const schoolId = schoolSelect.value;
+    const gradeId = gradeSelect.value;
+
+    const options = classroomSelect.querySelectorAll(
+        "option[data-school]"
+    );
+
+    options.forEach(option => {
+
+        const schoolMatch =
+            !schoolId ||
+            option.dataset.school === schoolId;
+
+        const gradeMatch =
+            !gradeId ||
+            option.dataset.grade === gradeId;
+
+        option.hidden = !(schoolMatch && gradeMatch);
+    });
+
+    classroomSelect.value = "";
+}
+
+schoolSelect.addEventListener(
+    "change",
+    filterClassrooms
+);
+
+gradeSelect.addEventListener(
+    "change",
+    filterClassrooms
+);
+</script>
+
+</body>
+</html>

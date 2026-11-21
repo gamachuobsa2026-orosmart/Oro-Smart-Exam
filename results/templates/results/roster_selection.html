@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Roster Selection</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 500px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .header {
+            background: #1565c0;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px 12px 0 0;
+            margin: -25px -25px 25px -25px;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 17px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #333;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        select:focus {
+            border-color: #1565c0;
+            outline: none;
+        }
+
+        .open-btn {
+            width: 100%;
+            margin-top: 30px;
+            padding: 15px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .open-btn:hover {
+            background: #146c43;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>ROSTER SELECTION</h2>
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <!-- SCHOOL -->
+        <label>School Name</label>
+
+        <select name="school" required>
+
+            <option value="">
+                Select School
+            </option>
+
+            {% for school in schools %}
+
+                <option value="{{ school.id }}">
+                    {{ school.school_name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- GRADE -->
+        <label>Grade</label>
+
+        <select name="grade" required>
+
+            <option value="">
+                Select Grade
+            </option>
+
+            {% for grade in grades %}
+
+                <option value="{{ grade.id }}">
+                    Grade {{ grade.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- CLASSROOM -->
+        <label>Section</label>
+
+        <select name="classroom" required>
+
+            <option value="">
+                Select Section
+            </option>
+
+            {% for section in sections %}
+
+                <option value="{{ section.id }}">
+                    {{ section.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- ACADEMIC YEAR -->
+        <label>Academic Year</label>
+
+        <select name="academic_year" required>
+
+            <option value="">
+                Select Academic Year
+            </option>
+
+            {% for year in academic_years %}
+
+                <option value="{{ year.id }}">
+                    {{ year.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- SEMESTER -->
+        <label>Semester</label>
+
+        <select name="semester" required>
+
+            <option value="">
+                Select Semester
+            </option>
+
+            {% for semester in semesters %}
+
+                <option value="{{ semester.0 }}">
+                    {{ semester.1 }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- SUBMIT -->
+        <button
+            type="submit"
+            class="open-btn"
+        >
+            OPEN ROSTER
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

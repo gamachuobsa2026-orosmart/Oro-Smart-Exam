@@ -1,0 +1,1596 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Lesson Plan
+/* WEEKLY PRINT FINAL OVERRIDE */
+
+
+
+
+/* =========================================================
+   WEEKLY LESSON PLAN — FINAL PRINT / UI OVERRIDES
+   Only affects weekly action/print presentation.
+   ========================================================= */
+
+.weekly-actions {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin: 18px auto 10px !important;
+    padding: 14px !important;
+    border: 1px solid #d6d9dc !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
+}
+
+.weekly-actions .action-btn,
+.weekly-actions .btn {
+    min-width: 175px !important;
+    min-height: 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+}
+
+/* Never show selection controls when printing. */
+
+
+
+
+
+
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lesson-page {
+        background: #fff;
+        max-width: 1100px;
+        margin: 20px auto;
+        padding: 28px;
+        border: 1px solid #222;
+        color: #111;
+    }
+
+    .lesson-header {
+        text-align: center;
+        border: 2px solid #111;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .lesson-header h2 {
+        margin: 0;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .lesson-header h4 {
+        margin: 6px 0;
+        font-weight: 700;
+    }
+
+    .lesson-header p {
+        margin: 3px 0;
+    }
+
+    .section-title {
+        background: #e9ecef;
+        border: 1px solid #111;
+        padding: 8px 10px;
+        margin-top: 18px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .info-table,
+    .phase-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0;
+    }
+
+    .info-table td,
+    .info-table th,
+    .phase-table td,
+    .phase-table th {
+        border: 1px solid #222;
+        padding: 8px;
+        vertical-align: top;
+    }
+
+    .info-label {
+        font-weight: 700;
+        width: 18%;
+        background: #f5f5f5;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #555;
+        border-radius: 3px;
+    }
+
+    .phase-table th {
+        background: #f1f1f1;
+        text-align: center;
+        font-weight: 800;
+    }
+
+    .phase-col {
+        width: 18%;
+    }
+
+    .time-col {
+        width: 12%;
+    }
+
+    .activity-col {
+        width: 35%;
+    }
+
+    .assessment-col {
+        width: 35%;
+    }
+
+    .signature-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 30px;
+    }
+
+    .signature-table td {
+        border: 1px solid #222;
+        height: 85px;
+        padding: 10px;
+        vertical-align: bottom;
+    }
+
+    .footer-note {
+        text-align: center;
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 2px solid #111;
+        font-size: 13px;
+    }
+
+    .form-actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .lesson-page {
+            margin: 5px;
+            padding: 12px;
+        }
+
+        .lesson-header h2 {
+            font-size: 20px;
+        }
+
+        .phase-table {
+            min-width: 850px;
+        }
+
+        .phase-wrapper {
+            overflow-x: auto;
+        }
+
+        .signature-table {
+            min-width: 700px;
+        }
+
+        .signature-wrapper {
+            overflow-x: auto;
+        }
+    }
+
+    
+
+        /* =====================================================
+           WEEKLY LESSON PLAN ACTION BUTTONS
+           ===================================================== */
+        .weekly-actions {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 24px auto 10px;
+            padding: 16px 12px;
+            border-top: 1px solid #d9d9d9;
+            background: #fafafa;
+            border-radius: 10px;
+        }
+
+        .weekly-actions .action-btn {
+            min-width: 185px;
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 7px;
+            padding: 9px 16px;
+            white-space: nowrap;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .weekly-actions .action-btn:hover {
+            transform: translateY(-1px);
+            transition: 0.15s ease;
+        }
+
+        @media (max-width: 900px) {
+            .weekly-actions {
+                gap: 8px;
+            }
+
+            .weekly-actions .action-btn {
+                min-width: 160px;
+                flex: 1 1 160px;
+            }
+        }
+
+        
+
+
+/* =========================================================
+   DAILY LESSON PLAN — PROFESSIONAL UI OVERRIDES
+   ========================================================= */
+
+.lesson-page {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #cfd4da;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+
+/* Professional centered header */
+.daily-plan-title {
+    text-align: center !important;
+    margin: 6px 0;
+}
+
+
+.daily-plan-main-title {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+    float: none !important;
+    position: static !important;
+}
+
+.lesson-header {
+    position: relative;
+    text-align: center;
+    border: 2px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px 24px 18px;
+    margin-bottom: 22px;
+    background: linear-gradient(to bottom, #f8fafc, #ffffff);
+    overflow: hidden;
+}
+
+.lesson-header::before {
+    content: "";
+    display: block;
+    height: 5px;
+    margin: -20px -24px 15px;
+    background: #1f2937;
+}
+
+.lesson-header h2 {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.2;
+    letter-spacing: .5px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.lesson-header h4 {
+    margin: 8px 0 4px;
+    font-size: 14px;
+    letter-spacing: .35px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.lesson-header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Section headings */
+.section-title {
+    margin-top: 20px;
+    padding: 10px 14px;
+    border: 1px solid #c7cdd4;
+    border-left: 5px solid #1f2937;
+    border-radius: 6px 6px 0 0;
+    background: #f1f3f5;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .25px;
+}
+
+/* Balanced information table */
+.info-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-top: 0;
+}
+
+.info-table td,
+.info-table th {
+    border: 1px solid #c7cdd4;
+    padding: 9px 10px;
+    vertical-align: middle;
+}
+
+.info-table .info-label {
+    width: 16%;
+    background: #f8f9fa;
+    font-weight: 700;
+    color: #374151;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.info-table td:nth-child(2),
+.info-table td:nth-child(4) {
+    width: 34%;
+}
+
+/* Inputs */
+.info-table .form-control,
+.info-table .form-select,
+.lesson-page textarea,
+.lesson-page input,
+.lesson-page select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 38px;
+    border: 1px solid #adb5bd;
+    border-radius: 6px;
+    padding: 7px 10px;
+    background: #fff;
+}
+
+.info-table .form-control:focus,
+.info-table .form-select:focus,
+.lesson-page textarea:focus,
+.lesson-page input:focus,
+.lesson-page select:focus {
+    border-color: #495057;
+    box-shadow: 0 0 0 2px rgba(73,80,87,.12);
+    outline: none;
+}
+
+/* Phase table */
+.phase-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.phase-table th {
+    background: #e9ecef;
+    color: #212529;
+    text-align: center;
+    font-weight: 800;
+    padding: 9px 7px;
+}
+
+.phase-table td {
+    padding: 8px;
+    vertical-align: top;
+}
+
+.phase-table .phase-col {
+    width: 18%;
+}
+
+.phase-table .time-col {
+    width: 12%;
+}
+
+.phase-table .activity-col {
+    width: 35%;
+}
+
+.phase-table .assessment-col {
+    width: 35%;
+}
+
+/* Action buttons */
+.form-actions,
+.weekly-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px auto 12px;
+    padding: 15px;
+    border: 1px solid #d6d9dc;
+    border-radius: 10px;
+    background: #f8f9fa;
+}
+
+.form-actions .btn,
+.weekly-actions .btn,
+.weekly-actions .action-btn {
+    min-height: 42px;
+    min-width: 170px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 9px 16px;
+    border-radius: 7px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.form-actions .btn:hover,
+.weekly-actions .btn:hover,
+.weekly-actions .action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.12);
+}
+
+/* Signature */
+.signature-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 28px;
+}
+
+.signature-table td {
+    border: 1px solid #c7cdd4;
+    height: 85px;
+    padding: 10px;
+    vertical-align: bottom;
+}
+
+/* Footer */
+.footer-note {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #adb5bd;
+    font-size: 12px;
+    color: #6c757d;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .lesson-page {
+        margin: 8px;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .lesson-header {
+        padding: 16px 12px;
+    }
+
+    .lesson-header::before {
+        margin: -16px -12px 12px;
+    }
+
+    .lesson-header h2 {
+        font-size: 21px;
+    }
+
+    .lesson-header h4 {
+        font-size: 12px;
+    }
+
+    .info-table {
+        min-width: 720px;
+    }
+
+    .phase-table {
+        min-width: 850px;
+    }
+
+    .form-actions,
+    .weekly-actions {
+        gap: 8px;
+    }
+
+    .form-actions .btn,
+    .weekly-actions .btn,
+    .weekly-actions .action-btn {
+        min-width: 150px;
+        flex: 1 1 150px;
+    }
+}
+
+/* Print */
+
+
+
+
+/* =========================================================
+   ORO SMART - PRINT / PDF
+   ========================================================= */
+
+.print-date {
+    display: none;
+}
+
+
+/* =========================================================
+   ORO SMART — WEEKLY LESSON PLAN FINAL PRINT FIX
+   PRINT ONLY — DOES NOT CHANGE GENERATION / VIEW LOGIC
+   ========================================================= */
+
+
+
+
+/* =========================================================
+   END WEEKLY FINAL PRINT FIX
+   ========================================================= */
+
+
+
+/* =========================================================
+   WEEKLY LESSON PLAN — FINAL PRINT FIX
+   ONE PRINT BLOCK ONLY
+   Generation / View / Save logic untouched
+   ========================================================= */
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 5mm;
+    }
+
+    html,
+    body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #111 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Hide ONLY controls */
+    .no-print,
+    .weekly-actions,
+    .weekly-actions *,
+    .form-actions,
+    .form-actions *,
+    button,
+    a.btn,
+    input[type="submit"],
+    input[type="button"],
+    input[type="checkbox"],
+    input[type="radio"],
+    .selection,
+    .selection-control,
+    .select-control,
+    .select-all {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Keep actual weekly lesson plan */
+    .lesson-page,
+    .lesson-plan-container {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 3mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+        box-sizing: border-box !important;
+    }
+
+    .lesson-page *,
+    .lesson-plan-container * {
+        box-sizing: border-box !important;
+    }
+
+    /* Remove screen scrolling during print */
+    .phase-wrapper,
+    .signature-wrapper,
+    .info-wrapper {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Weekly tables */
+    .lesson-page table,
+    .lesson-plan-container table,
+    .info-table,
+    .phase-table,
+    .signature-table {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+        margin: 0 !important;
+    }
+
+    .lesson-page th,
+    .lesson-page td,
+    .lesson-plan-container th,
+    .lesson-plan-container td {
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+        vertical-align: middle !important;
+        padding: 2px 3px !important;
+        font-size: 7.5pt !important;
+        line-height: 1.08 !important;
+    }
+
+    .lesson-page th,
+    .lesson-plan-container th {
+        text-align: center !important;
+        font-weight: 700 !important;
+    }
+
+    /* Keep important parts together */
+    .lesson-header,
+    .info-table,
+    .phase-table,
+    .signature-table {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .lesson-header {
+        margin: 0 0 3mm 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .lesson-page h1,
+    .lesson-page h2,
+    .lesson-page h3,
+    .lesson-page h4,
+    .lesson-page p {
+        margin-top: 1mm !important;
+        margin-bottom: 1mm !important;
+    }
+
+    .lesson-page input,
+    .lesson-page textarea,
+    .lesson-page select {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        background: transparent !important;
+        overflow: visible !important;
+    }
+
+    .signature-table {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+/* =========================================================
+   END WEEKLY FINAL PRINT FIX
+   ========================================================= */
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="lesson-page">
+
+    <!-- =====================================================
+         SCHOOL HEADER
+         ===================================================== -->
+    <div class="lesson-header">
+        <h2 class="daily-plan-main-title">Daily Lesson Plan</h2>
+        <h4 class="daily-plan-title">DAILY LESSON PLAN — STANDARD FORMAT</h4>
+        <p>Teacher Planning and Classroom Implementation Form</p>
+    </div>
+
+    <form method="post" autocomplete="off">
+        {% csrf_token %}
+
+        <!-- =================================================
+             SCHOOL / TEACHER INFORMATION
+             ================================================= -->
+        <div class="section-title">
+            1. School and Lesson Information
+        </div>
+
+        <table class="info-table">
+            <tr>
+                <td class="info-label">School Name</td>
+                <td>
+                    <input
+                        type="text"
+                        name="school_name"
+                        class="form-control"
+                        value="{{ lesson.school_name|default:'' }}"
+                        placeholder="School name"
+                    >
+                </td>
+
+                <td class="info-label">Academic Year</td>
+                <td>
+                    <input
+                        type="text"
+                        name="academic_year"
+                        class="form-control"
+                        value="{{ lesson.academic_year|default:'' }}"
+                        placeholder="2018 E.C"
+                    >
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Teacher Name</td>
+                <td>
+                    <input
+                        type="text"
+                        name="teacher_name"
+                        class="form-control"
+                        value="{{ lesson.teacher_name|default:'' }}"
+                        placeholder="Teacher name"
+                    >
+                </td>
+
+                <td class="info-label">Date</td>
+                <td>
+                    <input
+                        type="date"
+                        name="date"
+                        class="form-control"
+                        value="{{ lesson.date|default:'' }}"
+                    >
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Week Start</td>
+                <td>
+                    <input
+                        type="date"
+                        name="week_start"
+                        class="form-control"
+                        value="{{ week_start|default:'' }}"
+                    >
+                </td>
+                <td class="info-label">Week End</td>
+                <td>
+                    <input
+                        type="date"
+                        name="week_end"
+                        class="form-control"
+                        value="{{ week_end|default:'' }}"
+                    >
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Subject</td>
+                <td>
+                    <select name="subject" class="form-select" required>
+                        <option value="">-- Select Subject --</option>
+                        {% for s in subjects %}
+                            <option value="{{ s.id }}"
+                                {% if lesson.subject_id == s.id %}selected{% endif %}>
+                                {{ s.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </td>
+
+                <td class="info-label">Grade</td>
+                <td>
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            <strong>Grade:</strong>
+                        </label>
+
+                        <select
+                            name="grade"
+                            id="lesson-grade"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">-- Select Grade --</option>
+
+                            {% for grade in grades %}
+                                <option
+                                    value="{{ grade.id }}"
+                                    {% if lesson.grade == grade.name or selected_grade_id|stringformat:"s" == grade.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ grade.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <label class="form-label mt-2">
+                            <strong>Section:</strong>
+                        </label>
+
+                        <select
+                            name="classroom"
+                            id="lesson-section"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">-- Select Section --</option>
+
+                            {% for c in classrooms %}
+                                {% if c.grade %}
+                                    <option
+                                        value="{{ c.id }}"
+                                        data-grade="{{ c.grade_id }}"
+                                        {% if lesson.classroom_id == c.id or selected_classroom_id|stringformat:"s" == c.id|stringformat:"s" %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ c.name|upper }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+
+                    </div>
+
+                    <script>
+                    (function () {
+                        const gradeSelect =
+                            document.getElementById("lesson-grade");
+
+                        const sectionSelect =
+                            document.getElementById("lesson-section");
+
+                        if (!gradeSelect || !sectionSelect) {
+                            return;
+                        }
+
+                        /*
+                         * IMPORTANT:
+                         * Generate booda lesson.grade fi lesson.classroom_id
+                         * template irraa dhufu.
+                         *
+                         * Grade filannoo hin haqnu.
+                         * Section immoo Grade isaatiin qofa filter godha.
+                         */
+
+                        function filterSections() {
+                            const gradeId =
+                                String(gradeSelect.value || "");
+
+                            const currentSection =
+                                String(sectionSelect.value || "");
+
+                            let currentStillValid = false;
+
+                            Array.from(
+                                sectionSelect.options
+                            ).forEach(function (option) {
+
+                                if (!option.value) {
+                                    option.hidden = false;
+                                    option.disabled = false;
+                                    return;
+                                }
+
+                                const optionGrade =
+                                    String(
+                                        option.dataset.grade || ""
+                                    );
+
+                                const match =
+                                    !!gradeId &&
+                                    optionGrade === gradeId;
+
+                                option.hidden = !match;
+                                option.disabled = !match;
+
+                                if (
+                                    option.value === currentSection &&
+                                    match
+                                ) {
+                                    currentStillValid = true;
+                                }
+                            });
+
+                            /*
+                             * Generate booda selected Section
+                             * hin jijjiirin.
+                             */
+                            if (
+                                currentSection &&
+                                currentStillValid
+                            ) {
+                                sectionSelect.value = currentSection;
+                            }
+                        }
+
+                        /*
+                         * Grade jijjiirame qofa yeroo:
+                         * Section haaraa filachuuf filter godha.
+                         */
+                        gradeSelect.addEventListener(
+                            "change",
+                            function () {
+                                const oldSection =
+                                    String(
+                                        sectionSelect.value || ""
+                                    );
+
+                                filterSections();
+
+                                const selected =
+                                    Array.from(
+                                        sectionSelect.options
+                                    ).find(function (option) {
+                                        return (
+                                            option.value === oldSection &&
+                                            !option.hidden
+                                        );
+                                    });
+
+                                if (selected) {
+                                    sectionSelect.value =
+                                        oldSection;
+                                } else {
+                                    sectionSelect.value = "";
+                                }
+                            }
+                        );
+
+                        /*
+                         * Generate booda page reload yeroo:
+                         * existing Grade + Section akka turaa.
+                         */
+                        filterSections();
+
+                    })();
+                    </script>
+                </td>
+            </tr>
+
+            <tr style="display:none;">
+                  <td class="info-label">Section</td>
+                  <td colspan="3">
+                      <input
+                          type="text"
+                          name="section_legacy"
+                          class="form-control"
+                          value="{{ lesson.section|default:section|default:'' }}"
+                      >
+                  </td>
+              </tr>
+
+              <tr>
+    <td class="info-label">Period</td>
+    <td>
+        <input
+            type="text"
+            name="period"
+            class="form-control"
+            value="{{ lesson.period|default:'1' }}"
+        >
+    </td>
+
+    <td class="info-label">Duration</td>
+    <td>
+        <input
+            type="number"
+            name="period_duration"
+            class="form-control"
+            value="{{ lesson.period_duration|default:'45' }}"
+            min="1"
+        >
+    </td>
+</tr>
+
+<tr>
+    <td class="info-label">Monday Date</td>
+    <td>
+        <input
+            type="date"
+            name="monday_date"
+            autocomplete="off"
+            class="form-control"
+            value="{{ monday_date|default:weekly_phase_days.0.date }}"
+        >
+    </td>
+
+    <td class="info-label">Tuesday Date</td>
+    <td>
+        <input
+            type="date"
+            name="tuesday_date"
+            autocomplete="off"
+            class="form-control"
+            value="{{ tuesday_date|default:weekly_phase_days.1.date }}"
+        >
+    </td>
+</tr>
+
+<tr>
+    <td class="info-label">Wednesday Date</td>
+    <td>
+        <input
+            type="date"
+            name="wednesday_date"
+            autocomplete="off"
+            class="form-control"
+            value="{{ wednesday_date|default:weekly_phase_days.2.date }}"
+        >
+    </td>
+
+    <td class="info-label">Thursday Date</td>
+    <td>
+        <input
+            type="date"
+            name="thursday_date"
+            autocomplete="off"
+            class="form-control"
+            value="{{ thursday_date|default:weekly_phase_days.3.date }}"
+        >
+    </td>
+</tr>
+
+<tr>
+    <td class="info-label">Friday Date</td>
+    <td>
+        <input
+            type="date"
+            name="friday_date"
+            autocomplete="off"
+            class="form-control"
+            value="{{ friday_date|default:weekly_phase_days.4.date }}"
+        >
+    </td>
+    <td></td>
+    <td></td>
+</tr>
+            {% for day in weekly_phase_days %}
+<tr>
+    <td class="info-label">{{ day.name }} Unit / Topic</td>
+    <td>
+        <input
+            type="text"
+            name="{{ day.name|lower }}_unit"
+            class="form-control"
+            value="{{ day.unit|default:'' }}"
+        >
+    </td>
+
+    <td class="info-label">{{ day.name }} Sub Topic</td>
+    <td>
+        <input
+            type="text"
+            name="{{ day.name|lower }}_subtopic"
+            class="form-control"
+            value="{{ day.subtopic|default:'' }}" autocomplete="off">
+    </td>
+</tr>
+{% endfor %}
+
+        </table>
+
+        <!-- =================================================
+             COMPETENCY / OBJECTIVES
+             ================================================= -->
+        <div class="section-title">
+            2. Competency and Learning Objectives
+        </div>
+
+        <table class="info-table">
+            <tr>
+                <td class="info-label">Competency / Learning Outcome</td>
+                <td>
+                    <textarea
+                        name="competency"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.competency|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Specific Objectives</td>
+                <td>
+                    <textarea
+                        name="objective"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.objective|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Prior Knowledge</td>
+                <td>
+                    <textarea
+                        name="prior_knowledge"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.prior_knowledge|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Teaching Aids / Resources</td>
+                <td>
+                    <textarea
+                        name="materials"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.teaching_aids|default:'' }}</textarea>
+                </td>
+            </tr>
+        </table>
+
+<!-- ============================================================
+     LESSON PHASES
+     Four phases for EVERY teaching day
+     ============================================================ -->
+
+<div class="section-title">
+    3. Lesson Phases, Time and Activities
+</div>
+
+{% for day in weekly_phase_days %}
+
+<div class="day-phase-block">
+
+    <div class="section-title">
+        {{ day.name }} — {{ day.date }}
+    </div>
+
+    {% if not day.unit and not day.subtopic %}
+        <table class="phase-table">
+            <tbody>
+                <tr>
+                    <td colspan="4" style="height: 45px;"></td>
+                </tr>
+            </tbody>
+        </table>
+    {% else %}
+
+    <table class="phase-table">
+        <thead>
+            <tr>
+                <th class="phase-col">Lesson Phase</th>
+                <th class="time-col">Time</th>
+                <th class="activity-col">Teacher Activity</th>
+                <th class="activity-col">Student Activity</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <!-- INTRODUCTION -->
+            <tr>
+                <td>
+                    <strong>Introduction</strong>
+                </td>
+
+                <td>
+                    <input
+                        type="text"
+                        name="{{ day.name|lower }}_intro_time"
+                        class="form-control"
+                        value="5 min"
+                    >
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_teacher_introduction"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.teacher_introduction|default:'' }}</textarea>
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_student_introduction"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.student_introduction|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <!-- PRESENTATION -->
+            <tr>
+                <td>
+                    <strong>Presentation</strong>
+                </td>
+
+                <td>
+                    <input
+                        type="text"
+                        name="{{ day.name|lower }}_presentation_time"
+                        class="form-control"
+                        value="15 min"
+                    >
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_teacher_presentation"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.teacher_presentation|default:'' }}</textarea>
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_student_presentation"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.student_presentation|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <!-- STABILIZATION -->
+            <tr>
+                <td>
+                    <strong>Stabilization</strong>
+                </td>
+
+                <td>
+                    <input
+                        type="text"
+                        name="{{ day.name|lower }}_stabilization_time"
+                        class="form-control"
+                        value="20 min"
+                    >
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_teacher_stabilization"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.teacher_stabilization|default:'' }}</textarea>
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_student_stabilization"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.student_stabilization|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <!-- EVALUATION -->
+            <tr>
+                <td>
+                    <strong>Evaluation</strong>
+                </td>
+
+                <td>
+                    <input
+                        type="text"
+                        name="{{ day.name|lower }}_evaluation_time"
+                        class="form-control"
+                        value="5 min"
+                    >
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_teacher_evaluation"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.teacher_evaluation|default:'' }}</textarea>
+                </td>
+
+                <td>
+                    <textarea
+                        name="{{ day.name|lower }}_student_evaluation"
+                        class="form-control"
+                        rows="5"
+                    >{{ day.student_evaluation|default:'' }}</textarea>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    {% endif %}
+
+</div>
+
+{% endfor %}
+        <!-- =================================================
+             ASSESSMENT
+             ================================================= -->
+        <div class="section-title">
+            4. Assessment and Evidence
+        </div>
+
+        <table class="info-table">
+            <tr>
+                <td class="info-label">Assessment / Evidence</td>
+                <td>
+                    <textarea
+                        name="assessment"
+                        class="form-control"
+                        rows="5"
+                    >{{ lesson.assessment|default:'' }}</textarea>
+                </td>
+            </tr>
+        </table>
+
+        <!-- =================================================
+             HOMEWORK AND REFLECTION
+             ================================================= -->
+        <div class="section-title">
+            5. Homework, Reflection and Follow-up
+        </div>
+
+        <table class="info-table">
+            <tr>
+                <td class="info-label">Homework / Assignment</td>
+                <td>
+                    <textarea
+                        name="homework"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.homework|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">
+                    Reflection / Remedial / Enrichment
+                </td>
+                <td>
+                    <textarea
+                        name="reflection"
+                        class="form-control"
+                        rows="5"
+                    >{{ lesson.reflection|default:'' }}</textarea>
+                </td>
+            </tr>
+        </table>
+
+        <!-- =================================================
+             GENERAL PHASE SUMMARY
+             ================================================= -->
+        <div class="section-title">
+            6. Lesson Phase Summary
+        </div>
+
+        <table class="info-table">
+            <tr>
+                <td class="info-label">Phases and Time Summary</td>
+                <td>
+                    <textarea
+                        name="phases"
+                        class="form-control"
+                        rows="5"
+                        placeholder="Introduction – 5 min; Presentation – 15 min; Guided Practice – 10 min; Independent Practice – 10 min; Evaluation – 5 min."
+                    >{{ lesson.phases|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Teaching Method</td>
+                <td>
+                    <textarea
+                        name="teaching_method"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.teaching_method|default:'' }}</textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="info-label">Learning Activity Summary</td>
+                <td>
+                    <textarea
+                        name="learning_activity"
+                        class="form-control"
+                        rows="4"
+                    >{{ lesson.learning_activity|default:'' }}</textarea>
+                </td>
+            </tr>
+        </table>
+
+        <!-- =================================================
+             SIGNATURE
+             ================================================= -->
+        <div class="section-title">
+            7. Approval and Signature
+        </div>
+
+        <div class="signature-wrapper">
+            <table class="signature-table">
+                <tr>
+                    <td>
+                        <strong>Teacher Name:</strong><br><br>
+                        {{ teacher_name|default:user.get_full_name|default:user.username }}
+                    </td>
+
+                    <td>
+                        <strong>Teacher Signature:</strong><br><br>
+                        <input
+                            type="text"
+                            name="teacher_signature"
+                            class="form-control"
+                            value="{{ teacher_signature|default:'' }}"
+                            placeholder="Teacher signature"
+                        >
+                    </td>
+
+                    <td>
+                        <strong>Date:</strong><br><br>
+                        <input
+                            type="date"
+                            name="teacher_date"
+                            class="form-control"
+                            value="{{ teacher_date|default:'' }}"
+                        >
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>Department Head:</strong><br><br>
+                        {{ department_head_name|default:'' }}
+                    </td>
+
+                    <td>
+                        <strong>Signature:</strong><br><br>
+                        <input
+                            type="text"
+                            name="dept_head_signature"
+                            class="form-control"
+                            value="{{ dept_head_signature|default:'' }}"
+                            placeholder="Department Head signature"
+                        >
+                    </td>
+
+                    <td>
+                        <strong>Date:</strong><br><br>
+                        <input
+                            type="date"
+                            name="dept_head_date"
+                            class="form-control"
+                            value="{{ dept_head_date|default:'' }}"
+                        >
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>Vice / Director / Approver:</strong><br><br>
+                    </td>
+
+                    <td>
+                        <strong>Signature:</strong><br><br>
+                        <input
+                            type="text"
+                            name="vda_signature"
+                            class="form-control"
+                            value="{{ vda_signature|default:'' }}"
+                            placeholder="Signature"
+                        >
+                    </td>
+
+                    <td>
+                        <strong>Date:</strong><br><br>
+                        <input
+                            type="date"
+                            name="vda_date"
+                            class="form-control"
+                            value="{{ vda_date|default:'' }}"
+                        >
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- =================================================
+             FOOTER / ACTIONS
+             ================================================= -->
+        <div class="form-actions no-print weekly-actions">
+
+            <button
+                type="submit"
+                name="generate_ai"
+                value="1"
+                class="btn btn-primary action-btn"
+            >
+                ✨ Generate / Complete with AI
+            </button>
+
+            <button
+                type="submit"
+                name="save_plan"
+                value="1"
+                class="btn btn-success action-btn"
+            >
+                💾 Save Daily Lesson Plan
+            </button>
+
+            {% if lesson %}
+            <a
+                href="{% url 'lesson-plan-weekly-pdf' lesson.id %}"
+                class="btn btn-danger action-btn"
+            >
+                📄 Download Full Weekly PDF
+            </a>
+            {% endif %}
+
+            {% if lesson %}
+            <button
+                type="button"
+                class="btn btn-outline-dark action-btn weekly-print-button"
+                onclick="window.print(); return false;"
+            >
+                🖨 Print
+            </button>
+            {% endif %}
+
+            <a
+                href="{% url 'professional-home' %}"
+                class="btn btn-outline-secondary"
+            >
+                Back
+            </a>
+        </div>
+
+    </form>
+
+    <div class="footer-note">
+        Daily Lesson Plan — Teacher Professional Planning Record
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}
+

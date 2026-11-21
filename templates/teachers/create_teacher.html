@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Add Teacher{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h3 class="mb-0">Add Teacher</h3>
+        </div>
+
+        <div class="card-body">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <h5 class="mb-3">Teacher Information</h5>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text"
+                               name="first_name"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text"
+                               name="last_name"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text"
+                               name="username"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Employee ID</label>
+                        <input type="text"
+                               name="employee_id"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email"
+                               name="email"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text"
+                               name="phone"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">-- Select Department --</option>
+                            {% for department in departments %}
+                                <option value="{{ department.id }}">
+                                    {{ department.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Qualification</label>
+                        <input type="text"
+                               name="qualification"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Experience Years</label>
+                        <input type="number"
+                               name="experience_years"
+                               min="0"
+                               value="0"
+                               class="form-control">
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-1">Teaching Assignments</h5>
+                        <small class="text-muted">
+                            Select Grade/Section and then Subject.
+                        </small>
+                    </div>
+
+                    <button type="button"
+                            id="addAssignment"
+                            class="btn btn-primary btn-sm">
+                        + Add Assignment
+                    </button>
+                </div>
+
+                <div id="assignmentContainer">
+
+                    <div class="assignment-row border rounded p-3 mb-3">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-5">
+                                <label class="form-label">
+                                    Grade / Section
+                                </label>
+
+                                <select name="assignment_classroom[]"
+                                        class="form-select classroom-select">
+
+                                    <option value="">
+                                        -- Select Grade / Section --
+                                    </option>
+
+                                    {% for classroom in classrooms %}
+                                        {% if classroom.grade %}
+                                            <option value="{{ classroom.id }}"
+                                                    data-grade="{{ classroom.grade.id }}">
+                                                Grade {{ classroom.grade.name }}
+                                                - Section {{ classroom.name }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label">
+                                    Subject
+                                </label>
+
+                                <select name="assignment_subject[]"
+                                        class="form-select">
+
+                                    <option value="">
+                                        -- Select Subject --
+                                    </option>
+
+                                    {% for subject in subjects %}
+                                        <option value="{{ subject.id }}">
+                                            {{ subject.name }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button"
+                                        class="btn btn-outline-danger remove-assignment w-100">
+                                    Remove
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Example:</strong>
+                    Grade 10 - Section A → Mathematics
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Save Teacher
+                </button>
+
+                <a href="{% url 'teachers-page' %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+
+    const container = document.getElementById("assignmentContainer");
+    const addButton = document.getElementById("addAssignment");
+
+    function filterClassrooms(row) {
+        const select = row.querySelector(".classroom-select");
+
+        if (!select) return;
+
+        const selected = select.value;
+
+        Array.from(select.options).forEach(function (option) {
+            if (!option.value) return;
+
+            option.hidden = false;
+            option.disabled = false;
+        });
+
+        select.value = selected;
+    }
+
+    function addRow() {
+        const first = container.querySelector(".assignment-row");
+
+        if (!first) return;
+
+        const row = first.cloneNode(true);
+
+        row.querySelectorAll("select").forEach(function (select) {
+            select.value = "";
+        });
+
+        container.appendChild(row);
+    }
+
+    container.addEventListener("click", function (event) {
+
+        if (!event.target.classList.contains("remove-assignment")) {
+            return;
+        }
+
+        const rows = container.querySelectorAll(".assignment-row");
+
+        if (rows.length > 1) {
+            event.target.closest(".assignment-row").remove();
+        }
+    });
+
+    addButton.addEventListener("click", addRow);
+
+    container.querySelectorAll(".assignment-row").forEach(function (row) {
+        filterClassrooms(row);
+    });
+
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Monthly Work Report{% endblock %}
+{% block content %}
+<div class="container-fluid py-3"><div class="card shadow-sm"><div class="card-body">
+<h2>Gabaasa Raawwii Hojii Ji'aa — Standard Format</h2>
+<p class="text-muted">Teaching, planning, assessment/exam, student support, parent/attendance follow-up, CPD, DOW, achievement, challenge, evidence and next-month action.</p>
+<form method="post">{% csrf_token %}
+<div class="row g-3">
+<div class="col-md-3"><label>Month</label><input class="form-control" name="month" required></div>
+<div class="col-md-3"><label>Teaching Periods</label><input class="form-control" type="number" name="teaching_periods"></div>
+<div class="col-md-3"><label>Lesson Plans Completed</label><input class="form-control" type="number" name="lesson_plans_completed"></div>
+<div class="col-md-3"><label>Exams Prepared</label><input class="form-control" type="number" name="exams_prepared"></div>
+<div class="col-md-3"><label>Assessments Marked</label><input class="form-control" type="number" name="assessments_marked"></div>
+<div class="col-md-3"><label>Student Support Sessions</label><input class="form-control" type="number" name="student_support_sessions"></div>
+<div class="col-md-3"><label>Parent Contacts</label><input class="form-control" type="number" name="parent_contacts"></div>
+<div class="col-md-3"><label>Attendance Follow-ups</label><input class="form-control" type="number" name="attendance_followups"></div>
+<div class="col-md-3"><label>CPD Hours</label><input class="form-control" type="number" step="0.5" name="cpd_hours"></div>
+<div class="col-md-3"><label>DOW Activities Completed</label><input class="form-control" type="number" name="dow_activities_completed"></div>
+<div class="col-12"><label>Achievements / Raawwii</label><textarea class="form-control" name="achievements" rows="4"></textarea></div>
+<div class="col-md-6"><label>Challenges / Rakkoo</label><textarea class="form-control" name="challenges" rows="4"></textarea></div>
+<div class="col-md-6"><label>Corrective Action / Furmaata</label><textarea class="form-control" name="next_month_plan" rows="4"></textarea></div>
+<div class="col-12"><label>Evidence / Ragaa</label><textarea class="form-control" name="evidence" rows="3" placeholder="Attendance records, lesson plans, assessment records, exam records, DOW evidence, CPD certificate, etc."></textarea></div>
+</div>
+<button class="btn btn-primary mt-3">Save Monthly Report</button>
+</form></div></div>
+<div class="card shadow-sm mt-3"><div class="card-body"><h5>Saved Reports</h5><div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Month</th><th>Teaching</th><th>Plans</th><th>Exams</th><th>Assessment</th><th>DOW</th><th>PDF</th></tr></thead><tbody>
+{% for r in reports %}<tr><td>{{r.month}}</td><td>{{r.teaching_periods}}</td><td>{{r.lesson_plans_completed}}</td><td>{{r.exams_prepared}}</td><td>{{r.assessments_marked}}</td><td>{{r.dow_activities_completed}}</td><td><a class="btn btn-sm btn-success" href="{% url 'monthly-work-pdf' r.id %}">PDF</a></td></tr>{% empty %}<tr><td colspan="7">No reports.</td></tr>{% endfor %}
+</tbody></table></div></div></div></div>
+{% endblock %}

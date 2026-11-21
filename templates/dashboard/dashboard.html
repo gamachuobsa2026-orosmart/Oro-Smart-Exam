@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+<h2 class="mb-4">
+<i class="bi bi-speedometer2"></i>
+Dashboard
+</h2>
+
+
+<div class="row g-4">
+
+
+<div class="col-md-3">
+<div class="dashboard-card text-center">
+
+<i class="bi bi-people-fill fs-1 text-primary"></i>
+
+<h5>Students</h5>
+
+<h2>{{ total_students }}</h2>
+
+</div>
+</div>
+
+
+
+<div class="col-md-3">
+<div class="dashboard-card text-center">
+
+<i class="bi bi-person-badge fs-1 text-success"></i>
+
+<h5>Teachers</h5>
+
+<h2>{{ total_teachers }}</h2>
+
+</div>
+</div>
+
+
+
+<div class="col-md-3">
+<div class="dashboard-card text-center">
+
+<i class="bi bi-journal-text fs-1 text-warning"></i>
+
+<h5>Exams</h5>
+
+<h2>{{ total_exams }}</h2>
+
+</div>
+</div>
+
+
+
+<div class="col-md-3">
+<div class="dashboard-card text-center">
+
+<i class="bi bi-bar-chart fs-1 text-danger"></i>
+
+<h5>Results</h5>
+
+<h2>{{ total_results }}</h2>
+
+</div>
+</div>
+
+
+</div>
+
+
+
+<div class="dashboard-card mt-4">
+
+<h4>
+<i class="bi bi-file-earmark-text"></i>
+Results Management
+</h4>
+
+
+<a class="btn btn-primary m-2"
+href="{% url 'result_selection' %}">
+📊 Result Selection
+</a>
+
+
+<a href="{% url 'marklist_selection' %}">
+    📋 Official Marklist
+</a>
+
+
+<a class="btn btn-warning m-2"
+href="{% url 'roster_selection' %}">
+📚 Semester Roster
+</a>
+
+
+<a class="btn btn-danger m-2"
+href="{% url 'roster_annual_selection' %}">
+📚 Annual Roster
+</a>
+
+
+<a class="btn btn-dark m-2"
+href="{% url 'reportcard-list' %}">
+📄 Report Card
+</a>
+
+
+</div>
+
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Edit Lesson Plan</h2>
+
+<form method="post">
+
+{% csrf_token %}
+
+<input class="form-control mb-2"
+name="subject"
+value="{{ lesson.subject }}">
+
+<input class="form-control mb-2"
+name="grade"
+value="{{ lesson.grade }}">
+
+<input class="form-control mb-2"
+name="topic"
+value="{{ lesson.topic }}">
+
+<input class="form-control mb-2"
+name="period"
+value="{{ lesson.period }}">
+
+<input class="form-control mb-2"
+type="date"
+name="lesson_date"
+value="{{ lesson.lesson_date|date:'Y-m-d' }}">
+
+<textarea class="form-control mb-2"
+name="objective">{{ lesson.objective }}</textarea>
+
+<textarea class="form-control mb-2"
+name="materials">{{ lesson.materials }}</textarea>
+
+<textarea class="form-control mb-2"
+name="introduction">{{ lesson.introduction }}</textarea>
+
+<textarea class="form-control mb-2"
+name="activities">{{ lesson.activities }}</textarea>
+
+<textarea class="form-control mb-2"
+name="assessment">{{ lesson.assessment }}</textarea>
+
+<textarea class="form-control mb-2"
+name="homework">{{ lesson.homework }}</textarea>
+
+<button class="btn btn-success">
+Update Lesson Plan
+</button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,1735 @@
+{% extends "base.html" %}
+
+{% block title %}Weekly Lesson Plan{% endblock %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       WEEKLY LESSON PLAN
+       A4 LANDSCAPE + RESPONSIVE TABLE
+       ========================================================= */
+
+    .weekly-plan-page {
+        width: 100%;
+        max-width: 1500px;
+        margin: 20px auto;
+        padding: 20px;
+        background: #fff;
+        color: #173d2b;
+        font-family: "Times New Roman", Georgia, serif;
+    }
+
+    .weekly-plan-page * {
+        box-sizing: border-box;
+    }
+
+    /* ---------- HEADER ---------- */
+
+    .plan-header {
+        text-align: center;
+        margin-bottom: 14px;
+    }
+
+    .school-name {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #075b2c;
+        line-height: 1.25;
+    }
+
+    .plan-title {
+        margin: 4px 0 14px;
+        font-size: 28px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #075b2c;
+        line-height: 1.2;
+    }
+
+    .header-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px 28px;
+        text-align: left;
+        margin-bottom: 12px;
+    }
+
+    .header-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .header-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 32px;
+    }
+
+    .header-line label {
+        font-weight: 700;
+        white-space: nowrap;
+        font-size: 14px;
+    }
+
+    .header-line input,
+    .header-line select {
+        flex: 1;
+        min-width: 0;
+        height: 32px;
+        border: none;
+        border-bottom: 1.5px solid #075b2c;
+        border-radius: 0;
+        padding: 2px 5px;
+        background: transparent;
+        color: #222;
+        font-size: 14px;
+        outline: none;
+    }
+
+    /* ---------- TABLE WRAPPER ---------- */
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .weekly-table {
+        width: 100%;
+        min-width: 1250px;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border: 1.5px solid #075b2c;
+    }
+
+    .weekly-table th,
+    .weekly-table td {
+        border: 1px solid #075b2c;
+        vertical-align: middle;
+        padding: 7px;
+        overflow-wrap: break-word;
+        word-break: normal;
+        white-space: normal;
+    }
+
+    .weekly-table th {
+        background: #fff;
+        color: #075b2c;
+        text-align: center;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1.25;
+        height: 70px;
+
+        /* IMPORTANT:
+           Do NOT use writing-mode.
+           Do NOT use transform rotate.
+        */
+        writing-mode: horizontal-tb;
+        transform: none;
+    }
+
+    .weekly-table td {
+        color: #222;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    /* ---------- COLUMN WIDTHS ---------- */
+
+    .col-day {
+        width: 9%;
+    }
+
+    .col-unit {
+        width: 10%;
+    }
+
+    .col-subtopic {
+        width: 11%;
+    }
+
+    .col-objectives {
+        width: 14%;
+    }
+
+    .col-phase {
+        width: 8%;
+    }
+
+    .col-time {
+        width: 5%;
+    }
+
+    .col-teacher {
+        width: 15%;
+    }
+
+    .col-student {
+        width: 15%;
+    }
+
+    .col-material {
+        width: 13%;
+    }
+
+    /* ---------- DAY CELL ---------- */
+
+    .day-cell {
+        text-align: center;
+        font-weight: 700;
+        color: #075b2c;
+        font-size: 13px;
+    }
+
+    .day-name {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .day-date {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        color: #333;
+    }
+
+    /* ---------- INPUT CELLS ---------- */
+
+    .cell-input,
+    .cell-textarea {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 12px;
+        color: #222;
+        resize: vertical;
+    }
+
+    .cell-input {
+        min-height: 28px;
+    }
+
+    .cell-textarea {
+        min-height: 115px;
+        line-height: 1.4;
+    }
+
+    .objective-list {
+        margin: 0;
+        padding-left: 17px;
+    }
+
+    .objective-list li {
+        margin-bottom: 7px;
+        line-height: 1.4;
+    }
+
+    /* ---------- PHASE ---------- */
+
+    .phase-cell {
+        text-align: center;
+        font-weight: 700;
+        color: #075b2c;
+        font-size: 12px;
+    }
+
+    .time-cell {
+        text-align: center;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .activity-list,
+    .student-list,
+    .material-list {
+        margin: 0;
+        padding-left: 16px;
+    }
+
+    .activity-list li,
+    .student-list li,
+    .material-list li {
+        margin-bottom: 3px;
+    }
+
+    /* ---------- DAY SEPARATOR ---------- */
+
+    .day-start td {
+        border-top: 2px solid #075b2c;
+    }
+
+    /* ---------- BOTTOM SECTION ---------- */
+
+    .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        margin-top: 10px;
+        border: 1.5px solid #075b2c;
+    }
+
+    .bottom-box {
+        min-height: 125px;
+        padding: 10px 14px;
+    }
+
+    .bottom-box + .bottom-box {
+        border-left: 1px solid #075b2c;
+    }
+
+    .bottom-title {
+        text-align: center;
+        color: #075b2c;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .bottom-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .bottom-lines div {
+        border-bottom: 1px solid #075b2c;
+        height: 18px;
+    }
+
+    /* ---------- SIGNATURE ---------- */
+
+    .signature-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        margin-top: 0;
+        border-left: 1.5px solid #075b2c;
+        border-right: 1.5px solid #075b2c;
+        border-bottom: 1.5px solid #075b2c;
+    }
+
+    .signature-box {
+        padding: 10px 14px;
+        min-height: 105px;
+    }
+
+    .signature-box + .signature-box {
+        border-left: 1px solid #075b2c;
+    }
+
+    .signature-title {
+        font-weight: 700;
+        color: #075b2c;
+        margin-bottom: 14px;
+        font-size: 13px;
+    }
+
+    .signature-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 10px;
+        font-size: 12px;
+    }
+
+    .signature-line span {
+        white-space: nowrap;
+        font-weight: 700;
+    }
+
+    .signature-input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        border-bottom: 1px solid #075b2c;
+        outline: none;
+        background: transparent;
+    }
+
+    /* ---------- FOOTER ---------- */
+
+    .plan-footer {
+        text-align: center;
+        margin-top: 10px;
+        color: #075b2c;
+    }
+
+    .plan-footer strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .plan-footer span {
+        display: block;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    /* ---------- ACTION BUTTONS ---------- */
+
+    .plan-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .plan-actions button {
+        border: none;
+        border-radius: 5px;
+        padding: 8px 15px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #075b2c;
+        color: #fff;
+    }
+
+    .btn-print {
+        background: #1f6feb;
+        color: #fff;
+    }
+
+    /* =========================================================
+       MOBILE
+       ========================================================= */
+
+    @media (max-width: 768px) {
+
+        .weekly-plan-page {
+            padding: 10px;
+            margin: 5px auto;
+        }
+
+        .school-name {
+            font-size: 18px;
+        }
+
+        .plan-title {
+            font-size: 21px;
+        }
+
+        .header-info {
+            grid-template-columns: 1fr;
+            gap: 4px;
+        }
+
+        .header-line label {
+            font-size: 13px;
+        }
+
+        .header-line input,
+        .header-line select {
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .weekly-table {
+            min-width: 1250px;
+        }
+
+        .bottom-grid,
+        .signature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .bottom-box + .bottom-box,
+        .signature-box + .signature-box {
+            border-left: none;
+            border-top: 1px solid #075b2c;
+        }
+    }
+
+    /* =========================================================
+       PRINT / PDF
+       ========================================================= */
+
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    @media print {
+
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+        }
+
+        .weekly-plan-page {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .plan-actions {
+            display: none !important;
+        }
+
+        .table-wrapper {
+            overflow: visible !important;
+        }
+
+        .weekly-table {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+
+        .weekly-table th,
+        .weekly-table td {
+            font-size: 9px;
+            padding: 4px;
+        }
+
+        .weekly-table th {
+            font-size: 9px;
+            height: 55px;
+        }
+
+        .activity-list,
+        .student-list,
+        .material-list {
+            padding-left: 13px;
+        }
+
+        .activity-list li,
+        .student-list li,
+        .material-list li {
+            margin-bottom: 1px;
+        }
+
+        .school-name {
+            font-size: 17px;
+        }
+
+        .plan-title {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .header-line {
+            min-height: 23px;
+        }
+
+        .header-line label,
+        .header-line input,
+        .header-line select {
+            font-size: 9px;
+        }
+
+        .cell-input,
+        .cell-textarea {
+            font-size: 9px;
+        }
+
+        .cell-textarea {
+            min-height: 90px;
+        }
+
+        .day-name {
+            font-size: 10px;
+        }
+
+        .day-date {
+            font-size: 9px;
+        }
+
+        .bottom-grid {
+            min-height: 90px;
+        }
+
+        .bottom-box {
+            min-height: 90px;
+            padding: 6px 8px;
+        }
+
+        .signature-box {
+            min-height: 75px;
+            padding: 6px 8px;
+        }
+
+        .signature-title,
+        .signature-line,
+        .bottom-title {
+            font-size: 9px;
+        }
+
+        .plan-footer strong,
+        .plan-footer span {
+            font-size: 8px;
+        }
+
+        .weekly-table tr {
+            page-break-inside: avoid;
+        }
+    }
+</style>
+
+
+<div class="weekly-plan-page">
+
+    <!-- =====================================================
+         ACTION BUTTONS
+         ===================================================== -->
+
+    <div class="plan-actions">
+        <button type="submit"
+                form="weeklyLessonPlanForm"
+                class="btn-save">
+            Save Weekly Lesson Plan
+        </button>
+
+        <button type="button"
+                class="btn-print"
+                onclick="window.print()">
+            Print / PDF
+        </button>
+    </div>
+
+
+    <!-- =====================================================
+         FORM
+         ===================================================== -->
+
+    <form method="post" id="weeklyLessonPlanForm">
+
+        {% csrf_token %}
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <div class="plan-header">
+
+            <h1 class="school-name">
+                {{ school_name|default:"AMBO IFA BORU SPECIAL BOARDING SECONDARY SCHOOL" }}
+            </h1>
+
+            <h2 class="plan-title">
+                WEEKLY LESSON PLAN
+            </h2>
+
+            <div class="header-info">
+
+                <!-- LEFT -->
+                <div class="header-group">
+
+                    <div class="header-line">
+                        <label>Teacher's Name:</label>
+                        <input
+                            type="text"
+                            name="teacher_name"
+                            value="{{ teacher_name|default:'' }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="header-line">
+                        <label>Grade:</label>
+
+                        <select name="classroom">
+                            <option value="">Select Grade / Class</option>
+
+                            {% for classroom in classrooms %}
+                                <option
+                                    value="{{ classroom.id }}"
+                                    {% if lesson and lesson.classroom_id == classroom.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ classroom }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <label>Section:</label>
+
+                        <input
+                            type="text"
+                            name="section"
+                            value="{{ section|default:'' }}"
+                            placeholder="Section"
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- CENTER -->
+                <div class="header-group">
+
+                    <div class="header-line">
+                        <label>Subject:</label>
+
+                        <select name="subject">
+                            <option value="">Select Subject</option>
+
+                            {% for subject_item in subjects %}
+                                <option
+                                    value="{{ subject_item.id }}"
+                                    {% if lesson and lesson.subject_id == subject_item.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ subject_item }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="header-line">
+                        <label>Week:</label>
+
+                        <input
+                            type="date"
+                            name="week_start"
+                            value="{{ week_start|default:'' }}"
+                        >
+
+                        <span>to</span>
+
+                        <input
+                            type="date"
+                            name="week_end"
+                            value="{{ week_end|default:'' }}"
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT -->
+                <div class="header-group">
+
+                    <div class="header-line">
+                        <label>Academic Year:</label>
+
+                        <input
+                            type="text"
+                            name="academic_year"
+                            value="{{ academic_year|default:'' }}"
+                            placeholder="Academic Year"
+                        >
+                    </div>
+
+                    <div class="header-line">
+                        <label>Page:</label>
+
+                        <input
+                            type="number"
+                            name="page_number"
+                            value="{{ page_number|default:1 }}"
+                            min="1"
+                        >
+
+                        <span>of</span>
+
+                        <input
+                            type="text"
+                            name="total_pages"
+                            value="{{ total_pages|default:'' }}"
+                            placeholder="_____"
+                        >
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- =================================================
+             WEEKLY TABLE
+             ================================================= -->
+
+        <div class="table-wrapper">
+
+            <table class="weekly-table">
+
+                <colgroup>
+                    <col class="col-day">
+                    <col class="col-unit">
+                    <col class="col-subtopic">
+                    <col class="col-objectives">
+                    <col class="col-phase">
+                    <col class="col-time">
+                    <col class="col-teacher">
+                    <col class="col-student">
+                    <col class="col-material">
+                </colgroup>
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Day / Date
+                        </th>
+
+                        <th>
+                            Unit / Main Topic
+                            <br>
+                            <small>(Teacher Input)</small>
+                        </th>
+
+                        <th>
+                            Sub Topic
+                            <br>
+                            <small>(Teacher Input)</small>
+                        </th>
+
+                        <th>
+                            Specific Objectives
+                            <br>
+                            <small>
+                                At the end of the lessons,
+                                students will be able to:
+                            </small>
+                        </th>
+
+                        <th>
+                            Phases
+                        </th>
+
+                        <th>
+                            Time
+                        </th>
+
+                        <th>
+                            Teacher's Activity
+                            <br>
+                            <small>(Common for all lessons)</small>
+                        </th>
+
+                        <th>
+                            Students' Activity
+                            <br>
+                            <small>(Common for all lessons)</small>
+                        </th>
+
+                        <th>
+                            Teaching Materials
+                            and Aids
+                            <br>
+                            <small>(Common for all lessons)</small>
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <!-- =================================================
+                         MONDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+                            <span class="day-name">MONDAY</span>
+
+                            <span class="day-date">
+                                {{ monday_date|default:'' }}
+                            </span>
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="monday_unit"
+                                value="{{ monday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="monday_subtopic"
+                                value="{{ monday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+
+                            <textarea
+                                class="cell-textarea"
+                                name="monday_objectives"
+                                placeholder="Enter specific objectives...">{{ monday_objectives|default:'' }}</textarea>
+
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            5'
+                        </td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Greet and introduce the lesson.</li>
+                                <li>Revise/link previous knowledge.</li>
+                                <li>Introduce the day's topic.</li>
+                                <li>State lesson objectives.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen and respond.</li>
+                                <li>Recall previous knowledge.</li>
+                                <li>Participate in discussion.</li>
+                            </ul>
+                        </td>
+
+                        <td rowspan="4">
+                            <ul class="material-list">
+                                <li>Textbook</li>
+                                <li>Whiteboard</li>
+                                <li>Marker / Chalk</li>
+                                <li>Charts / Posters</li>
+                                <li>Projector, if available</li>
+                                <li>Worksheet / Handout</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Presentation
+                        </td>
+
+                        <td class="time-cell">
+                            30'
+                        </td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Present new content clearly.</li>
+                                <li>Explain concepts and examples.</li>
+                                <li>Demonstrate procedures where needed.</li>
+                                <li>Ask guiding questions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen actively.</li>
+                                <li>Take notes.</li>
+                                <li>Follow explanations.</li>
+                                <li>Ask and answer questions.</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Stabilization
+                        </td>
+
+                        <td class="time-cell">
+                            5'
+                        </td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Give guided practice.</li>
+                                <li>Monitor students' work.</li>
+                                <li>Provide feedback.</li>
+                                <li>Clarify misconceptions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Practice with guidance.</li>
+                                <li>Work individually or in groups.</li>
+                                <li>Ask for help when needed.</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td class="phase-cell">
+                            Evaluation
+                        </td>
+
+                        <td class="time-cell">
+                            5'
+                        </td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Ask questions / give short quiz.</li>
+                                <li>Assess understanding.</li>
+                                <li>Summarize the lesson.</li>
+                                <li>Give conclusion.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Answer questions.</li>
+                                <li>Demonstrate learning.</li>
+                                <li>Reflect on the lesson.</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+
+                    <!-- =================================================
+                         TUESDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+                            <span class="day-name">TUESDAY</span>
+                            <span class="day-date">
+                                {{ tuesday_date|default:'' }}
+                            </span>
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="tuesday_unit"
+                                value="{{ tuesday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="tuesday_subtopic"
+                                value="{{ tuesday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <textarea
+                                class="cell-textarea"
+                                name="tuesday_objectives"
+                                placeholder="Enter specific objectives...">{{ tuesday_objectives|default:'' }}</textarea>
+                        </td>
+
+                        <td class="phase-cell">
+                            Introduction
+                        </td>
+
+                        <td class="time-cell">
+                            5'
+                        </td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Greet and introduce the lesson.</li>
+                                <li>Revise/link previous knowledge.</li>
+                                <li>Introduce the day's topic.</li>
+                                <li>State lesson objectives.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen and respond.</li>
+                                <li>Recall previous knowledge.</li>
+                                <li>Participate in discussion.</li>
+                            </ul>
+                        </td>
+
+                        <td rowspan="4">
+                            <ul class="material-list">
+                                <li>Textbook</li>
+                                <li>Whiteboard</li>
+                                <li>Marker / Chalk</li>
+                                <li>Charts / Posters</li>
+                                <li>Projector, if available</li>
+                                <li>Worksheet / Handout</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Presentation</td>
+                        <td class="time-cell">30'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Present new content clearly.</li>
+                                <li>Explain concepts and examples.</li>
+                                <li>Demonstrate procedures where needed.</li>
+                                <li>Ask guiding questions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen actively.</li>
+                                <li>Take notes.</li>
+                                <li>Follow explanations.</li>
+                                <li>Ask and answer questions.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Stabilization</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Give guided practice.</li>
+                                <li>Monitor students' work.</li>
+                                <li>Provide feedback.</li>
+                                <li>Clarify misconceptions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Practice with guidance.</li>
+                                <li>Work individually or in groups.</li>
+                                <li>Ask for help when needed.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Evaluation</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Ask questions / give short quiz.</li>
+                                <li>Assess understanding.</li>
+                                <li>Summarize the lesson.</li>
+                                <li>Give conclusion.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Answer questions.</li>
+                                <li>Demonstrate learning.</li>
+                                <li>Reflect on the lesson.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <!-- =================================================
+                         WEDNESDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+                            <span class="day-name">WEDNESDAY</span>
+                            <span class="day-date">
+                                {{ wednesday_date|default:'' }}
+                            </span>
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="wednesday_unit"
+                                value="{{ wednesday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="wednesday_subtopic"
+                                value="{{ wednesday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <textarea
+                                class="cell-textarea"
+                                name="wednesday_objectives"
+                                placeholder="Enter specific objectives...">{{ wednesday_objectives|default:'' }}</textarea>
+                        </td>
+
+                        <td class="phase-cell">Introduction</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Greet and introduce the lesson.</li>
+                                <li>Revise/link previous knowledge.</li>
+                                <li>Introduce the day's topic.</li>
+                                <li>State lesson objectives.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen and respond.</li>
+                                <li>Recall previous knowledge.</li>
+                                <li>Participate in discussion.</li>
+                            </ul>
+                        </td>
+
+                        <td rowspan="4">
+                            <ul class="material-list">
+                                <li>Textbook</li>
+                                <li>Whiteboard</li>
+                                <li>Marker / Chalk</li>
+                                <li>Charts / Posters</li>
+                                <li>Projector, if available</li>
+                                <li>Worksheet / Handout</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Presentation</td>
+                        <td class="time-cell">30'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Present new content clearly.</li>
+                                <li>Explain concepts and examples.</li>
+                                <li>Demonstrate procedures where needed.</li>
+                                <li>Ask guiding questions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen actively.</li>
+                                <li>Take notes.</li>
+                                <li>Follow explanations.</li>
+                                <li>Ask and answer questions.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Stabilization</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Give guided practice.</li>
+                                <li>Monitor students' work.</li>
+                                <li>Provide feedback.</li>
+                                <li>Clarify misconceptions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Practice with guidance.</li>
+                                <li>Work individually or in groups.</li>
+                                <li>Ask for help when needed.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Evaluation</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Ask questions / give short quiz.</li>
+                                <li>Assess understanding.</li>
+                                <li>Summarize the lesson.</li>
+                                <li>Give conclusion.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Answer questions.</li>
+                                <li>Demonstrate learning.</li>
+                                <li>Reflect on the lesson.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <!-- =================================================
+                         THURSDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+                            <span class="day-name">THURSDAY</span>
+                            <span class="day-date">
+                                {{ thursday_date|default:'' }}
+                            </span>
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="thursday_unit"
+                                value="{{ thursday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="thursday_subtopic"
+                                value="{{ thursday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <textarea
+                                class="cell-textarea"
+                                name="thursday_objectives"
+                                placeholder="Enter specific objectives...">{{ thursday_objectives|default:'' }}</textarea>
+                        </td>
+
+                        <td class="phase-cell">Introduction</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Greet and introduce the lesson.</li>
+                                <li>Revise/link previous knowledge.</li>
+                                <li>Introduce the day's topic.</li>
+                                <li>State lesson objectives.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen and respond.</li>
+                                <li>Recall previous knowledge.</li>
+                                <li>Participate in discussion.</li>
+                            </ul>
+                        </td>
+
+                        <td rowspan="4">
+                            <ul class="material-list">
+                                <li>Textbook</li>
+                                <li>Whiteboard</li>
+                                <li>Marker / Chalk</li>
+                                <li>Charts / Posters</li>
+                                <li>Projector, if available</li>
+                                <li>Worksheet / Handout</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Presentation</td>
+                        <td class="time-cell">30'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Present new content clearly.</li>
+                                <li>Explain concepts and examples.</li>
+                                <li>Demonstrate procedures where needed.</li>
+                                <li>Ask guiding questions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen actively.</li>
+                                <li>Take notes.</li>
+                                <li>Follow explanations.</li>
+                                <li>Ask and answer questions.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Stabilization</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Give guided practice.</li>
+                                <li>Monitor students' work.</li>
+                                <li>Provide feedback.</li>
+                                <li>Clarify misconceptions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Practice with guidance.</li>
+                                <li>Work individually or in groups.</li>
+                                <li>Ask for help when needed.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Evaluation</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Ask questions / give short quiz.</li>
+                                <li>Assess understanding.</li>
+                                <li>Summarize the lesson.</li>
+                                <li>Give conclusion.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Answer questions.</li>
+                                <li>Demonstrate learning.</li>
+                                <li>Reflect on the lesson.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <!-- =================================================
+                         FRIDAY
+                         ================================================= -->
+
+                    <tr class="day-start">
+
+                        <td rowspan="4" class="day-cell">
+                            <span class="day-name">FRIDAY</span>
+                            <span class="day-date">
+                                {{ friday_date|default:'' }}
+                            </span>
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="friday_unit"
+                                value="{{ friday_unit|default:'' }}"
+                                placeholder="Unit / Main Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <input
+                                type="text"
+                                class="cell-input"
+                                name="friday_subtopic"
+                                value="{{ friday_subtopic|default:'' }}"
+                                placeholder="Sub Topic"
+                            >
+                        </td>
+
+                        <td rowspan="4">
+                            <textarea
+                                class="cell-textarea"
+                                name="friday_objectives"
+                                placeholder="Enter specific objectives...">{{ friday_objectives|default:'' }}</textarea>
+                        </td>
+
+                        <td class="phase-cell">Introduction</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Greet and introduce the lesson.</li>
+                                <li>Revise/link previous knowledge.</li>
+                                <li>Introduce the day's topic.</li>
+                                <li>State lesson objectives.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen and respond.</li>
+                                <li>Recall previous knowledge.</li>
+                                <li>Participate in discussion.</li>
+                            </ul>
+                        </td>
+
+                        <td rowspan="4">
+                            <ul class="material-list">
+                                <li>Textbook</li>
+                                <li>Whiteboard</li>
+                                <li>Marker / Chalk</li>
+                                <li>Charts / Posters</li>
+                                <li>Projector, if available</li>
+                                <li>Worksheet / Handout</li>
+                            </ul>
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Presentation</td>
+                        <td class="time-cell">30'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Present new content clearly.</li>
+                                <li>Explain concepts and examples.</li>
+                                <li>Demonstrate procedures where needed.</li>
+                                <li>Ask guiding questions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Listen actively.</li>
+                                <li>Take notes.</li>
+                                <li>Follow explanations.</li>
+                                <li>Ask and answer questions.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Stabilization</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Give guided practice.</li>
+                                <li>Monitor students' work.</li>
+                                <li>Provide feedback.</li>
+                                <li>Clarify misconceptions.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Practice with guidance.</li>
+                                <li>Work individually or in groups.</li>
+                                <li>Ask for help when needed.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="phase-cell">Evaluation</td>
+                        <td class="time-cell">5'</td>
+
+                        <td>
+                            <ul class="activity-list">
+                                <li>Ask questions / give short quiz.</li>
+                                <li>Assess understanding.</li>
+                                <li>Summarize the lesson.</li>
+                                <li>Give conclusion.</li>
+                            </ul>
+                        </td>
+
+                        <td>
+                            <ul class="student-list">
+                                <li>Answer questions.</li>
+                                <li>Demonstrate learning.</li>
+                                <li>Reflect on the lesson.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             WEEKLY HOMEWORK + REFLECTION
+             ================================================= -->
+
+        <div class="bottom-grid">
+
+            <div class="bottom-box">
+
+                <div class="bottom-title">
+                    Weekly Homework / Assignment
+                </div>
+
+                <textarea
+                    name="weekly_homework"
+                    class="cell-textarea"
+                    style="min-height:80px;"
+                    placeholder="AI generated weekly homework / assignment">{{ weekly_homework|default:'' }}</textarea>
+
+            </div>
+
+
+            <div class="bottom-box">
+
+                <div class="bottom-title">
+                    Reflection / Remedial / Enrichment Action
+                </div>
+
+                <textarea
+                    name="weekly_reflection"
+                    class="cell-textarea"
+                    style="min-height:80px;"
+                    placeholder="AI generated reflection / remedial / enrichment action">{{ weekly_reflection|default:'' }}</textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SIGNATURES
+             ================================================= -->
+
+        <div class="signature-grid">
+
+            <div class="signature-box">
+
+                <div class="signature-title">
+                    Teacher's Name:
+                    {{ teacher_name|default:'' }}
+                </div>
+
+                <div class="signature-line">
+                    <span>Date:</span>
+                    <input
+                        type="date"
+                        name="teacher_date"
+                        class="signature-input"
+                        value="{{ teacher_date|default:'' }}"
+                    >
+
+                    <span>Sign:</span>
+                    <input
+                        type="text"
+                        name="teacher_signature"
+                        class="signature-input"
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="signature-box">
+
+                <div class="signature-title">
+                    Department Head's Name:
+                    {{ dept_head_name|default:'' }}
+                </div>
+
+                <div class="signature-line">
+                    <span>Date:</span>
+                    <input
+                        type="date"
+                        name="dept_head_date"
+                        class="signature-input"
+                    >
+
+                    <span>Sign:</span>
+                    <input
+                        type="text"
+                        name="dept_head_signature"
+                        class="signature-input"
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="signature-box">
+
+                <div class="signature-title">
+                    V/D/A/A Name:
+                    {{ vda_name|default:'' }}
+                </div>
+
+                <div class="signature-line">
+                    <span>Date:</span>
+                    <input
+                        type="date"
+                        name="vda_date"
+                        class="signature-input"
+                    >
+
+                    <span>Sign:</span>
+                    <input
+                        type="text"
+                        name="vda_signature"
+                        class="signature-input"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FOOTER
+             ================================================= -->
+
+        <div class="plan-footer">
+
+            <strong>
+                Weekly Lesson Plan • Teacher Professional Record
+            </strong>
+
+            <span>
+                Generated by
+                {{ system_name|default:"Oro-Smart Teacher Professional System" }}
+            </span>
+
+            <span>
+                {{ current_date|default:'' }}
+            </span>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

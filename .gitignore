@@ -1,0 +1,45 @@
+.env
+*.sqlite3
+*.sqlite3-*
+media/
+staticfiles/
+__pycache__/
+*.py[cod]
+backups/
+*.log
+
+# Historical backup files - keep locally, do not upload
+*.BACKUP*
+*.backup*
+*.bak
+*.bak*
+*.before_*
+*.before-*
+*.CURRENT_SAFE*
+*.current_safe*
+*.AFTER_*
+*.broken_*
+
+# Historical backups - preserve locally, exclude from Git
+*BACKUP*
+*backup*
+*Backup*
+*BEFORE_*
+*before_*
+*Before_*
+*BEFORE-*
+*before-*
+*CURRENT_SAFE*
+*current_safe*
+*AFTER_*
+*after_*
+*broken_*
+*CORRUPTED_BEFORE*
+
+# Additional repair and safety snapshots
+*SAFETY_*
+*RESTORE*
+*CLEAN_START*
+*WORKING_*
+*BAK_PRINT*
+*ANNUAL_FIX*

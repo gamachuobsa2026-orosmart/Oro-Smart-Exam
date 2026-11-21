@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Marks</title>
+</head>
+<body>
+
+    <h2>Transfer Marklist To Roster</h2>
+
+    <p>
+        <strong>Selected Semester:</strong>
+        {% if semester == "I" %}
+            Semester I
+        {% elif semester == "II" %}
+            Semester II
+        {% else %}
+            Not selected
+        {% endif %}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden" name="semester" value="{{ semester }}">
+
+        <button type="submit"
+                {% if semester != "I" and semester != "II" %}disabled{% endif %}>
+            TRANSFER
+        </button>
+    </form>
+
+</body>
+</html>

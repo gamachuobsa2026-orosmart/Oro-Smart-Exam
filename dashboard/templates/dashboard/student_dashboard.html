@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}
+Student Dashboard
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+<h2 class="mb-4">
+<i class="bi bi-mortarboard-fill"></i>
+Student Dashboard
+</h2>
+
+
+
+<!-- STATISTICS CARDS -->
+
+<div class="row g-4">
+
+
+<div class="col-lg-3 col-md-6">
+
+<div class="dashboard-card text-center">
+
+<i class="bi bi-journal-check fs-1 text-primary"></i>
+
+<h5 class="mt-3">
+Available Exams
+</h5>
+
+<h2>
+{{ available_exams|default:"0" }}
+</h2>
+
+</div>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-6">
+
+<div class="dashboard-card text-center">
+
+<i class="bi bi-check-circle-fill fs-1 text-success"></i>
+
+<h5 class="mt-3">
+Completed Exams
+</h5>
+
+<h2>
+{{ completed_exams|default:"0" }}
+</h2>
+
+</div>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-6">
+
+<div class="dashboard-card text-center">
+
+<i class="bi bi-bar-chart-fill fs-1 text-warning"></i>
+
+<h5 class="mt-3">
+Average Mark
+</h5>
+
+<h2>
+{{ average|default:"0" }}%
+</h2>
+
+</div>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-6">
+
+<div class="dashboard-card text-center">
+
+<i class="bi bi-trophy-fill fs-1 text-danger"></i>
+
+<h5 class="mt-3">
+Rank
+</h5>
+
+<h2>
+{{ rank|default:"-" }}
+</h2>
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<br>
+
+
+
+<!-- STUDENT ACTION BUTTONS -->
+
+
+<div class="table-container">
+
+
+<h5 class="mb-4">
+
+<i class="bi bi-grid-fill"></i>
+
+Student Menu
+
+</h5>
+
+
+
+<div class="row g-3">
+
+
+
+<div class="col-lg-3 col-md-4 col-sm-6">
+
+<a href="/exams/student/exams/" 
+class="btn btn-primary w-100 py-3">
+
+<i class="bi bi-play-circle fs-4 d-block"></i>
+
+Take Exam
+
+</a>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-4 col-sm-6">
+
+<a href="/official-marklist/my-results/" 
+class="btn btn-success w-100 py-3">
+
+<i class="bi bi-bar-chart fs-4 d-block"></i>
+
+My Results
+
+</a>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-4 col-sm-6">
+
+<a href="/official-marklist/my-report/" 
+class="btn btn-warning w-100 py-3">
+
+<i class="bi bi-file-earmark-pdf fs-4 d-block"></i>
+
+Report Card
+
+</a>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-4 col-sm-6">
+
+<a href="/official-marklist/my-report/?download=pdf" 
+class="btn btn-danger w-100 py-3">
+
+<i class="bi bi-download fs-4 d-block"></i>
+
+Download PDF
+
+</a>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-4 col-sm-6">
+
+<a href="javascript:window.print()" 
+class="btn btn-info w-100 py-3">
+
+<i class="bi bi-printer fs-4 d-block"></i>
+
+Print
+
+</a>
+
+</div>
+
+
+
+
+<div class="col-lg-3 col-md-4 col-sm-6">
+
+<a href="/students/profile/" 
+class="btn btn-secondary w-100 py-3">
+
+<i class="bi bi-person-circle fs-4 d-block"></i>
+
+My Profile
+
+</a>
+
+</div>
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+<br>
+
+
+
+
+<!-- AVAILABLE EXAMS TABLE -->
+
+
+<div class="table-container">
+
+
+<h5>
+
+<i class="bi bi-calendar-check"></i>
+
+Upcoming Exams
+
+</h5>
+
+
+
+<table class="table table-striped">
+
+
+<thead>
+
+<tr>
+
+<th>
+Exam
+</th>
+
+<th>
+Subject
+</th>
+
+<th>
+Date
+</th>
+
+<th>
+Action
+</th>
+
+</tr>
+
+</thead>
+
+
+
+<tbody>
+
+
+{% for exam in exams %}
+
+
+<tr>
+
+
+<td>
+{{ exam.title }}
+</td>
+
+
+<td>
+{{ exam.subject }}
+</td>
+
+
+<td>
+{{ exam.start_time }}
+</td>
+
+
+<td>
+
+<a href="{% url 'take-exam' exam.id %}"
+   class="btn btn-primary btn-sm">
+
+    <i class="bi bi-play-fill"></i>
+
+    Start
+
+</a>
+
+
+</td>
+
+
+</tr>
+
+
+
+{% empty %}
+
+
+<tr>
+
+<td colspan="4" class="text-center">
+
+No Available Exams
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Import Students Excel</h1>
+
+<form method="GET">
+    <label for="school_id">Approved School:</label>
+
+    <select name="school_id" id="school_id" required>
+        <option value="">Select School</option>
+
+        {% for school in schools %}
+        <option
+            value="{{ school.pk }}"
+            {% if selected_school and selected_school.pk == school.pk %}selected{% endif %}
+        >
+            {{ school.school_name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="button">
+        Load Classrooms
+    </button>
+</form>
+
+{% if selected_school %}
+<hr>
+
+<h2>Selected School: {{ selected_school.school_name }}</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <input
+        type="hidden"
+        name="school_id"
+        value="{{ selected_school.pk }}"
+    >
+
+    <p>
+        <label for="classroom_id">Classroom:</label>
+
+        <select name="classroom_id" id="classroom_id" required>
+            <option value="">Select Classroom</option>
+
+            {% for classroom in classrooms %}
+            <option value="{{ classroom.pk }}">
+                {{ classroom.grade }} - {{ classroom.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </p>
+
+    <p>
+        <label for="excel_file">Excel File:</label>
+        <input
+            type="file"
+            name="excel_file"
+            id="excel_file"
+            accept=".xlsx"
+            required
+        >
+    </p>
+
+    <p>
+        <strong>Excel columns:</strong>
+        R.N., First Name, Middle Name, Last Name, Gender
+    </p>
+
+    <p>
+        Each imported student receives a unique generated password.
+        The credentials will be downloaded as an Excel file.
+    </p>
+
+    <button type="submit" class="default">
+        Import Students and Download Credentials
+    </button>
+</form>
+{% endif %}
+
+{% endblock %}

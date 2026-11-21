@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}CPD - Continuous Professional Development{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div>
+                    <h2 class="mb-1">
+                        📚 Continuous Professional Development (CPD)
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Teacher professional development activities and progress.
+                    </p>
+                </div>
+
+                <div>
+                    <a href="{% url 'professional-home' %}"
+                       class="btn btn-outline-secondary">
+                        ← Back
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ADD CPD -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">➕ Add CPD Activity</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post" action="{% url 'cpd-list' %}">
+
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <!-- TITLE -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            CPD Title
+                        </label>
+
+                        <input
+                            type="text"
+                            name="title"
+                            class="form-control"
+                            placeholder="e.g. Classroom Management Training"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- MONTH -->
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Month
+                        </label>
+
+                        <input
+                            type="text"
+                            name="month"
+                            class="form-control"
+                            placeholder="e.g. August 2026"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- HOURS -->
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Hours
+                        </label>
+
+                        <input
+                            type="number"
+                            name="hours"
+                            class="form-control"
+                            min="0"
+                            value="0"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-md-8">
+
+                        <label class="form-label">
+                            Description
+                        </label>
+
+                        <textarea
+                            name="description"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Describe the CPD activity..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Status
+                        </label>
+
+                        <select
+                            name="status"
+                            class="form-select"
+                        >
+
+                            <option value="Pending">
+                                Pending
+                            </option>
+
+                            <option value="Completed">
+                                Completed
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mt-4">
+
+                    <button
+                        type="submit"
+                        name="save_cpd"
+                        value="1"
+                        class="btn btn-primary"
+                    >
+                        💾 Save CPD
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- CPD LIST -->
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0">
+                    📋 My CPD Activities
+                </h5>
+
+                <span class="badge bg-primary">
+                    {{ cpds|length }} Activities
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if cpds %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>#</th>
+
+                                <th>Title</th>
+
+                                <th>Description</th>
+
+                                <th>Month</th>
+
+                                <th>Hours</th>
+
+                                <th>Status</th>
+
+                                <th>Created</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for cpd in cpds %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ forloop.counter }}
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ cpd.title }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {{ cpd.description|truncatechars:100 }}
+                                    </td>
+
+                                    <td>
+                                        {{ cpd.month }}
+                                    </td>
+
+                                    <td>
+                                        {{ cpd.hours }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if cpd.status == "Completed" %}
+
+                                            <span class="badge bg-success">
+                                                Completed
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+                                        {{ cpd.created_at|date:"d M Y" }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center p-5">
+
+                    <h5>
+                        📭 No CPD activities yet
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Add your first CPD activity using the form above.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

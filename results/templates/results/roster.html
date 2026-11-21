@@ -1,0 +1,479 @@
+{% load custom_tags %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Semester Student Roster</title>
+
+
+<style>
+
+@page{
+    size: landscape;
+    margin: 10mm;
+}
+
+
+body{
+
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+
+}
+
+
+h2,h3{
+
+    text-align:center;
+    margin:3px;
+
+}
+
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+
+}
+
+
+th,td{
+
+    border:1px solid black;
+    padding:4px;
+    text-align:center;
+
+}
+
+
+th{
+
+    background:#ddd;
+
+}
+
+
+.header td{
+
+    border:none;
+    text-align:left;
+
+}
+
+
+.footer td{
+
+    height:80px;
+    vertical-align:top;
+
+}
+
+
+
+.print-btn{
+
+    margin:10px;
+
+}
+
+
+@media print{
+
+.print-btn{
+
+    display:none;
+
+}
+
+body{
+
+    font-size:9px;
+
+}
+
+
+table{
+
+    page-break-inside:auto;
+
+}
+
+
+tr{
+
+    page-break-inside:avoid;
+
+}
+
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<button class="print-btn"
+onclick="window.print()">
+
+PRINT
+
+</button>
+
+
+
+<h2>
+
+{{ school.school_name }}
+
+</h2>
+
+
+<h3>
+
+SEMESTER STUDENT ROSTER
+
+</h3>
+
+
+
+<table class="header">
+
+
+<tr>
+
+<td>
+<b>Academic Year:</b>
+
+{% if academic_year %}
+{{ academic_year.name }}
+{% endif %}
+
+</td>
+
+
+<td>
+
+<b>Semester:</b>
+
+{{ semester }}
+
+</td>
+
+
+</tr>
+
+
+
+<tr>
+
+
+<td>
+
+<b>Grade:</b>
+
+{{ classroom.grade.name }}
+
+</td>
+
+
+<td>
+
+<b>Section:</b>
+
+{{ classroom.name }}
+
+</td>
+
+
+</tr>
+
+
+
+<tr>
+
+
+<td>
+
+<b>Homeroom Teacher:</b>
+
+
+{% if classroom.homeroom_teacher %}
+
+{{ classroom.homeroom_teacher.get_full_name }}
+
+{% else %}
+
+________________
+
+{% endif %}
+
+
+</td>
+
+
+
+
+</tr>
+
+
+
+</table>
+
+
+
+<br>
+
+
+
+<table>
+
+
+<thead>
+
+
+<tr>
+
+
+<th>
+No
+</th>
+
+
+<th>
+Full Name
+</th>
+
+
+<th>
+Sex
+</th>
+
+
+<th>
+Age
+</th>
+
+
+
+{% for subject in subjects %}
+
+
+<th>
+
+{{ subject.name }}
+
+</th>
+
+
+{% endfor %}
+
+
+
+<th>
+Total
+</th>
+
+
+<th>
+Average
+</th>
+
+
+<th>
+Rank
+</th>
+
+
+<th>
+Status
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody>
+
+
+
+{% for item in roster %}
+
+
+<tr>
+
+
+<td>
+
+{{ forloop.counter }}
+
+</td>
+
+
+
+
+<td>
+
+{{ item.student.full_name }}
+
+</td>
+
+
+
+<td>
+
+{{ item.student.gender }}
+
+</td>
+
+
+
+<td>
+
+{{ item.age }}
+
+</td>
+
+
+
+
+{% for subject in subjects %}
+
+
+<td>
+
+
+{% with mark=item.subjects|get_item:subject.name %}
+
+{{ mark }}
+
+
+{% endwith %}
+
+
+</td>
+
+
+{% endfor %}
+
+
+
+
+<td>
+
+{{ item.total }}
+
+</td>
+
+
+
+<td>
+
+{{ item.average }}
+
+</td>
+
+
+
+<td>
+
+{{ item.rank }}
+
+</td>
+
+
+
+<td>
+
+{{ item.status }}
+
+</td>
+
+
+</tr>
+
+
+
+
+{% empty %}
+
+
+
+<tr>
+
+
+<td colspan="50">
+
+No Student Found
+
+</td>
+
+
+</tr>
+
+
+
+{% endfor %}
+
+
+
+</tbody>
+
+
+
+</table>
+
+
+
+<br><br>
+
+
+
+
+<table class="footer">
+<tr>
+
+<td>
+<b>Homeroom Teacher</b><br><br>
+{{ homeroom_teacher_name }}
+<br><br>
+Signature __________
+</td>
+
+
+<td>
+<b>Record Office</b><br><br>
+{{ record_office_name }}
+<br><br>
+Signature __________
+</td>
+
+
+<td>
+<b>Principal</b><br><br>
+{{ principal_name }}
+<br><br>
+Signature __________
+</td>
+
+</tr>
+</table>
+
+
+
+</body>
+
+</html>

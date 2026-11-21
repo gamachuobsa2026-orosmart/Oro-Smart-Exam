@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ exam.title }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            background: #0d6efd;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .info {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .label {
+            display: block;
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .value {
+            font-weight: bold;
+            color: #222;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .question-btn {
+            background: #0d6efd;
+        }
+
+        .edit-btn {
+            background: #fd7e14;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .back-btn {
+            background: #6c757d;
+        }
+
+        .btn:hover {
+            opacity: 0.88;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .published {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .draft {
+            background: #fff3cd;
+            color: #664d03;
+        }
+
+        .closed {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .question-preview {
+            margin-top: 20px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: #0d6efd;
+        }
+
+        .question-text {
+            margin-top: 8px;
+            color: #222;
+        }
+
+        .mark {
+            color: #6f42c1;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+        .publish-btn {
+            background: #198754;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="header">
+
+        <h2>
+            📝 {{ exam.title }}
+        </h2>
+
+        <div>
+            Exam View / Manage
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         EXAM INFORMATION
+    ========================= -->
+
+    <div class="card">
+
+        <h3>📋 Exam Information</h3>
+
+        <div class="info-grid">
+
+            <div class="info">
+                <span class="label">Subject</span>
+                <span class="value">
+                    {{ exam.subject.name }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Class</span>
+                <span class="value">
+                    {{ exam.classroom }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Teacher</span>
+                <span class="value">
+                    {% if exam.assignment %}
+                        {{ exam.assignment.teacher.user.get_full_name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Exam Type</span>
+                <span class="value">
+                    {{ exam.exam_type }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Duration</span>
+                <span class="value">
+                    {{ exam.duration_minutes }} Minutes
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Total Mark</span>
+                <span class="value">
+                    {{ exam.total_mark }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Pass Mark</span>
+                <span class="value">
+                    {{ exam.pass_mark }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Semester</span>
+                <span class="value">
+                    {{ exam.semester }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Academic Year</span>
+                <span class="value">
+                    {% if exam.academic_year %}
+                        {{ exam.academic_year }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Questions</span>
+                <span class="value">
+                    {{ questions|length }}
+                </span>
+            </div>
+
+            <div class="info">
+                <span class="label">Status</span>
+                <span class="value">
+
+                    {% if exam.status == "DRAFT" %}
+
+    <form
+        method="post"
+        action="{% url 'publish-exam' exam.id %}"
+        style="display:inline;"
+        onsubmit="
+            return confirm(
+                'Exam kana publish gochuu barbaaddaa?'
+            );
+        "
+    >
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="btn publish-btn"
+        >
+            🚀 PUBLISH
+        </button>
+
+    </form>
+
+{% elif exam.status == "PUBLISHED" %}
+
+    <form
+        method="post"
+        action="{% url 'close-exam' exam.id %}"
+        style="display:inline;"
+        onsubmit="
+            return confirm(
+                'Exam kana cufuu barbaaddaa?'
+            );
+        "
+    >
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="btn close-btn"
+        >
+            🔒 CLOSE
+        </button>
+
+    </form>
+
+{% endif %}
+
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             ACTIONS
+        ========================= -->
+
+        <div class="buttons">
+
+            <a
+                href="{% url 'question-list' exam.id %}"
+                class="btn question-btn"
+            >
+                ❓ MANAGE QUESTIONS
+            </a>
+
+            <a
+                href="{% url 'edit-exam' exam.id %}"
+                class="btn edit-btn"
+            >
+                ✏️ EDIT EXAM
+            </a>
+            {% if exam.status != "PUBLISHED" %}
+<form
+    method="post"
+    action="{% url 'publish-exam' exam.id %}"
+    style="display:inline;"
+    onsubmit="return confirm('Exam kana publish gochuu barbaaddaa?');"
+>
+    {% csrf_token %}
+
+    <button
+        type="submit"
+        class="btn publish-btn"
+    >
+        🚀 PUBLISH
+    </button>
+</form>
+{% endif %}           
+
+            <form
+    method="post"
+    action="{% url 'delete-exam' exam.id %}"
+    style="display:inline;"
+>
+    {% csrf_token %}
+
+    <button
+        type="submit"
+        class="btn delete-btn"
+        onclick="
+            return confirm(
+                'Exam kana guutummaatti haqxuuf mirkaneeffadhu.'
+            );
+        "
+    >
+        🗑 DELETE EXAM
+    </button>
+
+</form>
+
+            <a
+                href="{% url 'exam-home' %}"
+                class="btn back-btn"
+            >
+                ← BACK
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         QUESTIONS PREVIEW
+    ========================= -->
+
+    <div class="card">
+
+        <h3>
+            ❓ Questions
+            ({{ questions|length }})
+        </h3>
+
+        {% if questions %}
+
+            <div class="question-preview">
+
+                {% for question in questions %}
+
+                    <div class="question">
+
+                        <div class="question-number">
+                            Question {{ forloop.counter }}
+                        </div>
+
+                        <div class="question-text">
+                            {{ question.question_text }}
+                        </div>
+
+                        <div class="mark">
+                            Mark: {{ question.mark }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+
+                <p>
+                    📭 This exam has no questions yet.
+                </p>
+
+                <a
+                    href="{% url 'question-list' exam.id %}"
+                    class="btn question-btn"
+                >
+                    ➕ ADD QUESTIONS
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

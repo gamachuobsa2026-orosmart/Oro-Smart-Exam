@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}
+Subjects
+{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">📚 Subjects</h2>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {% if editing %}
+        <input type="hidden" name="subject_id" value="{{ editing.id }}">
+    {% endif %}
+
+    {{ form.as_p }}
+
+    <button class="btn btn-success">
+        Save
+    </button>
+
+</form>
+
+<hr>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+
+        <tr>
+
+            <th>Name</th>
+            <th>Code</th>
+            <th>Description</th>
+            <th>Action</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    {% for subject in subjects %}
+
+        <tr>
+
+            <td>{{ subject.name }}</td>
+            <td>{{ subject.code }}</td>
+            <td>{{ subject.description }}</td>
+
+            <td>
+
+                <a
+                    href="{% url 'subject-edit' subject.id %}"
+                    class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+
+                <a
+                    href="{% url 'subject-delete' subject.id %}"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Delete this subject?')">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+    {% empty %}
+
+        <tr>
+
+            <td colspan="4">
+                No Subject Found
+            </td>
+
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

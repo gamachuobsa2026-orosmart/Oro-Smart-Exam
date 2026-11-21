@@ -1,0 +1,46 @@
+<h2>
+My Result
+</h2>
+
+
+<h3>
+{{student.user.first_name}}
+</h3>
+
+
+<table border="1">
+
+<tr>
+<th>Subject</th>
+<th>Semester</th>
+<th>Total</th>
+</tr>
+
+
+{% for r in results %}
+
+<tr>
+
+<td>
+{{r.subject}}
+</td>
+
+<td>
+{{r.semester}}
+</td>
+
+<td>
+{{r.total}}
+</td>
+
+</tr>
+
+{% endfor %}
+
+
+</table>
+
+
+<a href="{% url 'reportcard' student.id %}">
+View Report Card
+</a>

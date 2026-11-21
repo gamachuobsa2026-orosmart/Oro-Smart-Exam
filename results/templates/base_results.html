@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>
+{% block title %}
+
+{% endblock %}
+</title>
+
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f4f6f9;
+}
+
+
+/* HEADER */
+
+.header{
+    background:#1e3a8a;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+
+/* SIDEBAR */
+
+.sidebar{
+    width:220px;
+    height:100vh;
+    position:fixed;
+    top:0;
+    left:0;
+    padding-top:70px;
+    background:#111827;
+}
+
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:15px;
+}
+
+
+.sidebar a:hover{
+    background:#2563eb;
+}
+
+
+/* CONTENT */
+
+.content{
+
+    margin-left:240px;
+    padding:25px;
+
+}
+
+
+/* BUTTON */
+
+button{
+
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+    cursor:pointer;
+
+}
+
+
+button:hover{
+
+    background:#1d4ed8;
+
+}
+
+
+/* TABLE */
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+
+}
+
+
+th{
+
+    background:#1e3a8a;
+    color:white;
+    padding:10px;
+
+}
+
+
+td{
+
+    padding:10px;
+    border-bottom:1px solid #ddd;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="header">
+</div>
+
+
+
+<div class="sidebar">
+
+
+<a href="{% url 'teacher_dashboard' %}">
+Dashboard
+</a>
+
+
+<a href="{% url 'result_selection' %}">
+Results
+</a>
+
+
+<a href="{% url 'roster_selection' %}">
+Roster
+</a>
+
+
+<form method="post" action="{% url 'logout' %}" style="margin:0;">
+    {% csrf_token %}
+    <button type="submit"
+            style="border:0;background:none;color:inherit;
+                   padding:0;cursor:pointer;">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+    </button>
+</form>
+
+
+</div>
+
+
+
+
+<div class="content">
+
+
+{% block content %}
+
+{% endblock %}
+
+
+</div>
+
+
+
+</body>
+
+</html>

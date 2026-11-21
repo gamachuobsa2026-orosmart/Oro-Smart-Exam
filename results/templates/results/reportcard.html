@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+Student Result Report Card
+</title>
+
+
+<style>
+
+@page{
+    size:A4;
+    margin:10mm;
+}
+
+body{
+    font-family:"Times New Roman",serif;
+    font-size:12px;
+    color:#000;
+}
+
+.page{
+    width:100%;
+    min-height:270mm;
+    page-break-after:always;
+}
+
+.report-actions{
+    text-align:center;
+    margin:15px;
+}
+
+.btn-download,
+.btn-print{
+    display:inline-block;
+    padding:8px 18px;
+    margin:5px;
+    border-radius:5px;
+    text-decoration:none;
+    font-weight:bold;
+    color:#fff;
+}
+
+.btn-download{
+    background:#1565c0;
+}
+
+.btn-print{
+    background:#2e7d32;
+    border:none;
+}
+
+.report-header{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    align-items:flex-start;
+}
+
+.left-summary{
+    width:30%;
+}
+
+.right-info{
+    width:70%;
+}
+
+.header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+}
+
+.header{
+    flex:1;
+    text-align:center;
+}
+
+.header img{
+    width:70px;
+    height:70px;
+}
+
+.header h2{
+    margin:3px;
+    font-size:22px;
+}
+
+.header h3{
+    margin:3px;
+    font-size:15px;
+}
+
+.student-photo{
+    width:100px;
+    text-align:right;
+}
+
+.student-photo img{
+    width:90px;
+    height:110px;
+    border:2px solid #333;
+    object-fit:cover;
+}
+
+.student-info{
+    margin-top:10px;
+}
+
+.info-row{
+    display:flex;
+    margin-bottom:6px;
+}
+
+.label{
+    width:170px;
+    font-weight:bold;
+}
+
+.value{
+    flex:1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+}
+
+th{
+    background:#dcecff;
+    font-weight:bold;
+}
+
+th,
+td{
+    border:1px solid #555;
+    padding:6px;
+    text-align:center;
+}
+
+.left{
+    text-align:left;
+}
+
+.result-table tr:nth-child(even){
+    background:#f7f7f7;
+}
+
+.result-table th{
+    background:#dcecff;
+}
+
+.title{
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.promotion{
+    margin-top:15px;
+    padding:10px;
+    border:1px solid #444;
+    background:#f5f5f5;
+    text-align:center;
+    font-weight:bold;
+}
+
+.no-border,
+.no-border td{
+    border:none;
+}
+
+.signature-table{
+    width:100%;
+    margin-top:40px;
+}
+
+.signature-table td{
+    border:none;
+    width:50%;
+    text-align:center;
+    padding-top:30px;
+}
+
+hr{
+    border:0;
+    border-top:1px solid #777;
+    margin:10px 0;
+}
+
+@media print{
+
+.report-actions{
+    display:none;
+}
+
+body{
+    margin:0;
+}
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<!-- BUTTONS -->
+
+<div class="report-actions">
+
+
+<a href="{% url 'reportcard_pdf' student.id %}"
+class="btn-download">
+
+⬇ Download PDF
+
+</a>
+
+
+
+<button onclick="window.print()"
+class="btn-print">
+
+🖨 Print
+
+</button>
+
+
+</div>
+
+
+
+<!-- ================= PAGE 1 ================= -->
+
+
+<div class="page">
+
+
+<div class="report-header">
+
+
+<!-- LEFT SIDE -->
+
+<div class="left-summary">
+
+
+<h3>
+YAADA CUUNFAA QABXII
+</h3>
+
+
+<table>
+
+<tr>
+<td>90 - 100%</td>
+<td>Baay'isee baay'ee gaarii</td>
+</tr>
+
+
+<tr>
+<td>80 - 89.99%</td>
+<td>Baay'ee gaarii</td>
+</tr>
+
+
+<tr>
+<td>70 - 79.99%</td>
+<td>Gaarii</td>
+</tr>
+
+
+<tr>
+<td>&lt;70%</td>
+<td>Gahaa miti</td>
+</tr>
+
+
+</table>
+
+
+
+<br>
+
+
+<h3>
+REMARKS ON AVERAGE RESULT
+</h3>
+
+
+
+<table>
+
+<tr>
+<td>90 -100%</td>
+<td>Excellent</td>
+</tr>
+
+
+<tr>
+<td>80 -89.99%</td>
+<td>Very Good</td>
+</tr>
+
+
+<tr>
+<td>70 -79.99%</td>
+<td>Good</td>
+</tr>
+
+
+<tr>
+<td>&lt;70%</td>
+<td>Unsatisfactory</td>
+</tr>
+
+
+</table>
+
+
+</div>
+
+
+
+
+
+<!-- RIGHT SIDE -->
+
+<div class="right-info">
+
+
+<div class="header-top">
+
+    <div class="header">
+
+        {% if school.logo %}
+        <img src="{{ school.logo.url }}">
+        {% endif %}
+
+        <h2>{{ school.school_name }}</h2>
+
+        <h3>STUDENT RESULT REPORT CARD</h3>
+
+    </div>
+
+    <div class="student-photo">
+
+        {% if student.photo %}
+        <img src="{{ student.photo.url }}">
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+<br>
+
+
+
+<div class="student-info">
+
+
+
+<div class="info-row">
+
+<span class="label">
+Maqaa Barataa:
+</span>
+
+<span class="value">
+{{ student.full_name }}
+</span>
+
+</div>
+
+
+
+<div class="info-row">
+
+<span class="label">
+Student ID:
+</span>
+
+<span class="value">
+{{ student.student_id }}
+</span>
+
+</div>
+
+
+
+
+<div class="info-row">
+
+<span class="label">
+Saala / Sex:
+</span>
+
+<span class="value">
+{{ student.gender }}
+</span>
+
+</div>
+
+
+
+
+<div class="info-row">
+
+<span class="label">
+Umurii / Age:
+</span>
+
+<span class="value">
+{{ age }}
+</span>
+
+</div>
+
+
+
+<div class="info-row">
+    <span class="label">
+        Kutaa / Grade:
+    </span>
+
+    <span class="value">
+        {{ classroom.grade.name }}
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="label">
+        Kutaa / Section:
+    </span>
+
+    <span class="value">
+        {{ classroom.name }}
+    </span>
+</div>
+
+
+
+<div class="info-row">
+
+<span class="label">
+Academic Year:
+</span>
+
+<span class="value">
+{{ academic_year.name }}
+</span>
+
+</div>
+
+
+
+<hr>
+
+
+
+<h4>
+TEESSOO / ADDRESS
+</h4>
+
+
+
+<div class="info-row">
+
+<span class="label">
+Magaalaa / Town:
+</span>
+
+<span class="value">
+{{ student.address }}
+</span>
+
+</div>
+
+
+
+
+<div class="info-row">
+
+<span class="label">
+Aanaa / Woreda:
+</span>
+
+<span class="value">
+{{ student.woreda }}
+</span>
+
+</div>
+
+
+
+
+<div class="info-row">
+
+<span class="label">
+Ganda / Kebele:
+</span>
+
+<span class="value">
+{{ student.kebele }}
+</span>
+
+</div>
+
+
+
+
+<div class="info-row">
+
+<span class="label">
+Bilbila / Phone:
+</span>
+
+<span class="value">
+{{ student.parent_phone }}
+</span>
+
+</div>
+
+
+
+
+<hr>
+
+
+
+<div class="promotion">
+
+
+<b>
+{{ promotion_text }}
+</b>
+
+
+
+<br>
+
+
+{{ status }}
+
+
+
+</div>
+
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<!-- ================= END PAGE 1 ================= -->
+<!-- ================= PAGE 2 ================= -->
+
+<div class="page">
+
+
+<div class="title">
+
+<h3>
+BU'AA BARNOOTAA
+<br>
+ACADEMIC RESULT SUMMARY
+</h3>
+
+</div>
+
+
+<br>
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>
+Lak.
+<br>
+No.
+</th>
+
+
+<th>
+Gosa Barnootaa
+<br>
+Subjects
+</th>
+
+
+<th>
+Sem. I
+<br>
+1st Semester
+</th>
+
+
+<th>
+Sem. II
+<br>
+2nd Semester
+</th>
+
+
+<th>
+Aveerajii
+<br>
+Average
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody>
+
+
+
+{% for result in data.results %}
+
+
+<tr>
+
+
+<td>
+{{ forloop.counter }}
+</td>
+
+
+
+<td class="left">
+{{ result.subject }}
+</td>
+
+
+
+<td>
+{{ result.sem1 }}
+</td>
+
+
+
+<td>
+{{ result.sem2 }}
+</td>
+
+
+
+<td>
+{{ result.average }}
+</td>
+
+
+
+</tr>
+
+
+
+{% endfor %}
+
+
+
+<!-- TOTAL -->
+
+<tr>
+
+
+<th colspan="2">
+
+Waliigala
+<br>
+Total
+
+</th>
+
+
+<td>
+{{ data.sem1_total }}
+</td>
+
+
+<td>
+{{ data.sem2_total }}
+</td>
+
+
+<td>
+{{ data.average }}
+</td>
+
+
+
+</tr>
+
+
+
+
+
+<!-- AVERAGE -->
+
+
+<tr>
+
+
+<th colspan="2">
+
+Giddu-galeessa
+<br>
+Average
+
+</th>
+
+
+<td>
+{{ data.sem1_average }}
+</td>
+
+
+<td>
+{{ data.sem2_average }}
+</td>
+
+
+<td>
+{{ data.average }}
+</td>
+
+
+
+</tr>
+
+
+
+<tr>
+<th colspan="2">
+Sadarkaa
+<br>
+Rank
+</th>
+
+<td>
+{{ rank_sem1 }}
+
+</td>
+
+<td>
+{{ rank_sem2 }}
+
+</td>
+
+<td>
+{{ rank_annual }}
+</td>
+
+</tr>
+
+
+<!-- STATUS -->
+
+
+<tr>
+
+
+<th colspan="2">
+
+Haala
+<br>
+Status
+
+</th>
+
+
+
+<td colspan="3">
+
+{{ status }}
+
+</td>
+
+
+
+</tr>
+
+
+
+
+</tbody>
+
+
+</table>
+
+
+
+
+<br><br>
+
+
+
+<!-- DIRECTOR -->
+
+
+<table class="signature-table">
+<tr>
+<td>
+
+{{ classroom.homeroom_teacher.get_full_name }}
+
+<br><br>
+
+____________________
+
+<br>
+
+Home Room Teacher
+
+</td>
+
+<td>
+
+{{ director_name }}
+
+<br><br>
+
+____________________
+
+<br>
+
+Director
+
+</td>
+
+</tr>
+</table>
+
+
+
+</div>
+
+
+
+<!-- ================= END PAGE 2 ================= -->
+<!-- ================= PAGE 3 ================= -->
+
+<div class="page">
+
+
+<div class="title">
+
+<h3>
+
+YAADA
+<br>
+REMARKS
+
+</h3>
+
+</div>
+
+
+
+<br><br>
+
+
+
+<!-- SEMESTER I -->
+
+
+<h3 style="text-align:center;">
+
+Seemistera 1ffaa
+
+<br>
+
+1st Semester Teacher's Remark
+
+</h3>
+
+
+
+<table style="width:100%;">
+
+<tr>
+
+<td style="height:120px; vertical-align:top; text-align:left;">
+
+
+{{ recommendation_sem1 }}
+
+
+</td>
+
+
+</tr>
+
+
+</table>
+
+
+
+
+<br><br>
+
+
+
+
+<table class="no-border">
+
+
+<tr>
+
+
+<td class="no-border">
+
+
+<b>
+Maqaa Itti Gaafatamaa Barsiisaa Daree
+</b>
+
+
+<br>
+
+Home Room Teacher's Name
+
+
+<br><br>
+
+
+{{ classroom.homeroom_teacher.get_full_name }}
+
+
+<br><br>
+
+
+Mallattoo / Signature
+
+
+<br><br>
+
+
+___________________________
+
+
+</td>
+
+
+
+
+
+<td class="no-border">
+
+
+<b>
+Maqaa Maatii yookiin Guddistuu
+</b>
+
+
+<br>
+
+Parent's or Guardian's Name
+
+
+<br><br>
+
+
+{{ student.parent_name }}
+
+
+<br><br>
+
+
+Mallattoo / Signature
+
+
+<br><br>
+
+
+___________________________
+
+
+</td>
+
+
+
+</tr>
+
+
+</table>
+
+
+
+
+
+<br><br><br>
+
+
+
+
+<!-- SEMESTER II -->
+
+
+<h3 style="text-align:center;">
+
+
+Seemistera 2ffaa
+
+
+<br>
+
+
+2nd Semester Teacher's Remark
+
+
+</h3>
+
+
+
+
+<table style="width:100%;">
+
+
+<tr>
+
+
+<td style="height:120px; vertical-align:top; text-align:left;">
+
+
+{{ recommendation_sem2 }}
+
+
+</td>
+
+
+</tr>
+
+
+</table>
+
+
+
+
+
+<br><br>
+
+
+
+
+
+<table class="no-border">
+
+
+<tr>
+
+
+<td class="no-border">
+
+
+<b>
+Maqaa Itti Gaafatamaa Barsiisaa Daree
+</b>
+
+
+<br>
+
+Home Room Teacher's Name
+
+
+<br><br>
+
+
+{{ classroom.homeroom_teacher.get_full_name }}
+
+
+
+<br><br>
+
+
+Mallattoo / Signature
+
+
+<br><br>
+
+
+___________________________
+
+
+</td>
+
+
+
+
+
+<td class="no-border">
+
+
+<b>
+Maqaa Maatii yookiin Guddistuu
+</b>
+
+
+<br>
+
+Parent's or Guardian's Name
+
+
+<br><br>
+
+
+{{ student.parent_name }}
+
+
+
+<br><br>
+
+
+Mallattoo / Signature
+
+
+<br><br>
+
+
+___________________________
+
+
+</td>
+
+
+</tr>
+
+
+</table>
+
+
+
+
+
+<br><br>
+
+
+
+
+<table class="no-border">
+
+
+<tr>
+
+
+<td class="no-border" style="text-align:center;">
+
+
+<b>
+
+Mirkaneessa
+
+<br>
+
+Approval
+
+</b>
+
+
+
+<br><br>
+
+
+___________________________
+
+
+<br>
+
+Mallattoo / Signature
+
+
+</td>
+
+
+</tr>
+
+
+</table>
+
+
+
+
+</div>
+
+
+<!-- ================= END PAGE 3 ================= -->

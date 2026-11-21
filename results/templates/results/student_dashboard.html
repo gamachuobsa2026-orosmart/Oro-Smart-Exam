@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+</head>
+
+<body>
+
+
+<h2>
+Welcome {{student.user.first_name}}
+</h2>
+
+
+<p>
+Student ID:
+{{student.student_id}}
+</p>
+
+
+<a href="{% url 'my_result' %}">
+<button>
+View My Result
+</button>
+</a>
+
+
+<br><br>
+
+
+<a href="{% url 'reportcard' student.id %}">
+<button>
+View Report Card
+</button>
+</a>
+
+
+<br><br>
+
+
+<form method="post" action="{% url 'logout' %}" style="margin:0;">
+    {% csrf_token %}
+    <button type="submit"
+            style="border:0;background:none;color:inherit;
+                   padding:0;cursor:pointer;">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+    </button>
+</form>
+
+
+</body>
+</html>

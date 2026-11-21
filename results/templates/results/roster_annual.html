@@ -1,0 +1,606 @@
+{% load custom_tags %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>
+Annual Student Roster
+</title>
+
+
+<style>
+
+body{
+    font-family:Arial;
+    font-size:10px;
+}
+
+
+h2{
+    text-align:center;
+}
+
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+
+}
+
+
+th,td{
+
+    border:1px solid black;
+    padding:3px;
+    text-align:center;
+
+}
+
+
+th{
+
+    background:#ddd;
+
+}
+
+
+
+.no-print{
+
+    margin-bottom:10px;
+
+}
+
+
+
+@media print{
+
+@page{
+
+    size:landscape;
+    margin:5mm;
+
+}
+
+
+.no-print{
+
+    display:none;
+
+}
+
+
+body{
+
+    font-size:8px;
+
+}
+
+
+}
+
+
+</style>
+
+
+</head>
+
+
+
+<body>
+
+
+
+<div class="no-print">
+
+
+<form method="get">
+
+
+<select name="classroom">
+
+
+{% for c in classrooms %}
+
+
+<option value="{{c.id}}"
+
+{% if classroom.id == c.id %}
+
+selected
+
+{% endif %}
+
+>
+
+
+{{c.grade.name}} - {{c.name}}
+
+
+</option>
+
+
+{% endfor %}
+
+
+</select>
+
+
+
+<button>
+VIEW
+</button>
+
+
+</form>
+
+
+
+<button onclick="window.print()">
+
+PRINT
+
+</button>
+
+
+
+</div>
+
+
+
+
+<div style="text-align:center;margin-bottom:15px;">
+    <h2 style="margin:0;">
+        {{ classroom.school.school_name }}
+    </h2>
+
+    <h3 style="margin:6px 0;">
+        ANNUAL STUDENT ROSTER
+    </h3>
+</div>
+
+<hr>
+
+<table style="width:100%;border:none;margin-bottom:15px;">
+    <tr>
+        <td style="border:none;text-align:left;">
+            <strong>Academic Year:</strong> {{ academic_year.name }}
+        </td>
+
+        <td style="border:none;text-align:center;">
+            <strong>Grade:</strong> {{ classroom.grade.name }}
+        </td>
+
+        <td style="border:none;text-align:right;">
+            <strong>Class:</strong> {{ classroom.name }}
+        </td>
+    </tr>
+
+    <tr>
+        <td style="border:none;text-align:left;">
+            <strong>Homeroom Teacher:</strong>
+            {% if classroom.homeroom_teacher %}
+                {{ classroom.homeroom_teacher.get_full_name }}
+            {% else %}
+                ________________
+            {% endif %}
+        </td>
+
+        <td style="border:none;"></td>
+
+        <td style="border:none;text-align:right;">
+            <strong>Date:</strong> {% now "d/m/Y" %}
+        </td>
+    </tr>
+</table>
+
+<hr>
+
+
+
+
+<br>
+
+
+
+<table>
+
+
+<thead>
+
+
+<tr>
+
+
+<th rowspan="2">
+No
+</th>
+
+
+<th rowspan="2">
+Student Name
+</th>
+
+
+<th rowspan="2">
+Sex
+</th>
+
+
+<th rowspan="2">
+Age
+</th>
+
+
+<th rowspan="2">
+Sem
+</th>
+
+
+
+
+{% for subject in subjects %}
+
+
+<th rowspan="2">
+{{subject.name}}
+</th>
+
+
+{% endfor %}
+
+
+
+
+<th>
+Total
+</th>
+
+
+<th>
+Average
+</th>
+
+
+<th>
+Rank
+</th>
+
+
+<th rowspan="3">
+Status
+</th>
+
+
+
+</tr>
+
+
+</thead>
+
+
+
+
+
+<tbody>
+
+
+
+
+
+{% for row in roster %}
+
+
+
+<tr>
+
+
+
+<td rowspan="3">
+{{forloop.counter}}
+</td>
+
+
+
+<td rowspan="3">
+{{row.student.full_name}}
+</td>
+
+
+
+
+<td rowspan="3">
+{{row.student.gender}}
+</td>
+
+
+
+
+<td rowspan="3">
+{{row.age}}
+</td>
+
+
+
+
+
+<td>
+I
+</td>
+
+
+
+
+{% for subject in subjects %}
+
+
+
+<td>
+
+
+{% with m=row.subjects|get_item:subject.name %}
+
+{{m.sem1}}
+
+
+{% endwith %}
+
+
+
+</td>
+
+
+{% endfor %}
+
+
+
+
+
+<td>
+{{row.total_sem1}}
+</td>
+
+
+<td>
+{{row.avg_sem1}}
+</td>
+
+
+<td>
+{{row.rank_sem1}}
+</td>
+
+<td rowspan="3">
+{{row.status}}
+</td>
+
+
+</tr>
+
+
+
+
+
+
+
+
+
+<tr>
+
+
+
+<td>
+II
+</td>
+
+
+
+
+{% for subject in subjects %}
+
+
+
+<td>
+
+
+{% with m=row.subjects|get_item:subject.name %}
+
+
+{{m.sem2}}
+
+
+{% endwith %}
+
+
+</td>
+
+
+
+{% endfor %}
+
+
+
+
+
+<td>
+{{row.total_sem2}}
+</td>
+
+
+
+<td>
+{{row.avg_sem2}}
+</td>
+
+
+
+<td>
+{{row.rank_sem2}}
+</td>
+
+
+
+
+</tr>
+
+
+
+
+
+
+
+
+
+
+
+<tr>
+
+
+
+
+<td>
+AV
+</td>
+
+
+
+
+{% for subject in subjects %}
+
+
+
+
+<td>
+
+
+{% with m=row.subjects|get_item:subject.name %}
+
+
+
+{{m.annual}}
+
+
+
+{% endwith %}
+
+
+
+</td>
+
+
+
+{% endfor %}
+
+
+
+
+
+<td>
+{{row.total_av}}
+</td>
+
+
+
+
+<td>
+{{row.avg_av}}
+</td>
+
+
+
+
+<td>
+{{row.rank_av}}
+</td>
+
+
+
+
+
+
+</tr>
+
+
+
+
+
+
+{% empty %}
+
+
+
+<tr>
+
+<td colspan="30">
+
+No Student Found
+
+</td>
+
+</tr>
+
+
+
+
+{% endfor %}
+
+
+
+
+
+</tbody>
+
+
+
+</table>
+
+
+
+
+
+<br><br>
+
+
+
+
+
+<table class="footer">
+<tr>
+
+<td>
+<b>Homeroom Teacher</b><br><br>
+{{ homeroom_teacher_name }}
+<br><br>
+Signature __________
+</td>
+
+
+<td>
+<b>Record Office</b><br><br>
+{{ record_office_name }}
+<br><br>
+Signature __________
+</td>
+
+
+<td>
+<b>Principal</b><br><br>
+{{ principal_name }}
+<br><br>
+Signature __________
+</td>
+
+</tr>
+</table>
+
+
+
+
+
+</body>
+
+
+</html>

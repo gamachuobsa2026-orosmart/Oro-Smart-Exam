@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Textbook{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h4>Textbook Source</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Subject</label>
+                        <select
+                            name="subject"
+                            class="form-select"
+                            required
+                        >
+                            <option value="">-- Select Subject --</option>
+                            {% for s in subjects %}
+                            <option value="{{ s.id }}">
+                                {{ s.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Grade</label>
+                        <input
+                            type="text"
+                            name="grade"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">Textbook Title</label>
+                        <input
+                            type="text"
+                            name="title"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Academic Year</label>
+                        <input
+                            type="text"
+                            name="academic_year"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Authors</label>
+                        <input type="text" name="authors" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Edition</label>
+                        <input type="text" name="edition" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Page Range</label>
+                        <input type="text" name="page_range" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Unit</label>
+                        <input type="text" name="unit" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Chapter</label>
+                        <input type="text" name="chapter" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Content / Topics</label>
+                        <textarea
+                            name="content"
+                            class="form-control"
+                            rows="6"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea
+                            name="notes"
+                            class="form-control"
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-success" type="submit">
+                        Save Textbook
+                    </button>
+
+                    <a
+                        href="{% url 'annual-lesson-plan-create' %}"
+                        class="btn btn-secondary"
+                    >
+                        Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

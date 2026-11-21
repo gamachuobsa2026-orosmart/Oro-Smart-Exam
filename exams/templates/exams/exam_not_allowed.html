@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Exam Not Allowed</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 60px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: #dc3545;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .exam-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .exam-info p {
+            margin: 8px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #0d6efd;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #0b5ed7;
+        }
+
+        .warning {
+            color: #842029;
+            background: #f8d7da;
+            border: 1px solid #f5c2c7;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="icon">
+            🚫
+        </div>
+
+        <h2>
+            Exam Not Allowed
+        </h2>
+
+        <div class="warning">
+            You are not allowed to take this exam.
+        </div>
+
+        <p>
+            This exam is assigned to a different class.
+            Please contact your teacher or administrator
+            if you believe this is an error.
+        </p>
+
+        {% if exam %}
+
+        <div class="exam-info">
+
+            <p>
+                <strong>Exam:</strong>
+                {{ exam.title }}
+            </p>
+
+            <p>
+                <strong>Subject:</strong>
+                {{ exam.subject.name }}
+            </p>
+
+            <p>
+                <strong>Class:</strong>
+                {{ exam.classroom }}
+            </p>
+
+            {% if exam.assignment %}
+
+            <p>
+                <strong>Teacher:</strong>
+                {{ exam.assignment.teacher.user.get_full_name }}
+            </p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        <a
+            href="{% url 'exam-home' %}"
+            class="btn"
+        >
+            ← Back to Exams
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

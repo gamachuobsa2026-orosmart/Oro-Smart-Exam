@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white text-center">
+
+            <h3>MARK LIST SELECTION</h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+    {% csrf_token %}
+
+    <div class="row">
+
+        <div class="col-md-6 mb-3">
+            <label><b>School</b></label>
+            <select name="school" id="school" class="form-control" required>
+                <option value="">Select School</option>
+                {% for school in schools %}
+                    <option value="{{ school.id }}">
+                        {{ school.school_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label><b>Academic Year</b></label>
+            <select name="academic_year" class="form-control" required>
+                <option value="">Select Academic Year</option>
+                {% for year in academic_years %}
+                    <option value="{{ year.id }}">
+                        {{ year.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label><b>Grade</b></label>
+            <select name="grade" id="marklist-grade" class="form-control" required>
+                <option value="">Select Grade</option>
+                {% for grade in grades %}
+                    <option value="{{ grade.id }}">
+                        {{ grade.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label><b>Class / Section</b></label>
+            <select name="classroom" id="marklist-classroom" class="form-control" required>
+                <option value="">Select Class / Section</option>
+                {% for room in classrooms %}
+                    <option
+                        value="{{ room.id }}"
+                        data-school="{{ room.school_id }}"
+                        data-grade="{{ room.grade_id }}"
+                    >
+                        Grade {{ room.grade.name }} - Section {{ room.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label><b>Subject</b></label>
+            <select name="subject" class="form-control" required>
+                <option value="">Select Subject</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}">
+                        {{ subject.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label><b>Semester</b></label>
+            <select name="semester" class="form-control" required>
+                <option value="">Select Semester</option>
+                {% for sem in semesters %}
+                    <option value="{{ sem.name }}">
+                        {{ sem.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label><b>Assigned Teacher</b></label>
+            <select name="assignment" id="marklist-assignment" class="form-control" required>
+                <option value="">Select Assigned Teacher</option>
+                {% for a in assignments %}
+                    <option
+                        value="{{ a.id }}"
+                        data-school="{{ a.classroom.school_id }}"
+                        data-grade="{{ a.classroom.grade_id }}"
+                        data-classroom="{{ a.classroom_id }}"
+                        data-subject="{{ a.subject_id }}"
+                    >
+                        {{ a.teacher.user.first_name }}
+                        {{ a.teacher.user.last_name }}
+                        - {{ a.subject.name }}
+                        - Grade {{ a.classroom.grade.name }}
+                        - Section {{ a.classroom.name }}
+                    </option>
+                {% empty %}
+                    <option value="">No Teacher Assignment Found</option>
+                {% endfor %}
+            </select>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-4">
+        <button type="submit" class="btn btn-success btn-lg">
+            Open Mark List
+        </button>
+    </div>
+</form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const school = document.getElementById("school");
+    const grade = document.getElementById("marklist-grade");
+    const classroom = document.getElementById("marklist-classroom");
+    const assignment = document.getElementById("marklist-assignment");
+
+    if (!school || !grade || !classroom) return;
+
+    function filterClassrooms() {
+        const schoolId = school.value;
+        const gradeId = grade.value;
+        let valid = false;
+
+        classroom.querySelectorAll("option[data-grade]").forEach(function (option) {
+            const show =
+                !!schoolId &&
+                !!gradeId &&
+                option.dataset.school === schoolId &&
+                option.dataset.grade === gradeId;
+
+            option.hidden = !show;
+
+            if (show && option.value === classroom.value) {
+                valid = true;
+            }
+        });
+
+        if (!valid) {
+            classroom.value = "";
+        }
+
+        filterAssignments();
+    }
+
+    function filterAssignments() {
+        const schoolId = school.value;
+        const gradeId = grade.value;
+        const classroomId = classroom.value;
+
+        assignment.querySelectorAll("option[data-classroom]").forEach(function (option) {
+            const show =
+                !!schoolId &&
+                !!gradeId &&
+                !!classroomId &&
+                option.dataset.school === schoolId &&
+                option.dataset.grade === gradeId &&
+                option.dataset.classroom === classroomId;
+
+            option.hidden = !show;
+        });
+
+        const selected = assignment.options[assignment.selectedIndex];
+        if (selected && selected.hidden) {
+            assignment.value = "";
+        }
+    }
+
+    school.addEventListener("change", function () {
+        grade.value = "";
+        classroom.value = "";
+        assignment.value = "";
+        filterClassrooms();
+    });
+
+    grade.addEventListener("change", function () {
+        classroom.value = "";
+        assignment.value = "";
+        filterClassrooms();
+    });
+
+    classroom.addEventListener("change", filterAssignments);
+
+    filterClassrooms();
+})();
+</script>
+
+{% endblock %}

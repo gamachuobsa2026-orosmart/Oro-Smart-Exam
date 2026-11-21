@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Attendance</h2>
+<form method="post">{% csrf_token %}
+<label>Date</label><input type="date" name="date" value="{{ record.date|date:'Y-m-d' }}">
+<label>Status</label><select name="status">
+<option value="PRESENT" {% if record.status == 'PRESENT' %}selected{% endif %}>Present</option>
+<option value="ABSENT" {% if record.status == 'ABSENT' %}selected{% endif %}>Absent</option>
+<option value="LATE" {% if record.status == 'LATE' %}selected{% endif %}>Late</option>
+<option value="EXCUSED" {% if record.status == 'EXCUSED' %}selected{% endif %}>Excused</option>
+</select><button type="submit">Save</button></form>
+{% endblock %}

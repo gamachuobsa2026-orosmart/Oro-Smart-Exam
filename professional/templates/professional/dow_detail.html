@@ -1,0 +1,609 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+@media print {
+    body {
+        background: #fff !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        margin-bottom: 12px !important;
+        page-break-inside: avoid;
+    }
+
+    .table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    .table th,
+    .table td {
+        border: 1px solid #000 !important;
+        padding: 5px !important;
+        font-size: 10pt !important;
+    }
+
+    .module-card {
+        page-break-inside: avoid;
+    }
+
+    h3 {
+        margin-top: 0 !important;
+    }
+}
+
+
+    /* =====================================================
+       DOW ACTIVITY TABLE - READABLE ARRANGEMENT
+       ===================================================== */
+
+    .dow-activity-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dow-activity-table {
+        width: max-content !important;
+        min-width: 1900px !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        font-size: 13px;
+    }
+
+    .dow-activity-table th,
+    .dow-activity-table td {
+        padding: 9px 10px !important;
+        vertical-align: top !important;
+        line-height: 1.45 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: anywhere !important;
+        border: 1px solid #777 !important;
+    }
+
+    .dow-activity-table thead th {
+        text-align: center !important;
+        vertical-align: middle !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+    }
+
+    /* No. */
+    .dow-activity-table th:nth-child(1),
+    .dow-activity-table td:nth-child(1) {
+        width: 50px !important;
+        min-width: 50px !important;
+        max-width: 50px !important;
+        text-align: center !important;
+    }
+
+    /* Gosa Hojii */
+    .dow-activity-table th:nth-child(2),
+    .dow-activity-table td:nth-child(2) {
+        width: 190px !important;
+        min-width: 190px !important;
+    }
+
+    /* Kaayyoo */
+    .dow-activity-table th:nth-child(3),
+    .dow-activity-table td:nth-child(3) {
+        width: 220px !important;
+        min-width: 220px !important;
+    }
+
+    /* Jijjiirama Eegamu */
+    .dow-activity-table th:nth-child(4),
+    .dow-activity-table td:nth-child(4) {
+        width: 190px !important;
+        min-width: 190px !important;
+    }
+
+    /* Agarsiiftuu */
+    .dow-activity-table th:nth-child(5),
+    .dow-activity-table td:nth-child(5) {
+        width: 180px !important;
+        min-width: 180px !important;
+    }
+
+    /* Haala Jalqabaa */
+    .dow-activity-table th:nth-child(6),
+    .dow-activity-table td:nth-child(6) {
+        width: 150px !important;
+        min-width: 150px !important;
+    }
+
+    /* Galma */
+    .dow-activity-table th:nth-child(7),
+    .dow-activity-table td:nth-child(7) {
+        width: 150px !important;
+        min-width: 150px !important;
+    }
+
+    /* Madda Mirkaneessaa */
+    .dow-activity-table th:nth-child(8),
+    .dow-activity-table td:nth-child(8) {
+        width: 190px !important;
+        min-width: 190px !important;
+    }
+
+    /* Hirmaattota */
+    .dow-activity-table th:nth-child(9),
+    .dow-activity-table td:nth-child(9) {
+        width: 170px !important;
+        min-width: 170px !important;
+    }
+
+    /* Itti Gaafatamaa */
+    .dow-activity-table th:nth-child(10),
+    .dow-activity-table td:nth-child(10) {
+        width: 180px !important;
+        min-width: 180px !important;
+    }
+
+    /* {{ dow_2016.duration }} */
+    .dow-activity-table th:nth-child(11),
+    .dow-activity-table td:nth-child(11) {
+        width: 85px !important;
+        min-width: 85px !important;
+        max-width: 85px !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        font-weight: 700 !important;
+    }
+
+    .dow-activity-table tfoot th {
+        padding: 10px !important;
+        font-weight: 700 !important;
+        vertical-align: middle !important;
+    }
+
+    /* =====================================================
+       PRINT / PDF
+       ===================================================== */
+
+    @media print {
+        .dow-activity-table-wrap {
+            overflow: visible !important;
+        }
+
+        .dow-activity-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            table-layout: fixed !important;
+            font-size: 7px !important;
+        }
+
+        .dow-activity-table th,
+        .dow-activity-table td {
+            padding: 4px !important;
+            line-height: 1.25 !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .dow-activity-table th:nth-child(1),
+        .dow-activity-table td:nth-child(1) {
+            width: 4% !important;
+            min-width: 0 !important;
+        }
+
+        .dow-activity-table th:nth-child(11),
+        .dow-activity-table td:nth-child(11) {
+            width: 5% !important;
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+    }
+
+</style>
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         HEADER / ACTIONS
+         ===================================================== -->
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <h3>{{ dow_2016.year_plan }}</h3>
+
+        <div>
+            <a href="{% url 'dow-pdf' plan.pk %}?language={{ language }}"
+               class="btn btn-danger" download="DOW_Lesson_Plan.pdf">
+                {{ dow_ui.download }}
+            </a>
+
+            <button onclick="window.print()"
+                    class="btn btn-secondary">
+                Print
+            </button>
+
+            <a href="{% url 'dow-monthly-report' plan.pk %}?language={{ language }}"
+               class="btn btn-primary">
+                {{ dow_ui.implementation }}
+            </a>
+        </div>
+    </div>
+
+
+    <!-- =====================================================
+         PRINT/PDF IDENTITY HEADER
+         ===================================================== -->
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <div class="text-center mb-3">
+                <h3 class="mb-1">
+                    <strong>{{ school_name }}</strong>
+                </h3>
+
+                <h4 class="mb-0">
+                    {{ dow_2016.year_plan }}
+                </h4>
+            </div>
+
+            
+<!-- DOW 2016 FORMAT INSERT -->
+<section class="dow-2016-format" style="margin-top:24px;">
+
+  <!-- 1. SEENSA -->
+  <div class="card" style="margin-bottom:18px;">
+    <h2>{{ dow_2016.introduction }}</h2>
+
+<div class="dow-text">
+  {{ dow_text.overview|default:dow_2016.intro_text }}
+</div>
+
+<h2>{{ dow_2016.objectives }}</h2>
+
+<div class="dow-text">
+  {{ dow_text.objective|default:"" }}
+</div>
+
+<h2>{{ dow_2016.goal }}</h2>
+
+<div class="dow-text">
+  {{ dow_text.goal|default:"" }}
+</div>
+
+<h2>{{ dow_2016.three_needs }}</h2>
+
+    <table class="table table-bordered" style="width:100%;">
+      <thead>
+        <tr>
+          <th style="width:70px;">{{ dow_2016.tl }}</th>
+          <th>{{ dow_2016.priority }}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>{{ dow_priorities.0 }}</td>
+        </tr>
+
+        <tr>
+          <td>2</td>
+          <td>{{ dow_priorities.1 }}</td>
+        </tr>
+
+        <tr>
+          <td>3</td>
+          <td>{{ dow_priorities.2 }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 6. KAROORA DHUUNFAA DOW KAN WAGGAA -->
+  <div class="card" style="margin-bottom:18px;">
+    <h2>{{ dow_2016.individual_plan }}</h2>
+
+    <table class="table table-bordered" style="width:100%;">
+      <thead>
+        <tr>
+          <th>{{ dow_2016.tl }}</th>
+          <th>{{ dow_2016.priority }}</th>
+          <th>{{ dow_2016.participants }}</th>
+          <th>{{ dow_2016.responsible }}</th>
+          <th>{{ dow_ui.dates }}</th>
+          <th>{{ dow_2016.desired_change }}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr>
+          <td>1</td>
+          <td>{{ dow_priorities.0 }}</td>
+          <td>{{ plan.participants|default:"-" }}</td>
+          <td>{{ plan.responsible_people|default:"-" }}</td>
+          <td>
+            {{ plan.start_date|date:"d/m/Y"|default:"-" }}
+            -
+            {{ plan.end_date|date:"d/m/Y"|default:"-" }}
+          </td>
+          <td>{{ priority_desired_changes.0|default:"-" }}</td>
+        </tr>
+
+        <tr>
+          <td>2</td>
+          <td>{{ dow_priorities.1 }}</td>
+          <td>{{ plan.participants|default:"-" }}</td>
+          <td>{{ plan.responsible_people|default:"-" }}</td>
+          <td>
+            {{ plan.start_date|date:"d/m/Y"|default:"-" }}
+            -
+            {{ plan.end_date|date:"d/m/Y"|default:"-" }}
+          </td>
+          <td>{{ priority_desired_changes.1|default:"-" }}</td>
+        </tr>
+
+        <tr>
+          <td>3</td>
+          <td>{{ dow_priorities.2 }}</td>
+          <td>{{ plan.participants|default:"-" }}</td>
+          <td>{{ plan.responsible_people|default:"-" }}</td>
+          <td>
+            {{ plan.start_date|date:"d/m/Y"|default:"-" }}
+            -
+            {{ plan.end_date|date:"d/m/Y"|default:"-" }}
+          </td>
+          <td>{{ priority_desired_changes.2|default:"-" }}</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 7-8. DOW MODULES -->
+{% for module in modules %}
+<div class="card dow-module-2016" style="margin-bottom:22px;">
+
+  <h2>
+    {% if language == "en" %}
+      {{ dow_2016.module }} {{ module.number }}
+    {% elif language == "am" %}
+      {{ dow_2016.module }} {{ module.number }}
+    {% else %}
+      {{ dow_2016.module }} {{ module.number }}
+    {% endif %}
+  </h2>
+
+  <table class="table table-bordered" style="width:100%; margin-bottom:14px;">
+    <tbody>
+
+      <tr>
+        <th style="width:34%;">
+          {{ dow_2016.module_topic }}
+        </th>
+        <td>
+          {% if module.number == 1 %}
+            {{ dow_priorities.0 }}
+          {% elif module.number == 2 %}
+            {{ dow_priorities.1 }}
+          {% elif module.number == 3 %}
+            {{ dow_priorities.2 }}
+          {% else %}
+            {{ dow_priorities.0 }}
+          {% endif %}
+        </td>
+      </tr>
+
+      <tr>
+        <th>
+          {{ dow_2016.desired_change }}
+        </th>
+        <td>
+          {% if module.number == 1 %}
+            {{ priority_desired_changes.0|default:"-" }}
+          {% elif module.number == 2 %}
+            {{ priority_desired_changes.1|default:"-" }}
+          {% elif module.number == 3 %}
+            {{ priority_desired_changes.2|default:"-" }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+
+      <tr>
+        <th>
+          {{ dow_2016.participants }}
+        </th>
+        <td>
+          {{ plan.participants|default:"-" }}
+        </td>
+      </tr>
+
+      <tr>
+        <th>
+          {{ dow_2016.responsible }}
+        </th>
+        <td>
+          {{ plan.responsible_people|default:"-" }}
+        </td>
+      </tr>
+
+      <tr>
+        <th>
+          Yeroo
+        </th>
+        <td>{{ module.total_hours|floatformat:0 }}:00</td>
+      </tr>
+
+      <tr>
+        <th>
+          {{ dow_2016.place }}
+        </th>
+        <td>{{ place|default:plan.place|default:"-" }}</td>
+      </tr>
+
+      <tr>
+        <th>
+          {% if language == "en" %}
+            {{ dow_2016.resources }}
+          {% elif language == "am" %}
+            {{ dow_2016.resources }}
+          {% else %}
+            {{ dow_2016.resources }}
+          {% endif %}
+        </th>
+        <td>{{ plan.resources|default:dow_ui.resources_default }}</td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <h3>
+    {% if language == "en" %}
+      {{ dow_2016.short }}
+    {% elif language == "am" %}
+      {{ dow_2016.short }}
+    {% else %}
+      {{ dow_2016.activity_type }} / {{ dow_2016.objective_session }}
+    {% endif %}
+  </h3>
+
+    <table class="table table-bordered" style="width:100%;">
+      <thead>
+        <tr>
+          <th style="width:55px;">
+            {{ dow_2016.tl }}
+          </th>
+
+          <th>
+            {% if language == "en" %}
+              {{ dow_2016.activity_type }}
+            {% elif language == "am" %}
+              የእንቅስቃሴ ዓይነት
+            {% else %}
+              {{ dow_2016.activity_type }}
+            {% endif %}
+          </th>
+
+          <th>
+            {% if language == "en" %}
+              {{ dow_2016.objective_session }}
+            {% elif language == "am" %}
+              የእንቅስቃሴ ዓላማ
+            {% else %}
+              {{ dow_2016.objective_session }}
+            {% endif %}
+          </th>
+
+          
+
+          <th style="width:80px;">
+            {% if language == "en" %}
+              Hours
+            {% elif language == "am" %}
+              ሰዓት
+            {% else %}
+              Sa'aatii
+            {% endif %}
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for activity in module.activities %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+
+          <td>
+            {{ activity.activity_type }}
+          </td>
+
+          <td>
+            {{ activity.objective }}
+          </td>
+
+          
+
+          <td style="text-align:center; font-weight:600; white-space:nowrap;">
+            {% if activity.hours %}
+              {{ activity.hours|floatformat:0 }}:00
+            {% elif activity.timeframe %}
+              {{ activity.timeframe }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+
+        <tr>
+          <th colspan="3" style="text-align:right;">
+            {% if language == "en" %}
+              {{ dow_2016.total }}
+            {% elif language == "am" %}
+              {{ dow_2016.total }}
+            {% else %}
+              {{ dow_2016.total_hours }}
+            {% endif %}
+          </th>
+
+          <th style="text-align:center;">
+            {{ module.total_hours|floatformat:0 }}:00
+          </th>
+        </tr>
+      </tbody>
+    </table>
+
+</div>
+{% endfor %}
+
+<!-- SIGNATURE -->
+  <div class="card" style="margin-top:24px;">
+    <table style="width:100%; border-collapse:collapse;">
+
+      <tr>
+        <td style="width:50%; padding:12px;">
+          <strong>{{ dow_2016.title }}</strong><br>
+          {{ dow_2016.teacher }}:
+          {{ teacher_name|default:plan.teacher.get_full_name|default:plan.teacher.username }}
+        </td>
+
+        <td style="width:50%; padding:12px;">
+          {{ dow_2016.coordinator_signature }}<br>
+          ______________________________
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:12px;">
+          {{ dow_2016.teacher_signature }}<br>
+          ______________________________
+        </td>
+
+        <td style="padding:12px;">
+          {{ dow_2016.date }}<br>
+          ______________________________
+        </td>
+      </tr>
+
+    </table>
+  </div>
+
+</section>
+<!-- END DOW 2016 FORMAT INSERT -->
+
+</div>
+
+{% endblock %}

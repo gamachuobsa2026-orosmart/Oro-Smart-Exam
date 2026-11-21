@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Take Exam</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px #ccc;
+        }
+
+        .header h2 {
+            margin-top: 0;
+        }
+
+        .exam-info {
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        /* TIMER */
+
+        .timer {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+
+            background: #dc3545;
+            color: white;
+
+            padding: 10px 15px;
+
+            border-radius: 7px;
+
+            font-weight: bold;
+
+            z-index: 1000;
+        }
+
+        /* QUESTION */
+
+        .question-card {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 2px 6px #ccc;
+
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: #007bff;
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+
+            line-height: 1.5;
+
+            margin-bottom: 20px;
+        }
+
+        .mark {
+            color: #666;
+
+            font-size: 14px;
+        }
+
+        /* OPTIONS */
+
+        .option {
+            margin: 12px 0;
+
+            padding: 12px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 7px;
+
+            background: #fafafa;
+        }
+
+        .option:hover {
+            background: #eef6ff;
+        }
+
+        .option input {
+            margin-right: 10px;
+
+            transform: scale(1.2);
+        }
+
+        textarea {
+            width: 100%;
+
+            min-height: 150px;
+
+            padding: 12px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 7px;
+
+            font-size: 16px;
+
+            resize: vertical;
+        }
+
+        /* PROGRESS */
+
+        .progress-area {
+            background: white;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            margin-bottom: 20px;
+
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .progress-text {
+            display: flex;
+
+            justify-content: space-between;
+
+            margin-bottom: 8px;
+
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+
+            height: 10px;
+
+            background: #ddd;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+
+            width: 0%;
+
+            background: #007bff;
+
+            transition: width 0.3s;
+        }
+
+        /* BUTTON AREA */
+
+        .buttons {
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+
+            background: white;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .btn {
+            border: none;
+
+            border-radius: 7px;
+
+            padding: 12px 20px;
+
+            cursor: pointer;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            color: white;
+        }
+
+        .back-btn {
+            background: #6c757d;
+        }
+
+        .back-btn:hover {
+            background: #565e64;
+        }
+
+        .save-btn {
+            background: #198754;
+        }
+
+        .save-btn:hover {
+            background: #146c43;
+        }
+
+        .next-btn {
+            background: #007bff;
+        }
+
+        .next-btn:hover {
+            background: #0056b3;
+        }
+
+        .submit-btn {
+            background: #dc3545;
+        }
+
+        .submit-btn:hover {
+            background: #bb2d3b;
+        }
+
+        /* HIDE QUESTIONS */
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        /* SAVED MESSAGE */
+
+        #saveMessage {
+            display: none;
+
+            background: #d1e7dd;
+
+            color: #0f5132;
+
+            padding: 10px;
+
+            margin-bottom: 15px;
+
+            border-radius: 7px;
+
+            text-align: center;
+
+            font-weight: bold;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                width: 100%;
+            }
+
+            .timer {
+                position: sticky;
+
+                top: 5px;
+
+                right: auto;
+
+                margin-bottom: 10px;
+
+                text-align: center;
+            }
+
+            .question-card {
+                padding: 18px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- TIMER -->
+
+    <div class="timer">
+
+        ⏱ TIME:
+
+        <span id="time">
+            {{ exam.duration_minutes }}:00
+        </span>
+
+    </div>
+
+
+    <!-- EXAM HEADER -->
+
+    <div class="header">
+
+        <h2>
+            {{ exam.title }}
+        </h2>
+
+        <div class="exam-info">
+            <strong>Subject:</strong>
+            {{ exam.subject.name }}
+        </div>
+
+    </div>
+
+
+    <!-- FORM -->
+
+    <form
+        method="POST"
+        action="{% url 'submit-exam' %}"
+        id="examForm"
+    >
+
+        {% csrf_token %}
+
+
+        <input
+            type="hidden"
+            name="exam_id"
+            value="{{ exam.id }}"
+        >
+
+        <input
+            type="hidden"
+            name="attempt_id"
+            value="{{ attempt.id }}"
+        >
+
+
+        <!-- PROGRESS -->
+
+        <div class="progress-area">
+
+            <div class="progress-text">
+
+                <span>
+                    Question
+                    <span id="currentQuestion">1</span>
+                    /
+                    <span id="totalQuestions">
+                        {{ questions|length }}
+                    </span>
+                </span>
+
+                <span id="percentage">
+                    0%
+                </span>
+
+            </div>
+
+
+            <div class="progress-bar">
+
+                <div
+                    class="progress-fill"
+                    id="progressFill"
+                ></div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SAVE MESSAGE -->
+
+        <div id="saveMessage">
+            ✓ Answer saved
+        </div>
+
+
+        <!-- QUESTIONS -->
+
+        {% for question in questions %}
+
+        <div
+            class="question {% if forloop.first %}active{% endif %}"
+            data-question-number="{{ forloop.counter }}"
+        >
+
+            <div class="question-card">
+
+                <div class="question-number">
+
+                    Question {{ forloop.counter }}
+
+                    <span class="mark">
+                        ({{ question.mark }} Mark)
+                    </span>
+
+                </div>
+
+
+                <div class="question-text">
+
+                    {{ question.question_text }}
+
+                </div>
+
+
+                {% if question.question_type == "MCQ" %}
+
+
+                    <!-- OPTION A -->
+
+                    <div class="option">
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question_{{ question.id }}"
+                                value="A"
+                            >
+
+                            <strong>A.</strong>
+
+                            {{ question.option_a }}
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- OPTION B -->
+
+                    <div class="option">
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question_{{ question.id }}"
+                                value="B"
+                            >
+
+                            <strong>B.</strong>
+
+                            {{ question.option_b }}
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- OPTION C -->
+
+                    <div class="option">
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question_{{ question.id }}"
+                                value="C"
+                            >
+
+                            <strong>C.</strong>
+
+                            {{ question.option_c }}
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- OPTION D -->
+
+                    <div class="option">
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question_{{ question.id }}"
+                                value="D"
+                            >
+
+                            <strong>D.</strong>
+
+                            {{ question.option_d }}
+
+                        </label>
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <textarea
+                        name="question_{{ question.id }}"
+                        placeholder="Write your answer here..."
+                    ></textarea>
+
+
+                {% endif %}
+
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+
+        <!-- BUTTONS -->
+
+        <div class="buttons">
+
+            <!-- BACK -->
+
+            <button
+                type="button"
+                class="btn back-btn"
+                id="backBtn"
+                onclick="previousQuestion()"
+            >
+                ← BACK
+            </button>
+
+
+            <!-- SAVE -->
+
+            <button
+                type="button"
+                class="btn save-btn"
+                onclick="saveAnswer()"
+            >
+                💾 SAVE
+            </button>
+
+
+            <!-- NEXT -->
+
+            <button
+                type="button"
+                class="btn next-btn"
+                id="nextBtn"
+                onclick="nextQuestion()"
+            >
+                NEXT →
+            </button>
+
+
+            <!-- SUBMIT -->
+
+            <button
+                type="submit"
+                class="btn submit-btn"
+                onclick="return confirm('Submit your exam now? You will not be able to edit it after submission.');"
+                id="submitBtn"
+                style="display:none;"
+            >
+                ✓ SUBMIT EXAM
+            </button>
+
+        </div>
+
+
+    </form>
+
+</div>
+
+
+<script>
+
+    /* =====================================================
+       QUESTION NAVIGATION
+    ===================================================== */
+
+    let questions =
+        document.querySelectorAll(".question");
+
+    let currentQuestion = 0;
+
+    let totalQuestions = questions.length;
+
+
+    const currentQuestionText =
+        document.getElementById("currentQuestion");
+
+    const totalQuestionsText =
+        document.getElementById("totalQuestions");
+
+    const percentageText =
+        document.getElementById("percentage");
+
+    const progressFill =
+        document.getElementById("progressFill");
+
+    const backBtn =
+        document.getElementById("backBtn");
+
+    const nextBtn =
+        document.getElementById("nextBtn");
+
+    const submitBtn =
+        document.getElementById("submitBtn");
+
+
+    totalQuestionsText.innerText =
+        totalQuestions;
+
+
+    /* =====================================================
+       SHOW QUESTION
+    ===================================================== */
+
+    function showQuestion(index) {
+
+        questions.forEach(function(question) {
+
+            question.classList.remove("active");
+
+        });
+
+
+        if (questions[index]) {
+
+            questions[index].classList.add("active");
+
+        }
+
+
+        currentQuestionText.innerText =
+            index + 1;
+
+
+        let percentage =
+            Math.round(
+                ((index + 1) / totalQuestions) * 100
+            );
+
+
+        percentageText.innerText =
+            percentage + "%";
+
+
+        progressFill.style.width =
+            percentage + "%";
+
+
+        /* BACK BUTTON */
+
+        if (index === 0) {
+
+            backBtn.style.display = "none";
+
+        }
+
+        else {
+
+            backBtn.style.display = "inline-block";
+
+        }
+
+
+        /* NEXT / SUBMIT */
+
+        if (index === totalQuestions - 1) {
+
+            nextBtn.style.display = "none";
+
+            submitBtn.style.display =
+                "inline-block";
+
+        }
+
+        else {
+
+            nextBtn.style.display =
+                "inline-block";
+
+            submitBtn.style.display =
+                "none";
+
+        }
+
+    }
+
+
+    /* =====================================================
+       NEXT QUESTION
+    ===================================================== */
+
+    function nextQuestion() {
+
+        saveCurrentAnswer();
+
+
+        if (currentQuestion < totalQuestions - 1) {
+
+            currentQuestion++;
+
+            showQuestion(currentQuestion);
+
+            loadCurrentAnswer();
+
+        }
+
+    }
+
+
+    /* =====================================================
+       PREVIOUS QUESTION
+    ===================================================== */
+
+    function previousQuestion() {
+
+        saveCurrentAnswer();
+
+
+        if (currentQuestion > 0) {
+
+            currentQuestion--;
+
+            showQuestion(currentQuestion);
+
+            loadCurrentAnswer();
+
+        }
+
+    }
+
+
+    /* =====================================================
+       SAVE CURRENT ANSWER
+    ===================================================== */
+
+    function saveCurrentAnswer() {
+
+        let question =
+            questions[currentQuestion];
+
+
+        if (!question) {
+            return;
+        }
+
+
+        let inputs =
+            question.querySelectorAll(
+                "input, textarea"
+            );
+
+
+        inputs.forEach(function(input) {
+
+            let key =
+                "exam_{{ exam.id }}_" +
+                input.name;
+
+
+            if (input.type === "radio") {
+
+                if (input.checked) {
+
+                    localStorage.setItem(
+                        key,
+                        input.value
+                    );
+
+                }
+
+            }
+
+            else {
+
+                localStorage.setItem(
+                    key,
+                    input.value
+                );
+
+            }
+
+        });
+
+    }
+
+
+    /* =====================================================
+       LOAD CURRENT ANSWER
+    ===================================================== */
+
+    function loadCurrentAnswer() {
+
+        let question =
+            questions[currentQuestion];
+
+
+        if (!question) {
+            return;
+        }
+
+
+        let inputs =
+            question.querySelectorAll(
+                "input, textarea"
+            );
+
+
+        inputs.forEach(function(input) {
+
+            let key =
+                "exam_{{ exam.id }}_" +
+                input.name;
+
+
+            let saved =
+                localStorage.getItem(key);
+
+
+            if (saved !== null) {
+
+                if (input.type === "radio") {
+
+                    input.checked =
+                        (input.value === saved);
+
+                }
+
+                else {
+
+                    input.value = saved;
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    /* =====================================================
+       SAVE BUTTON
+    ===================================================== */
+
+    function saveAnswer() {
+
+        saveCurrentAnswer();
+
+
+        let message =
+            document.getElementById(
+                "saveMessage"
+            );
+
+
+        message.style.display =
+            "block";
+
+
+        setTimeout(function() {
+
+            message.style.display =
+                "none";
+
+        }, 1500);
+
+    }
+
+
+    /* =====================================================
+       LOAD SAVED ANSWERS WHEN PAGE OPENS
+    ===================================================== */
+
+    questions.forEach(function(question) {
+
+        let inputs =
+            question.querySelectorAll(
+                "input, textarea"
+            );
+
+
+        inputs.forEach(function(input) {
+
+            let key =
+                "exam_{{ exam.id }}_" +
+                input.name;
+
+
+            let saved =
+                localStorage.getItem(key);
+
+
+            if (saved !== null) {
+
+                if (input.type === "radio") {
+
+                    input.checked =
+                        (input.value === saved);
+
+                }
+
+                else {
+
+                    input.value = saved;
+
+                }
+
+            }
+
+        });
+
+    });
+
+
+    /* =====================================================
+       START
+    ===================================================== */
+
+    showQuestion(currentQuestion);
+
+
+    /* =====================================================
+       TIMER
+    ===================================================== */
+
+    let minutes =
+        {{ exam.duration_minutes|default:0 }};
+
+    let seconds = 0;
+
+
+    let timer =
+        setInterval(function() {
+
+
+            if (seconds === 0) {
+
+                if (minutes === 0) {
+
+                    clearInterval(timer);
+
+                    alert(
+                        "⏰ Time is over. Your exam will be submitted."
+                    );
+
+                    document
+                        .getElementById("examForm")
+                        .submit();
+
+                    return;
+                }
+
+
+                minutes--;
+
+                seconds = 59;
+
+            }
+
+            else {
+
+                seconds--;
+
+            }
+
+
+            let displaySeconds =
+                seconds < 10
+                    ? "0" + seconds
+                    : seconds;
+
+
+            document
+                .getElementById("time")
+                .innerHTML =
+                    minutes +
+                    ":" +
+                    displaySeconds;
+
+
+        }, 1000);
+
+
+    /* =====================================================
+       PREVENT ACCIDENTAL PAGE LEAVE
+    ===================================================== */
+
+    window.addEventListener(
+        "beforeunload",
+        function(event) {
+
+            saveCurrentAnswer();
+
+        }
+    );
+
+
+    /* =====================================================
+       CLEAR SAVED ANSWERS AFTER SUBMIT
+    ===================================================== */
+
+    document
+        .getElementById("examForm")
+        .addEventListener(
+            "submit",
+            function() {
+
+                questions.forEach(
+                    function(question) {
+
+                        let inputs =
+                            question.querySelectorAll(
+                                "input, textarea"
+                            );
+
+
+                        inputs.forEach(
+                            function(input) {
+
+                                let key =
+                                    "exam_{{ exam.id }}_" +
+                                    input.name;
+
+
+                                localStorage.removeItem(
+                                    key
+                                );
+
+                            }
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+</script>
+
+
+</body>
+</html>

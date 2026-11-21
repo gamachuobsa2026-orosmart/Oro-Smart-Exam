@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-3">
+
+    <div class="card shadow p-4">
+
+        <h2 class="mb-4">
+            ➕ Create Exam
+        </h2>
+
+
+        <form
+            method="POST"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- TITLE -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Exam Title
+                </label>
+
+                <input
+                    type="text"
+                    name="title"
+                    class="form-control"
+                    placeholder="Example: Grade 9 Mathematics Test"
+                    required
+                >
+
+            </div>
+
+
+            <!-- ASSIGNMENT -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Teacher Assignment
+                </label>
+
+                <select
+                    name="assignment"
+                    class="form-control"
+                    required
+                >
+
+                    <option value="">
+                        -- Select Assignment --
+                    </option>
+
+                    {% for assignment in assignments %}
+
+                    <option
+                        value="{{ assignment.id }}"
+                    >
+
+                        {{ assignment.subject.name }}
+                        -
+                        {{ assignment.classroom }}
+                        -
+                        {{ assignment.teacher.user.get_full_name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- ACADEMIC YEAR -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Academic Year
+                </label>
+
+                <select
+                    name="academic_year"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        -- Select Academic Year --
+                    </option>
+
+                    {% for year in academic_years %}
+
+                    <option
+                        value="{{ year.id }}"
+                    >
+                        {{ year }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- SEMESTER -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Semester
+                </label>
+
+                <select
+                    name="semester"
+                    class="form-control"
+                >
+
+                    <option value="I">
+                        Semester I
+                    </option>
+
+                    <option value="II">
+                        Semester II
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- EXAM TYPE -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Exam Type
+                </label>
+
+                <select
+                    name="exam_type"
+                    class="form-control"
+                >
+
+                    <option value="ONLINE">
+                        Online
+                    </option>
+
+                    <option value="PAPER">
+                        Paper
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ASSESSMENT TYPE -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Assessment Type
+                </label>
+
+                <select
+                    name="assessment_type"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        -- Select Assessment Type --
+                    </option>
+
+                    {% for assessment in assessment_types %}
+
+                    <option
+                        value="{{ assessment.id }}"
+                    >
+                        {{ assessment.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- DURATION -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Duration (Minutes)
+                </label>
+
+                <input
+                    type="number"
+                    name="duration_minutes"
+                    class="form-control"
+                    value="60"
+                    min="1"
+                    required
+                >
+
+            </div>
+
+
+            <!-- TOTAL MARK -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Total Mark
+                </label>
+
+                <input
+                    type="number"
+                    name="total_mark"
+                    class="form-control"
+                    value="100"
+                    min="1"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PASS MARK -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Pass Mark
+                </label>
+
+                <input
+                    type="number"
+                    name="pass_mark"
+                    class="form-control"
+                    value="50"
+                    min="0"
+                    required
+                >
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-success"
+                >
+                    💾 Create Exam
+                </button>
+
+
+                <a
+                    href="{% url 'exam-home' %}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

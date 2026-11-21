@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm mx-auto" style="max-width:650px;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Create School Admin</h4>
+        </div>
+
+        <div class="card-body">
+
+            {% for message in messages %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
+
+            {% if errors %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username"
+                           class="form-control"
+                           value="{{ username|default:'' }}"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email"
+                           class="form-control"
+                           value="{{ email|default:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Approved School</label>
+                    <select name="school" class="form-select" required>
+                        <option value="">-- Select School --</option>
+                        {% for school in schools %}
+                            <option value="{{ school.id }}">
+                                {{ school.school_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password"
+                           class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password"
+                           class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Create School Admin
+                </button>
+            </form>
+
+            <a href="{% url 'dashboard-home' %}"
+               class="btn btn-outline-secondary w-100 mt-3">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

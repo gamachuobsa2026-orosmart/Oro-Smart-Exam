@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Import Exam From Word</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h2 {
+            color: #222;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #198754;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        .info {
+            margin-top: 15px;
+            padding: 12px;
+            background: #eef6ff;
+            border-radius: 6px;
+            color: #245;
+        }
+
+        .required {
+            color: red;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>
+        Import Exam From Word
+    </h2>
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <!-- ========================= -->
+        <!-- EXAM TITLE -->
+        <!-- ========================= -->
+
+        <label>
+            Exam Title
+            <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            name="title"
+            placeholder="Example: Grade 9 Mathematics Test"
+            required
+        >
+
+
+        <!-- ========================= -->
+        <!-- TEACHER ASSIGNMENT -->
+        <!-- ========================= -->
+
+        <label>
+            Teacher Assignment
+            <span class="required">*</span>
+        </label>
+
+        <select
+            name="assignment"
+            required
+        >
+
+            <option value="">
+                -- Select Teacher Assignment --
+            </option>
+
+            {% for assignment in assignments %}
+
+                <option value="{{ assignment.id }}">
+
+                    {{ assignment.teacher.user.get_full_name }}
+                    -
+                    {{ assignment.subject.name }}
+                    -
+                    {{ assignment.classroom.name }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- ========================= -->
+        <!-- ACADEMIC YEAR -->
+        <!-- ========================= -->
+
+        <label>
+            Academic Year
+        </label>
+
+        <select name="academic_year">
+
+            <option value="">
+                -- Select Academic Year --
+            </option>
+
+            {% for year in academic_years %}
+
+                <option value="{{ year.id }}">
+
+                    {{ year }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- ========================= -->
+        <!-- SEMESTER -->
+        <!-- ========================= -->
+
+        <label>
+            Semester
+        </label>
+
+        <select name="semester">
+
+            <option value="I">
+                Semester I
+            </option>
+
+            <option value="II">
+                Semester II
+            </option>
+
+        </select>
+
+
+        <!-- ========================= -->
+        <!-- WORD FILE -->
+        <!-- ========================= -->
+
+        <label>
+            Word File (.docx)
+            <span class="required">*</span>
+        </label>
+
+        <input
+            type="file"
+            name="file"
+            accept=".docx"
+            required
+        >
+
+
+        <div class="info">
+
+            Word file keessatti paragraph tokko tokko
+            question tokko ta'a.
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- SUBMIT -->
+        <!-- ========================= -->
+
+        <button type="submit">
+
+            IMPORT EXAM
+
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+
+</html>

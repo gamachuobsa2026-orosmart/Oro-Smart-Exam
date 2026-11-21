@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dow_ui.detail_title|default:dow_ui.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h2 class="mb-1">
+                {{ dow_ui.title }}
+            </h2>
+
+            <p class="text-muted">
+                {{ dow_ui.subtitle }}
+            </p>
+
+            
+<div class="card border-primary mb-3" id="dowLanguageSelector">
+  <div class="card-body py-2">
+    <label for="dowLanguage" class="form-label fw-bold">
+      {{ dow_ui.language }}
+    </label>
+    <select
+      id="dowLanguage"
+      name="dow_language"
+      form="dowCreateForm"
+      class="form-select"
+    >
+      <option value="om">Afaan Oromoo</option>
+      <option value="en">English</option>
+      <option value="am">አማርኛ</option>
+    </select>
+  </div>
+</div>
+
+
+<form method="post" id="dowCreateForm">
+
+
+<input type="hidden"
+       name="language"
+       id="dowLanguageHidden"
+       value="{{ language|default:'om' }}">
+                {% csrf_token %}
+
+    <div class="card border-success mt-4 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">
+                {{ dow_ui.period }}
+            </h5>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">
+                        {{ dow_ui.start_question }}
+                    </label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        name="start_date"
+                        value="{{ start_date|default:'' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">
+                        {{ dow_ui.end_question }}
+                    </label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        name="end_date"
+                        value="{{ end_date|default:'' }}"
+                    >
+                </div>
+            </div>
+
+            <div class="form-text mt-2">
+                {{ dow_ui.date_help }}
+                Guyyaan xumuraa code keessatti hardcode hin taane; database keessatti
+                karoora kana waliin kuufama.
+            </div>
+        </div>
+    </div>
+
+                <h5 class="mt-3">{{ dow_ui.teacher_info }}</h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label" id="dowTeacherNameLabel">{{ dow_ui.teacher_name|default:"Maqaa Barsiisaa" }}</label>
+                        <input
+                            class="form-control"
+                            name="teacher_name"
+                            value="{{ request.user.get_full_name|default:request.user.username }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">{{ dow_ui.subject }}</label>
+                        <select
+                            class="form-select"
+                            name="subject"
+                            required
+                        >
+                            <option value="">{{ dow_ui.select }}</option>
+                            {% for subject in subjects %}
+                                <option
+                                    value="{{ subject.id }}"
+                                    {% if selected_subject|stringformat:"s" == subject.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">{{ dow_ui.academic_year }}</label>
+                        <select
+                            class="form-select"
+                            name="academic_year_obj"
+                            required
+                        >
+                            <option value="">{{ dow_ui.select_academic_year }}</option>
+                            {% for ay in academic_years %}
+                                <option
+                                    value="{{ ay.id }}"
+                                    {% if selected_academic_year|stringformat:"s" == ay.id|stringformat:"s" %}selected{% endif %}
+                                >
+                                    {{ ay.name }}
+                                    {% if ay.is_active %} — Active{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            {{ dow_ui.coordinator }}
+                        </label>
+                        <input
+                            class="form-control"
+                            name="dow_coordinator_name"
+                            value="{{ dow_coordinator_name|default:'' }}"
+                            placeholder="{{ dow_ui.coordinator }}"
+                        >
+                    </div>
+</div>
+
+                <h5 class="mt-4"></h5>
+
+                <div class="alert alert-info">
+                    {{ dow_ui.priority_note }}
+                    <strong>hin jijjiiru</strong>; isaan irratti hundaa'uun
+                    karoora DOW guutuu qopheessa.
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-12">
+                        <label class="form-label">
+                            1. {{ dow_ui.priority1 }}
+                        </label>
+                        <textarea
+                            class="form-control"
+                            name="priority_issue"
+                            rows="3"
+                            required
+                        >{{ priority1|default:"" }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">
+                            2. {{ dow_ui.priority2 }}
+                        </label>
+                        <textarea
+                            class="form-control"
+                            name="priority_issue_2"
+                            rows="3"
+                            required
+                        >{{ priority2|default:"" }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">
+                            3. {{ dow_ui.priority3 }}
+                        </label>
+                        <textarea
+                            class="form-control"
+                            name="priority_issue_3"
+                            rows="3"
+                            required
+                        >{{ priority3|default:"" }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="alert alert-secondary mt-4">
+                    <strong>{{ dow_ui.ai_title }}</strong><br>
+                    Seensa, Kaayyoo, Galma, Jijjiirama barbaadame,
+                    baseline, improvement need, modules 3,
+                    activities 15 (5 per module), objectives, indicators, targets,
+                    evidence, responsibility, resources,
+                    timeframe fi monthly implementation plan.
+                </div>
+
+                <button
+                    class="btn btn-primary btn-lg mt-2"
+                    type="submit"
+                    name="generate_ai"
+                    value="1"
+                >
+                    ✨ {{ dow_ui.generate }}
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<script id="DOW_LANGUAGE_SELECTOR_V3">
+(function () {
+    const selector = document.getElementById("dowLanguage");
+    const hidden = document.getElementById("dowLanguageHidden");
+
+    if (!selector) return;
+
+    /*
+     * DOW language selector.
+     *
+     * IMPORTANT:
+     * - User-entered priority text is NEVER changed.
+     * - Only interface labels are changed here.
+     * - Selected language is submitted through the hidden field.
+     */
+
+    const dictionaries = {
+        om: {
+            title: "KAROORA DOW KAN WAGGAA",
+            teacherInfo: "ODEEFFANNOO BARSIISAA",
+            teacherName: "Maqaa Barsiisaa",
+            subject: "Gosa Barnootaa",
+            academicYear: "Bara Barnootaa",
+            priorities: "Dursaawwan DOW Sadan",
+            priority1: "1. Dursa DOW 1ffaa",
+            priority2: "2. Dursa DOW 2ffaa",
+            priority3: "3. Dursa DOW 3ffaa",
+            generate: "Karoora DOW Uumi",
+            coordinator: "Qindeessaa DOW",
+            startDate: "Guyyaa Jalqabaa",
+            endDate: "Guyyaa Xumuraa",
+            place: "Bakka",
+            resources: "Qabeenya",
+            participants: "Hirmaattota",
+            responsible: "Itti Gaafatamtoota",
+            baseline: "Haala Jalqabaa",
+            improvement: "Hanqina Fooyya'uu Qabu",
+            recommendation: "Yaada Furmaataa",
+            periodTitle: "YEROO KAROORAA",
+            startQuestion: "Karoora yeroo kami irraa jalqabda?",
+            endQuestion: "Karoora yeroo kami irratti xumura?",
+            priorityNote: "Dursaawwan sadii galchi. Barruun ati galchite akkuma jirutti ni kuufama.",
+            aiTitle: "QORANNOO FI UUMSA KAROORAA",
+            implementation: "Raawwii Hojii DOW",
+            period: "Yeroo",
+            dates: "Guyyaa",
+            time: "Sa'aatii",
+            activityType: "Gosa Hojii",
+            objectiveSession: "Kaayyoo",
+            expectedChange: "Jijjiirama Eegamu",
+            indicator: "Agarsiiftuu",
+            target: "Galma",
+            verification: "Madda Mirkaneessaa",
+            implementationStatus: "Haala Raawwii",
+            actualResult: "Bu'aa Dhugaa",
+            reflection: "Xiinxala"
+        },
+
+        en: {
+            title: "ANNUAL DOW PLAN",
+            teacherInfo: "TEACHER INFORMATION",
+            teacherName: "Teacher Name",
+            subject: "Subject",
+            academicYear: "Academic Year",
+            priorities: "THREE DOW PRIORITIES",
+            priority1: "1. DOW Priority 1",
+            priority2: "2. DOW Priority 2",
+            priority3: "3. DOW Priority 3",
+            generate: "Generate DOW Plan",
+            coordinator: "DOW Coordinator",
+            startDate: "Start Date",
+            endDate: "End Date",
+            place: "Place",
+            resources: "Resources",
+            participants: "Participants",
+            responsible: "Responsible People",
+            baseline: "Baseline Strength",
+            improvement: "Improvement Need",
+            recommendation: "Recommendation",
+            periodTitle: "PLANNING PERIOD",
+            startQuestion: "When does the plan start?",
+            endQuestion: "When does the plan end?",
+            priorityNote: "Enter three priorities. Your entered priority text is stored exactly as entered.",
+            aiTitle: "DOW PLAN GENERATION",
+            implementation: "DOW IMPLEMENTATION",
+            period: "Period",
+            dates: "Dates",
+            time: "Time",
+            activityType: "Activity Type",
+            objectiveSession: "Objective",
+            expectedChange: "Expected Change",
+            indicator: "Indicator",
+            target: "Target",
+            verification: "Means of Verification",
+            implementationStatus: "Implementation Status",
+            actualResult: "Actual Result",
+            reflection: "Reflection"
+        },
+
+        am: {
+            title: "ዓመታዊ የDOW ዕቅድ",
+            teacherInfo: "የመምህር መረጃ",
+            teacherName: "የመምህር ስም",
+            subject: "ትምህርት ዓይነት",
+            academicYear: "የትምህርት ዘመን",
+            priorities: "ሦስት የDOW ቅድሚያ ጉዳዮች",
+            priority1: "1. የDOW ቅድሚያ ጉዳይ 1",
+            priority2: "2. የDOW ቅድሚያ ጉዳይ 2",
+            priority3: "3. የDOW ቅድሚያ ጉዳይ 3",
+            generate: "የDOW ዕቅድ ፍጠር",
+            coordinator: "የDOW አስተባባሪ",
+            startDate: "የመጀመሪያ ቀን",
+            endDate: "የመጨረሻ ቀን",
+            place: "ቦታ",
+            resources: "ግብዓቶች",
+            participants: "ተሳታፊዎች",
+            responsible: "ተጠያቂ አካላት",
+            baseline: "የመነሻ ሁኔታ",
+            improvement: "የማሻሻያ ፍላጎት",
+            recommendation: "ምክረ ሀሳብ",
+            periodTitle: "የዕቅድ ጊዜ",
+            startQuestion: "ዕቅዱ መቼ ይጀምራል?",
+            endQuestion: "ዕቅዱ መቼ ይጠናቀቃል?",
+            priorityNote: "ሦስት ቅድሚያ ጉዳዮችን ያስገቡ። ያስገቡት የቅድሚያ ጽሑፍ እንደገባ ይቀመጣል።",
+            aiTitle: "የDOW ዕቅድ ፍጠራ",
+            implementation: "የDOW ሥራ አፈጻጸም",
+            period: "ጊዜ",
+            dates: "ቀናት",
+            time: "ሰዓት",
+            activityType: "የተግባር ዓይነት",
+            objectiveSession: "ዓላማ",
+            expectedChange: "የሚጠበቀው ለውጥ",
+            indicator: "አመላካች",
+            target: "ግብ",
+            verification: "የማረጋገጫ ማስረጃ",
+            implementationStatus: "የአፈጻጸም ሁኔታ",
+            actualResult: "ትክክለኛ ውጤት",
+            reflection: "ነጸብራቅ"
+        }
+    };
+
+    function setText(selectorText, value) {
+        const element = document.querySelector(selectorText);
+        if (element && value !== undefined) {
+            element.textContent = value;
+        }
+    }
+
+    /*
+     * Find the label belonging to a field even when the template
+     * does NOT use <label for="...">.
+     *
+     * This is important for the three DOW priority fields.
+     */
+    function fieldLabel(fieldName) {
+        const field = document.querySelector(
+            '[name="' + fieldName + '"]'
+        );
+
+        if (!field) return null;
+
+        let parent = field.parentElement;
+
+        for (let i = 0; i < 5 && parent; i++) {
+            const label = parent.querySelector("label");
+            if (label) return label;
+            parent = parent.parentElement;
+        }
+
+        return null;
+    }
+
+    function setFieldLabel(fieldName, value) {
+        const label = fieldLabel(fieldName);
+        if (label && value !== undefined) {
+            label.textContent = value;
+        }
+    }
+
+    function applyLanguage(lang) {
+        if (!["om", "en", "am"].includes(lang)) {
+            lang = "om";
+        }
+
+        selector.value = lang;
+
+        if (hidden) {
+            hidden.value = lang;
+        }
+
+        const d = dictionaries[lang];
+
+        /* Main title */
+        setText("h2", d.title);
+
+        /* Section headings */
+        const h5 = document.querySelectorAll("h5");
+        if (h5[0]) h5[0].textContent = d.teacherInfo;
+        if (h5[1]) h5[1].textContent = d.priorities;
+
+        /* Normal form fields */
+        setText("#dowTeacherNameLabel", d.teacherName);
+        setFieldLabel("subject", d.subject);
+
+        /* The actual academic-year field may use either name. */
+        setFieldLabel("academic_year", d.academicYear);
+        setFieldLabel("academic_year_obj", d.academicYear);
+
+        setFieldLabel(
+            "dow_coordinator_name",
+            d.coordinator
+        );
+
+        setFieldLabel("start_date", d.startDate);
+        setFieldLabel("end_date", d.endDate);
+        setFieldLabel("place", d.place);
+        setFieldLabel("resources", d.resources);
+        setFieldLabel("participants", d.participants);
+        setFieldLabel("responsible_people", d.responsible);
+        setFieldLabel("baseline_strength", d.baseline);
+        setFieldLabel("improvement_need", d.improvement);
+        setFieldLabel("recommendation", d.recommendation);
+
+        /*
+         * DOW PRIORITIES
+         *
+         * Do NOT translate or modify the textarea values.
+         * Only their labels change.
+         */
+        setFieldLabel("priority_issue", d.priority1);
+        setFieldLabel("priority_issue_2", d.priority2);
+        setFieldLabel("priority_issue_3", d.priority3);
+
+        /* Priority instruction */
+        const note = document.querySelector(".dow-priority-note");
+        if (note) {
+            note.textContent = d.priorityNote;
+        }
+
+        /* Planning period */
+        setText(".dow-period-title", d.periodTitle);
+        setText(".dow-start-question", d.startQuestion);
+        setText(".dow-end-question", d.endQuestion);
+
+        /* Generation section */
+        setText(".dow-ai-title", d.aiTitle);
+
+        /* Generate button */
+        const generateButton = document.querySelector(
+            'button[name="generate_ai"]'
+        );
+
+        if (generateButton) {
+            generateButton.textContent = "✨ " + d.generate;
+        }
+
+        /*
+         * Other DOW labels, when their field names exist.
+         */
+        setFieldLabel("implementation", d.implementation);
+        setFieldLabel("period", d.period);
+        setFieldLabel("dates", d.dates);
+        setFieldLabel("time", d.time);
+        setFieldLabel("activity_type", d.activityType);
+        setFieldLabel("objective", d.objectiveSession);
+        setFieldLabel("expected_change", d.expectedChange);
+        setFieldLabel("indicator", d.indicator);
+        setFieldLabel("target", d.target);
+        setFieldLabel(
+            "means_of_verification",
+            d.verification
+        );
+        setFieldLabel(
+            "implementation_status",
+            d.implementationStatus
+        );
+        setFieldLabel("actual_result", d.actualResult);
+        setFieldLabel("reflection", d.reflection);
+    }
+
+    /*
+     * Apply the language already selected by Django.
+     */
+    const initial = (
+        hidden && ["om", "en", "am"].includes(hidden.value)
+            ? hidden.value
+            : "om"
+    );
+
+    applyLanguage(initial);
+
+    /*
+     * Change interface language immediately.
+     * Priority textarea values are never modified.
+     */
+    selector.addEventListener("change", function () {
+        applyLanguage(this.value);
+    });
+})();
+</script>
+{% endblock %}
+
+

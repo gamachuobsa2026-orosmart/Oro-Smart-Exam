@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Lesson Plans</h2>
+
+<table class="table table-bordered">
+
+<tr>
+
+<th>Date</th>
+
+<th>Subject</th>
+
+<th>Grade</th>
+
+<th>Topic</th>
+
+<th>PDF</th>
+
+<th>Action</th>
+
+</tr>
+
+{% for lesson in lessons %}
+
+<tr>
+
+<td>{{ lesson.lesson_date }}</td>
+
+<td>{{ lesson.subject }}</td>
+
+<td>{{ lesson.grade }}</td>
+
+<td>{{ lesson.topic }}</td>
+<td>
+
+<a class="btn btn-danger btn-sm"
+
+href="{% url 'lesson-plan-pdf' lesson.id %}">
+
+PDF
+
+</a>
+
+</td>
+
+<td>
+
+<a class="btn btn-warning btn-sm"
+href="{% url 'lesson-plan-edit' lesson.id %}">
+Edit
+</a>
+
+<a class="btn btn-danger btn-sm"
+href="{% url 'lesson-plan-delete' lesson.id %}"
+onclick="return confirm('Delete this lesson plan?');">
+Delete
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>🤖 Teacher AI Assistant</h2>
+
+<hr>
+
+<div class="row">
+
+<div class="col-md-4">
+<div class="card p-3 shadow">
+<h4>📘 Lesson Plan</h4>
+<p>Create weekly lesson plans.</p>
+<a href="#" class="btn btn-primary">Open</a>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3 shadow">
+<h4>🎓 CPD Planner</h4>
+<p>Create CPD activities.</p>
+<a href="#" class="btn btn-success">Open</a>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3 shadow">
+<h4>📝 Exam Questions</h4>
+<p>Generate questions.</p>
+<a href="#" class="btn btn-warning">Open</a>
+</div>
+</div>
+
+<div class="col-md-4 mt-3">
+<div class="card p-3 shadow">
+<h4>✔ Marking Scheme</h4>
+<p>Create answer keys.</p>
+<a href="#" class="btn btn-info">Open</a>
+</div>
+</div>
+
+<div class="col-md-4 mt-3">
+<div class="card p-3 shadow">
+<h4>💬 Student Comments</h4>
+<p>Generate report comments.</p>
+<a href="#" class="btn btn-secondary">Open</a>
+</div>
+</div>
+
+<div class="col-md-4 mt-3">
+<div class="card p-3 shadow">
+<h4>📄 Letters</h4>
+<p>Generate official letters.</p>
+<a href="#" class="btn btn-dark">Open</a>
+</div>
+</div>
+
+</div>
+
+<hr>
+
+<div class="card p-4 shadow mt-4">
+
+<h3>💡 Ask AI</h3>
+
+<form>
+
+<textarea class="form-control" rows="6"
+placeholder="Ask anything..."></textarea>
+
+<br>
+
+<button class="btn btn-primary">
+Generate
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

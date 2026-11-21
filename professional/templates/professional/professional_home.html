@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block title %}Teacher Professional Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .professional-dashboard {
+        max-width: 1500px;
+        margin: auto;
+    }
+    .dashboard-header {
+        background: linear-gradient(120deg, #123b65, #176b87);
+        color: white;
+        border-radius: 18px;
+        padding: 25px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.12);
+    }
+    .dashboard-header h2 {
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+    .dashboard-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+    .dashboard-card .card-header {
+        background: #f4f7fb;
+        border-bottom: 1px solid #e8edf3;
+        padding: 16px 19px;
+        font-weight: 800;
+        color: #173b5c;
+    }
+    .action-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 90px;
+        border-radius: 15px;
+        padding: 17px;
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(0,0,0,.09);
+        transition: .2s;
+    }
+    .action-card:hover {
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 7px 17px rgba(0,0,0,.15);
+    }
+    .action-icon {
+        font-size: 29px;
+    }
+    .action-daily { background: linear-gradient(120deg,#1769aa,#258bd0); }
+    .action-annual { background: linear-gradient(120deg,#198754,#39a878); }
+    .action-dow { background: linear-gradient(120deg,#d18b13,#f0b638); }
+    .action-monthly { background: linear-gradient(120deg,#087f8c,#20a5ad); }
+    .action-assistant { background: linear-gradient(120deg,#596579,#78879c); }
+    .action-cpd { background: linear-gradient(120deg,#5946a5,#8870d5); }
+
+    .table thead th {
+        background: #f3f6fa;
+        color: #29445e;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+    .table td {
+        vertical-align: middle;
+    }
+    .priority-text {
+        max-width: 330px;
+        white-space: normal;
+        line-height: 1.5;
+    }
+    .section-title {
+        font-weight: 800;
+        color: #183c5b;
+    }
+    .empty-message {
+        text-align: center;
+        color: #788493;
+        padding: 25px !important;
+    }
+    @media print {
+        .no-print, .btn, form {
+            display: none !important;
+        }
+        .dashboard-card, .dashboard-header {
+            box-shadow: none !important;
+        }
+        body {
+            background: white !important;
+        }
+    }
+    @media(max-width:576px) {
+        .dashboard-header {
+            padding: 18px;
+        }
+        .dashboard-header h2 {
+            font-size: 21px;
+        }
+        .action-card {
+            min-height: 76px;
+            padding: 12px;
+            font-size: 13px;
+        }
+        .action-icon {
+            font-size: 23px;
+        }
+        .table {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="container-fluid py-3 professional-dashboard">
+
+    <div class="dashboard-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2>🎓 Teacher Professional Dashboard</h2>
+            <p class="mb-0">
+                Manage your Daily, Annual and DOW Plans, Monthly Work and CPD records.
+            </p>
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-light no-print">
+            🖨 Print Dashboard
+        </button>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="action-card action-daily" href="{% url 'lesson-plan-create' %}">
+                <span class="action-icon">📘</span>
+                <span>Daily Lesson Plan</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="action-card action-annual" href="{% url 'annual-lesson-plan-create' %}">
+                <span class="action-icon">📗</span>
+                <span>Annual Plan</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="action-card action-dow" href="{% url 'dow-create' %}">
+                <span class="action-icon">📊</span>
+                <span>Create DOW Plan</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="action-card action-monthly" href="{% url 'monthly-work' %}">
+                <span class="action-icon">📅</span>
+                <span>Monthly Work</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="action-card action-assistant" href="{% url 'teacher-assistant-page' %}">
+                <span class="action-icon">👨‍🏫</span>
+                <span>Teacher Assistant</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="action-card action-cpd" href="{% url 'cpd-list' %}">
+                <span class="action-icon">🏅</span>
+                <span>CPD</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- DOW PLANS AND MONTHLY REPORTS -->
+    <div class="card dashboard-card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="section-title">📊 DOW Plans & Monthly Implementation Reports</span>
+            <a href="{% url 'dow-create' %}" class="btn btn-warning btn-sm no-print">
+                + New DOW Plan
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Academic Year</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>DOW Priority Topics</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in dow_plans %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ p.academic_year }}</td>
+                            <td>{{ p.subject.name|default:"—" }}</td>
+                            <td>{{ p.classroom|default:"—" }}</td>
+                            <td class="priority-text">
+                                <strong>1.</strong> {{ p.priority_issue|default:"—" }}<br>
+                                <strong>2.</strong> {{ p.priority_issue_2|default:"—" }}<br>
+                                <strong>3.</strong> {{ p.priority_issue_3|default:"—" }}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'dow-monthly-report' p.id %}"
+                                       class="btn btn-sm btn-primary">
+                                        📊 Gabaasa Raawwii DOW
+                                    </a>
+                                    <a href="{% url 'dow-detail' p.id %}"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        View Detail
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                No DOW plans found. Click “New DOW Plan” to create one.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DAILY LESSON PLANS -->
+    <div class="card dashboard-card">
+        <div class="card-header">📘 Daily Lesson Plans</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>Topic</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in lessons %}
+                        <tr>
+                            <td>{{ l.date }}</td>
+                            <td>{{ l.subject.name }}</td>
+                            <td>{{ l.classroom }}</td>
+                            <td>{{ l.topic }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       href="{% url 'lesson-plan-edit' l.id %}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-success"
+                                       href="{% url 'lesson-plan-pdf' l.id %}">PDF</a>
+                                    <form method="post" action="{% url 'lesson-plan-delete' l.id %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Delete this lesson plan?')">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="empty-message">No daily lesson plans.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANNUAL LESSON PLANS -->
+    <div class="card dashboard-card">
+        <div class="card-header">📗 Annual Lesson Plans</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Academic Year</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in annual_plans %}
+                        <tr>
+                            <td>{{ p.academic_year }}</td>
+                            <td>{{ p.subject.name }}</td>
+                            <td>{{ p.classroom }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-success"
+                                       href="{% url 'annual-lesson-plan-pdf' p.id %}">Download PDF</a>
+                                    <form method="post"
+                                          action="{% url 'annual-lesson-plan-delete' p.id %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Delete this annual plan?')">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="empty-message">No annual lesson plans.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Questions - {{ exam.title }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            background: #0d6efd;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #198754;
+        }
+
+        .back-btn {
+            background: #6c757d;
+        }
+
+        .edit-btn {
+            background: #fd7e14;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .question {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            color: #0d6efd;
+            font-weight: bold;
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .question-info {
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .question-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .buttons,
+            .question-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h2>
+            ❓ Questions
+        </h2>
+
+        <div>
+            {{ exam.title }}
+        </div>
+
+    </div>
+
+
+    <!-- EXAM ACTIONS -->
+
+    <div class="card">
+
+        <div class="buttons">
+
+            <a
+                href="{% url 'add-question' exam.id %}"
+                class="btn add-btn"
+            >
+                ➕ ADD QUESTION
+            </a>
+
+            <a
+                href="{% url 'exam-detail' exam.id %}"
+                class="btn back-btn"
+            >
+                ← EXAM DETAIL
+            </a>
+
+            <a
+                href="{% url 'exam-home' %}"
+                class="btn back-btn"
+            >
+                🏠 EXAM HOME
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUESTION LIST -->
+
+    <div class="card">
+
+        <h3>
+            Questions ({{ questions|length }})
+        </h3>
+
+
+        {% if questions %}
+
+            {% for question in questions %}
+
+                <div class="question">
+
+                    <div class="question-number">
+                        Question {{ forloop.counter }}
+                    </div>
+
+
+                    <div class="question-text">
+                        {{ question.question_text }}
+                    </div>
+
+
+                    <div class="question-info">
+
+                        <strong>
+                            Type:
+                        </strong>
+
+                        {{ question.question_type }}
+
+                        &nbsp;&nbsp;
+
+                        <strong>
+                            Mark:
+                        </strong>
+
+                        {{ question.mark }}
+
+                    </div>
+
+
+                    <!-- QUESTION ACTIONS -->
+
+                    <div class="question-actions">
+
+                        <a
+                            href="{% url 'edit-question' question.id %}"
+                            class="btn edit-btn"
+                        >
+                            ✏️ EDIT
+                        </a>
+
+
+                        <form
+                            method="post"
+                            action="{% url 'delete-question' question.id %}"
+                            onsubmit="
+                                return confirm(
+                                    'Question kana haquuf mirkaneeffadhu.'
+                                );
+                            "
+                        >
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="btn delete-btn"
+                            >
+                                🗑 DELETE
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+
+                <h3>
+                    📭 No Questions
+                </h3>
+
+                <p>
+                    Exam kana keessatti gaaffiin
+                    ammaaf hin jiru.
+                </p>
+
+                <a
+                    href="{% url 'add-question' exam.id %}"
+                    class="btn add-btn"
+                >
+                    ➕ ADD FIRST QUESTION
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,532 @@
+{% extends "base.html" %}
+
+{% block title %}
+Admin Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid dashboard-page">
+
+    <!-- HEADER -->
+    <div class="dashboard-header mb-4">
+
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-speedometer2"></i>
+                Admin Dashboard
+            </h2>
+
+            {% if school %}
+                <p class="text-muted mb-0">
+                    {{ school.school_name }}
+                </p>
+            {% endif %}
+
+            {% if academic_year %}
+                <small class="text-muted">
+                    Academic Year: {{ academic_year.name }}
+                </small>
+            {% endif %}
+        </div>
+
+    </div>
+
+
+    <!-- MAIN STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="dashboard-card text-center h-100">
+
+                <div class="card-icon text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <div class="card-title">
+                    Total Students
+                </div>
+
+                <div class="card-number">
+                    {{ total_students|default:"0" }}
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+            <div class="dashboard-card text-center h-100">
+
+                <div class="card-icon text-success">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+
+                <div class="card-title">
+                    Total Teachers
+                </div>
+
+                <div class="card-number">
+                    {{ total_teachers|default:"0" }}
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+            <div class="dashboard-card text-center h-100">
+
+                <div class="card-icon text-warning">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <div class="card-title">
+                    Total Classes
+                </div>
+
+                <div class="card-number">
+                    {{ total_classes|default:"0" }}
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+            <div class="dashboard-card text-center h-100">
+
+                <div class="card-icon text-danger">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+
+                <div class="card-title">
+                    Total Exams
+                </div>
+
+                <div class="card-number">
+                    {{ total_exams|default:"0" }}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- RESULT STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h6>Total Results</h6>
+                    <h2 class="text-success">
+                        {{ total_results|default:"0" }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-6 col-md-3">
+            <div class="card border-primary shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h6>Pass Rate</h6>
+                    <h2 class="text-primary">
+                        {{ pass_rate|default:"0" }}%
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-6 col-md-3">
+            <div class="card border-danger shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h6>Fail Rate</h6>
+                    <h2 class="text-danger">
+                        {{ fail_rate|default:"0" }}%
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-6 col-md-3">
+            <div class="card border-warning shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h6>Average Mark</h6>
+                    <h2 class="text-warning">
+                        {{ average_mark|default:"0" }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="table-container mb-4">
+
+        <h5 class="mb-4">
+            <i class="bi bi-grid-fill"></i>
+            Quick Actions
+        </h5>
+
+        <div class="row g-3 quick-actions">
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/students/"
+                   class="btn btn-primary w-100 py-3">
+                    <i class="bi bi-people-fill fs-4 d-block mb-2"></i>
+                    Students
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/teachers/"
+                   class="btn btn-success w-100 py-3">
+                    <i class="bi bi-person-workspace fs-4 d-block mb-2"></i>
+                    Teachers
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/school/"
+                   class="btn btn-secondary w-100 py-3">
+                    <i class="bi bi-building fs-4 d-block mb-2"></i>
+                    School
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/exams/"
+                   class="btn btn-warning w-100 py-3">
+                    <i class="bi bi-journal-text fs-4 d-block mb-2"></i>
+                    Exams
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{% url 'marklist_selection' %}"
+                   class="btn btn-danger w-100 py-3">
+                    <i class="bi bi-table fs-4 d-block mb-2"></i>
+                    Mark List
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{% url 'roster_selection' %}"
+                   class="btn btn-info w-100 py-3">
+                    <i class="bi bi-card-list fs-4 d-block mb-2"></i>
+                    Semester Roster
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{% url 'roster_annual_selection' %}"
+                   class="btn btn-dark w-100 py-3">
+                    <i class="bi bi-calendar3 fs-4 d-block mb-2"></i>
+                    Annual Roster
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{% url 'reportcard-list' %}"
+                   class="btn btn-outline-primary w-100 py-3">
+                    <i class="bi bi-file-earmark-pdf fs-4 d-block mb-2"></i>
+                    Report Cards
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/attendance/"
+                   class="btn btn-outline-success w-100 py-3">
+                    <i class="bi bi-calendar-check fs-4 d-block mb-2"></i>
+                    Attendance
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/professional/"
+                   class="btn btn-outline-warning w-100 py-3">
+                    <i class="bi bi-journal-bookmark fs-4 d-block mb-2"></i>
+                    Lesson Plan
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/assistant/"
+                   class="btn btn-outline-info w-100 py-3">
+                    <i class="bi bi-robot fs-4 d-block mb-2"></i>
+                    Assistant
+                </a>
+            </div>
+
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="/settings/"
+                   class="btn btn-outline-dark w-100 py-3">
+                    <i class="bi bi-gear-fill fs-4 d-block mb-2"></i>
+                    Settings
+                </a>
+            </div>
+
+              <div class="col-6 col-md-4 col-xl-3">
+                  <a href="{% url 'create-school-admin' %}"
+                     class="btn btn-outline-primary w-100 py-3">
+                      <i class="bi bi-person-plus-fill fs-4 d-block mb-2"></i>
+                      Create School Admin
+                  </a>
+              </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOTTOM SECTION -->
+
+    <div class="row g-4">
+
+        <!-- TOP STUDENTS -->
+
+        <div class="col-12 col-xl-8">
+
+            <div class="table-container h-100">
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-3">
+
+                    <h5 class="mb-0">
+                        <i class="bi bi-trophy-fill"></i>
+                        Top Students
+                    </h5>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover
+                                  table-bordered align-middle">
+
+                        <thead class="table-dark">
+
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>Total</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for student in top_students %}
+
+                            <tr>
+
+                                <td>
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td>
+
+                                    {% if student.student.user %}
+                                        {{ student.student.user.get_full_name|default:student.student.user.username }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ student.total|default:"0" }}
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="3"
+                                    class="text-center text-muted">
+
+                                    No student results found.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SYSTEM INFORMATION -->
+
+        <div class="col-12 col-xl-4">
+
+            <div class="table-container h-100">
+
+                <h5 class="mb-4">
+                    <i class="bi bi-info-circle"></i>
+                    System Information
+                </h5>
+
+
+                {% if school %}
+
+                <div class="mb-3">
+
+                    <strong>School:</strong>
+
+                    <div>
+                        {{ school.school_name }}
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+
+                {% if academic_year %}
+
+                <div class="mb-3">
+
+                    <strong>Academic Year:</strong>
+
+                    <div>
+                        {{ academic_year.name }}
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+
+                <div class="mb-3">
+
+                    <strong>Students:</strong>
+
+                    <div>
+                        {{ total_students }}
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <strong>Teachers:</strong>
+
+                    <div>
+                        {{ total_teachers }}
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <strong>Classes:</strong>
+
+                    <div>
+                        {{ total_classes }}
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <strong>Exams:</strong>
+
+                    <div>
+                        {{ total_exams }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSISTANT -->
+
+    <div class="card shadow mt-4">
+
+        <div class="card-header bg-primary text-white">
+
+            <i class="bi bi-robot"></i>
+            Teacher Assistant
+
+        </div>
+
+        <div class="card-body">
+
+            <p class="mb-3">
+                Generate exams, lesson plans, report comments
+                and analyze student performance.
+            </p>
+
+            <a href="/professional/"
+               class="btn btn-primary">
+
+                <i class="bi bi-robot"></i>
+                Open Assistant
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- NOTIFICATIONS -->
+
+    <div class="alert alert-info mt-4">
+
+        <strong>
+            <i class="bi bi-bell"></i>
+            Notifications
+        </strong>
+
+        <p class="mb-0 mt-2">
+            No new notifications.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
