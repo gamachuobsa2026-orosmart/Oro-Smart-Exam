@@ -455,7 +455,7 @@ Teacher Dashboard
 
                 <h2 class="text-primary">
 
-                    {{ my_exams|default:"0" }}
+                    <span data-stat="my_exams">{{ my_exams|default:"0" }}</span>
 
                 </h2>
 
@@ -479,7 +479,7 @@ Teacher Dashboard
 
                 <h2 class="text-success">
 
-                    {{ my_students|default:"0" }}
+                    <span data-stat="my_students">{{ my_students|default:"0" }}</span>
 
                 </h2>
 
@@ -503,7 +503,7 @@ Teacher Dashboard
 
                 <h2 class="text-warning">
 
-                    {{ marklists|default:"0" }}
+                    <span data-stat="marklists">{{ marklists|default:"0" }}</span>
 
                 </h2>
 
@@ -663,24 +663,6 @@ Teacher Dashboard
             <i class="bi bi-journal-bookmark"></i>
               Lesson Plan
             </a>
-            </div>
-
-
-            <!-- CPD -->
-
-            <div class="col-6 col-md-4 col-lg-3">
-
-                <a
-                    href="/cpd/"
-                    class="btn btn-outline-warning teacher-action w-100"
-                >
-
-                    <i class="bi bi-mortarboard"></i>
-
-                    CPD
-
-                </a>
-
             </div>
 
 
@@ -939,6 +921,34 @@ Teacher Dashboard
 
 
 </div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("{% url 'teacher-dashboard-api' %}", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            console.error("Teacher API failed:", response.status);
+            return;
+        }
+
+        const payload = await response.json();
+        const statistics = payload.statistics || {};
+
+        document.querySelectorAll("[data-stat]").forEach(function (element) {
+            const key = element.dataset.stat;
+            if (statistics[key] !== undefined && statistics[key] !== null) {
+                element.textContent = statistics[key];
+            }
+        });
+    } catch (error) {
+        console.error("Teacher dashboard API error:", error);
+    }
+});
+</script>
 
 {% endblock %}
 

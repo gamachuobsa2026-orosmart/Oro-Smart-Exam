@@ -10,3 +10,4 @@ reportlab
 gunicorn
 whitenoise
 dj-database-url>=2.2,<3.0
+weasyprint

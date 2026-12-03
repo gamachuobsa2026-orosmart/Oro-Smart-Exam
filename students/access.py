@@ -3,6 +3,7 @@ from functools import wraps
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404
+from rest_framework.permissions import SAFE_METHODS
 
 from school.models import School
 
@@ -10,14 +11,14 @@ from school.models import School
 def is_global_admin(user):
     return (
         user.is_authenticated
-        and (user.is_superuser or user.role == "ADMIN")
+        and getattr(user, "role", None) == "ADMIN"
     )
 
 
 def is_school_admin(user):
     return (
         user.is_authenticated
-        and user.role == "SCHOOL_ADMIN"
+        and getattr(user, "role", None) == "SCHOOL_ADMIN"
         and bool(user.school_id)
     )
 
@@ -31,6 +32,10 @@ def student_admin_required(view_func):
             return redirect_to_login(request.get_full_path())
 
         if is_global_admin(user):
+            if request.method not in SAFE_METHODS:
+                raise PermissionDenied(
+                    "ADMIN has read-only access to student records."
+                )
             return view_func(request, *args, **kwargs)
 
         if is_school_admin(user):

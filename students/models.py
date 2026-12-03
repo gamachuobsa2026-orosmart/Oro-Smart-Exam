@@ -31,6 +31,13 @@ class StudentProfile(models.Model):
         max_length=50
 
     )
+    system_code = models.CharField(
+        max_length=30,
+        unique=True,
+        null=True,
+        blank=True,
+    )
+
 
 
     classroom = models.ForeignKey(

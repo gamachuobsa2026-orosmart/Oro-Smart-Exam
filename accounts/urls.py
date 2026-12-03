@@ -12,9 +12,21 @@ from .views import (
 )
 
 from django.contrib.auth import views as auth_views
+from .registration_views import (
+    school_admin_registration,
+    teacher_registration,
+    student_registration,
+)
 
 
 urlpatterns = [
+    path("register/school-admin/", school_admin_registration,
+         name="register-school-admin"),
+    path("register/teacher/", teacher_registration,
+         name="register-teacher"),
+    path("register/student/", student_registration,
+         name="register-student"),
+
 
 
     # HTML LOGIN

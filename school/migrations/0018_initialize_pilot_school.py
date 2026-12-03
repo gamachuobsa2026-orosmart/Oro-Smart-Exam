@@ -193,9 +193,11 @@ class Migration(migrations.Migration):
         ("school", "0017_prepare_pilot_school"),
     ]
 
+    # Initial school data is imported from postgres_initial_data.json.
+    # Do not create or modify records during this migration.
     operations = [
         migrations.RunPython(
-            prepare_pilot_school,
+            migrations.RunPython.noop,
             migrations.RunPython.noop,
         ),
     ]

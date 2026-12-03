@@ -1,1 +1,58 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Attendance Report</title><style>body{font-family:Arial;background:#f4f6f9;padding:15px}.box{max-width:1200px;margin:auto;background:#fff;padding:20px;border-radius:16px}.wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:800px}th,td{border:1px solid #ddd;padding:8px}th{background:#172554;color:#fff}a,button{padding:7px 10px;border:0;border-radius:6px;color:#fff;text-decoration:none;background:#1769aa;margin:2px}.danger{background:#dc3545}</style></head><body><div class="box"><h2>Attendance Report</h2><p><a href="{% url 'attendance-home' %}">Back</a><a href="{% url 'attendance-pdf' %}">Download PDF</a></p><div class="wrap"><table><tr><th>Date</th><th>Student</th><th>Student ID</th><th>Class</th><th>Status</th><th>Action</th></tr>{% for r in records %}<tr><td>{{r.date}}</td><td>{{r.student.get_full_name|default:r.student.username}}</td><td>{{r.student.student_profile.student_id}}</td><td>{{r.classroom}}</td><td>{{r.status}}</td><td>{% if r.marked_by_id == request.user.id or request.user.is_superuser or request.user.role == 'ADMIN' %}<form method="post" action="{% url 'attendance-delete' r.id %}">{% csrf_token %}<button class="danger" onclick="return confirm('Delete this attendance record?')">Delete</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">No attendance records.</td></tr>{% endfor %}</table></div></div></body></html>
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance Report</title>
+<style>
+body{font-family:Arial;background:#f4f6f9;padding:15px}
+.box{max-width:1200px;margin:auto;background:white;padding:20px;border-radius:14px}
+.wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{border:1px solid #ddd;padding:8px}
+th{background:#172554;color:white}
+a,button{padding:7px 10px;border:0;border-radius:6px;color:white;text-decoration:none;background:#1769aa;margin:2px}
+.danger{background:#dc3545}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Attendance Report</h2>
+<p>
+<a href="{% url 'attendance-home' %}">Back</a>
+<a href="{% url 'attendance-pdf' %}">Download PDF</a>
+</p>
+<div class="wrap">
+<table>
+<tr>
+<th>Date</th><th>Student</th><th>Student ID</th>
+<th>Class</th><th>Status</th><th>Action</th>
+</tr>
+{% for row in rows %}
+{% with r=row.record %}
+<tr>
+<td>{{ r.date }}</td>
+<td>{{ r.student.get_full_name|default:r.student.username }}</td>
+<td>{{ r.student.student_profile.student_id }}</td>
+<td>{{ r.classroom }}</td>
+<td>{{ r.status }}</td>
+<td>
+{% if row.can_edit %}
+<a href="{% url 'attendance-edit' r.id %}">Edit</a>
+{% endif %}
+{% if row.can_delete %}
+<form method="post" action="{% url 'attendance-delete' r.id %}" style="display:inline">
+{% csrf_token %}
+<button class="danger" onclick="return confirm('Delete this record?')">Delete</button>
+</form>
+{% endif %}
+</td>
+</tr>
+{% endwith %}
+{% empty %}
+<tr><td colspan="6">No attendance records.</td></tr>
+{% endfor %}
+</table>
+</div>
+</div>
+</body>
+</html>

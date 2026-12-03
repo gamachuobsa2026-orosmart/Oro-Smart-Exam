@@ -18,6 +18,7 @@ Teachers
             Teachers
         </h2>
 
+        {% if can_manage %}
         <a href="{% url 'teacher-create' %}"
            class="btn btn-primary">
 
@@ -25,6 +26,7 @@ Teachers
             Add Teacher
 
         </a>
+        {% endif %}
 
     </div>
 

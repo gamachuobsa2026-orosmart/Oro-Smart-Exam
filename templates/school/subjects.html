@@ -8,82 +8,73 @@ Subjects
 
 <h2 class="mb-4">📚 Subjects</h2>
 
-<form method="post">
+{% if can_manage %}
+    <form method="post">
+        {% csrf_token %}
 
-    {% csrf_token %}
+        {% if editing %}
+            <input type="hidden" name="subject_id" value="{{ editing.id }}">
+        {% endif %}
 
-    {% if editing %}
-        <input type="hidden" name="subject_id" value="{{ editing.id }}">
-    {% endif %}
+        {{ form.as_p }}
 
-    {{ form.as_p }}
-
-    <button class="btn btn-success">
-        Save
-    </button>
-
-</form>
-
-<hr>
+        <button class="btn btn-success" type="submit">
+            Save
+        </button>
+    </form>
+    <hr>
+{% endif %}
 
 <table class="table table-bordered table-striped">
-
     <thead>
-
         <tr>
-
             <th>Name</th>
             <th>Code</th>
             <th>Description</th>
-            <th>Action</th>
-
+            {% if can_manage %}
+                <th>Action</th>
+            {% endif %}
         </tr>
-
     </thead>
 
     <tbody>
+        {% for subject in subjects %}
+            <tr>
+                <td>{{ subject.name }}</td>
+                <td>{{ subject.code }}</td>
+                <td>{{ subject.description }}</td>
 
-    {% for subject in subjects %}
+                {% if can_manage %}
+                    <td>
+                        <a
+                            href="{% url 'subject-edit' subject.id %}"
+                            class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
 
-        <tr>
-
-            <td>{{ subject.name }}</td>
-            <td>{{ subject.code }}</td>
-            <td>{{ subject.description }}</td>
-
-            <td>
-
-                <a
-                    href="{% url 'subject-edit' subject.id %}"
-                    class="btn btn-warning btn-sm">
-                    Edit
-                </a>
-
-                <a
-                    href="{% url 'subject-delete' subject.id %}"
-                    class="btn btn-danger btn-sm"
-                    onclick="return confirm('Delete this subject?')">
-                    Delete
-                </a>
-
-            </td>
-
-        </tr>
-
-    {% empty %}
-
-        <tr>
-
-            <td colspan="4">
-                No Subject Found
-            </td>
-
-        </tr>
-
-    {% endfor %}
-
+                        <form
+                            method="post"
+                            action="{% url 'subject-delete' subject.id %}"
+                            style="display:inline;"
+                            onsubmit="return confirm('Delete this subject?');">
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                {% endif %}
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="{% if can_manage %}4{% else %}3{% endif %}">
+                    No Subject Found
+                </td>
+            </tr>
+        {% endfor %}
     </tbody>
-
 </table>
 
 {% endblock %}

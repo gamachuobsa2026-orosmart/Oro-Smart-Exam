@@ -19,8 +19,9 @@ def simple_school_settings(request):
     user = request.user
     role = str(getattr(user, "role", "")).upper()
 
-    is_global_admin = user.is_superuser or role == "ADMIN"
-    is_school_admin = role == "SCHOOL_ADMIN"
+    is_superadmin = user.is_superuser and role == "SUPERADMIN"
+    is_global_admin = role == "ADMIN" or is_superadmin
+    is_school_admin = not user.is_superuser and role == "SCHOOL_ADMIN"
 
     if not (is_global_admin or is_school_admin):
         return render(
@@ -97,7 +98,11 @@ def simple_school_settings(request):
             },
         )
 
-    setting, _ = SchoolSetting.objects.get_or_create(school=school)
+    setting = SchoolSetting.objects.filter(
+        school=school
+    ).first()
+    if setting is None:
+        setting = SchoolSetting(school=school)
 
     departments = Department.objects.filter(
         school=school
@@ -142,6 +147,14 @@ def simple_school_settings(request):
             except Exception:
                 continue
         return False
+
+    if is_global_admin and request.method == "POST":
+        if request.POST.get("action") != "select_school":
+            return render(
+                request,
+                "school/settings_forbidden.html",
+                status=403,
+            )
 
     if request.method == "POST":
         action = request.POST.get("action", "").strip()
@@ -428,16 +441,17 @@ def simple_school_settings(request):
                     obj.delete()
                     return finish("Academic setting haqameera.")
 
-                # RESULT FORMULA IS GLOBAL: GLOBAL ADMIN ONLY
+                # SCHOOL-SCOPED RESULT STATUS FORMULA
                 if action in ("formula_save", "formula_delete"):
-                    if not is_global_admin:
+                    if not is_school_admin:
                         return finish(
-                            "Result Formula Global Admin qofatu jijjiiruu danda'a.",
+                            "Formula jijjiiruuf hayyama hin qabdu.",
                             "error",
                         )
 
                     formula = ResultFormula.objects.filter(
-                        name="roster_annual"
+                        school=school,
+                        name="roster_annual",
                     ).first()
 
                     if action == "formula_delete":
@@ -458,6 +472,7 @@ def simple_school_settings(request):
 
                     if formula is None:
                         formula = ResultFormula(
+                            school=school,
                             name="roster_annual",
                             total_formula="",
                             pass_mark=50,
@@ -479,12 +494,13 @@ def simple_school_settings(request):
             messages.error(request, f"Dogoggora: {exc}")
             return redirect("settings-home")
 
-    result_formula = None
-    if is_global_admin:
-        result_formula = (
-            ResultFormula.objects.filter(is_active=True).first()
-            or ResultFormula.objects.first()
-        )
+    result_formula = ResultFormula.objects.filter(
+        school=school,
+        name="roster_annual",
+        is_active=True,
+    ).first()
+
+    can_change_formula = is_school_admin
 
     context = {
         "school": school,
@@ -505,6 +521,7 @@ def simple_school_settings(request):
         "academic_year_form": AcademicYearForm(),
         "academic_setting_form": academic_setting_form,
         "result_formula": result_formula,
+        "can_change_formula": can_change_formula,
     }
 
     return render(

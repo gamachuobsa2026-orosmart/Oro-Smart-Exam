@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}All Registration Applications{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2><i class="bi bi-person-lines-fill"></i> Registration Applications</h2>
+            <p class="text-muted mb-0">All School Admin, Teacher and Student applications</p>
+        </div>
+        <a href="{% url 'superadmin-dashboard' %}" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Total Applications</h6><h3>{{ total_count }}</h3>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Pending</h6><h3 class="text-warning">{{ pending_count }}</h3>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Approved</h6><h3 class="text-success">{{ approved_count }}</h3>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Rejected</h6><h3 class="text-danger">{{ rejected_count }}</h3>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Application Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>Pending</option>
+                        <option value="APPROVED" {% if selected_status == "APPROVED" %}selected{% endif %}>Approved</option>
+                        <option value="REJECTED" {% if selected_status == "REJECTED" %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Applicant Role</label>
+                    <select name="role" class="form-select">
+                        <option value="">All roles</option>
+                        <option value="SCHOOL_ADMIN" {% if selected_role == "SCHOOL_ADMIN" %}selected{% endif %}>School Admin</option>
+                        <option value="TEACHER" {% if selected_role == "TEACHER" %}selected{% endif %}>Teacher</option>
+                        <option value="STUDENT" {% if selected_role == "STUDENT" %}selected{% endif %}>Student</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{% url 'superadmin-registration-applications' %}" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">All Applications</h5>
+        </div>
+        <div class="card-body">
+            {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Applicant</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>School</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for application in applications %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ application.user.get_full_name|default:application.user.username }}</td>
+                            <td>{{ application.user.username }}</td>
+                            <td>{{ application.get_role_display }}</td>
+                            <td>{{ application.school.school_name|default:"-" }}</td>
+                            <td>
+                                {% if application.status == "PENDING" %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif application.status == "APPROVED" %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'superadmin-registration-application-detail' application.id %}"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-muted mb-0">No registration applications found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

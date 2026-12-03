@@ -43,3 +43,18 @@ backups/
 *WORKING_*
 *BAK_PRINT*
 *ANNUAL_FIX*
+
+# Local backup archives - never upload
+*.tar.gz
+*.zip
+
+# Temporary repair scripts and broken copies
+.fix_*.py
+fix_*.py
+harden_*.py
+*.BROKEN_*
+# Local database and deployment backups
+postgres_initial_data.json
+database*.sqlite3
+database*.sqlite3-journal
+media_backup_PRE_RENDER.zip

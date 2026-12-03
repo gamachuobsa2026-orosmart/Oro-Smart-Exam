@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Registration Application Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2><i class="bi bi-person-vcard"></i> Application Details</h2>
+            <p class="text-muted mb-0">Complete submitted registration information</p>
+        </div>
+        <a href="{% url 'superadmin-registration-applications' %}"
+           class="btn btn-outline-secondary">
+            Back to Applications
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h5 class="mb-0">Application Information</h5></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <strong>Application ID:</strong> {{ application.id }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Role:</strong> {{ application.get_role_display }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Status:</strong> {{ application.get_status_display }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Submitted:</strong> {{ application.created_at|date:"Y-m-d H:i" }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Last Updated:</strong> {{ application.updated_at|date:"Y-m-d H:i" }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Reviewed At:</strong>
+                    {{ application.reviewed_at|date:"Y-m-d H:i"|default:"Not reviewed" }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Reviewed By:</strong>
+                    {% if application.reviewed_by %}
+                        {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}
+                    {% else %}-{% endif %}
+                </div>
+                <div class="col-12">
+                    <strong>Rejection Reason:</strong>
+                    {{ application.rejection_reason|default:"-"|linebreaksbr }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h5 class="mb-0">Applicant Account Information</h5></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6"><strong>First Name:</strong> {{ user_obj.first_name|default:"-" }}</div>
+                <div class="col-md-6"><strong>Last Name:</strong> {{ user_obj.last_name|default:"-" }}</div>
+                <div class="col-md-6"><strong>Full Name:</strong> {{ user_obj.get_full_name|default:"-" }}</div>
+                <div class="col-md-6"><strong>Username:</strong> {{ user_obj.username }}</div>
+                <div class="col-md-6"><strong>Email:</strong> {{ user_obj.email|default:"-" }}</div>
+                <div class="col-md-6"><strong>Phone:</strong> {{ user_obj.phone|default:"-" }}</div>
+                <div class="col-md-6"><strong>Account Active:</strong> {{ user_obj.is_active|yesno:"Yes,No" }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if school %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h5 class="mb-0">School Information</h5></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6"><strong>School Name:</strong> {{ school.school_name }}</div>
+                <div class="col-md-6"><strong>Principal:</strong> {{ school.principal|default:"-" }}</div>
+                <div class="col-md-6"><strong>Phone:</strong> {{ school.phone|default:"-" }}</div>
+                <div class="col-md-6"><strong>Email:</strong> {{ school.email|default:"-" }}</div>
+                <div class="col-md-6"><strong>Website:</strong> {{ school.website|default:"-" }}</div>
+                <div class="col-md-6"><strong>City:</strong> {{ school.city|default:"-" }}</div>
+                <div class="col-md-6"><strong>Country:</strong> {{ school.country|default:"-" }}</div>
+                <div class="col-12"><strong>Address:</strong> {{ school.address|default:"-"|linebreaksbr }}</div>
+                <div class="col-md-6"><strong>School Approval Status:</strong> {{ school.approval_status }}</div>
+                <div class="col-md-6"><strong>School Rejection Reason:</strong> {{ school.rejection_reason|default:"-" }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if application_data %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header"><h5 class="mb-0">Additional Submitted Information</h5></div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for key, value in application_data.items %}
+                <div class="col-md-6">
+                    <strong>{{ key|title }}:</strong>
+                    {{ value|default:"-" }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="alert alert-info">
+        This page is read-only. Registration approval and rejection responsibilities remain unchanged.
+        Passwords are not displayed.
+    </div>
+
+</div>
+{% endblock %}

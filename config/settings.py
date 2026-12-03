@@ -145,6 +145,16 @@ ASGI_APPLICATION = "config.asgi.application"
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
+# Production deployment: PostgreSQL URL is mandatory when enabled.
+REQUIRE_DATABASE_URL = os.environ.get(
+    "REQUIRE_DATABASE_URL", "False"
+).lower() in ("true", "1", "yes")
+
+if REQUIRE_DATABASE_URL and not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is required for production deployment."
+    )
+
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
@@ -166,7 +176,21 @@ else:
 # PASSWORD
 # ==========================
 
-AUTH_PASSWORD_VALIDATORS = []
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 8},
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
+]
 
 
 
@@ -212,10 +236,9 @@ STORAGES = {
 
 MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
-
-
-
+MEDIA_ROOT = Path(
+    os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media"))
+)
 # ==========================
 # DEFAULT MODEL
 # ==========================
@@ -241,6 +264,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
 
         "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
 
     ),
 

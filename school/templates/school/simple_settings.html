@@ -58,6 +58,7 @@
     {% endif %}
 
     {% if school %}
+    <fieldset {% if not is_school_admin %}disabled{% endif %} style="border:0;padding:0;margin:0;">
 
     <!-- 1. SCHOOL INFORMATION -->
     <div class="card mb-4">
@@ -474,60 +475,62 @@
         </div>
     </div>
 
+    </fieldset>
     {% endif %}
 
-    {% if is_global_admin %}
+    {% if is_global_admin or is_school_admin %}
     <!-- 8. RESULT FORMULA -->
-      <div class="card mb-4">
-          <div class="card-header">
-              <strong>8. Result Status Formula</strong>
-          </div>
-          <div class="card-body">
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>8. Result Status Formula</strong>
+        </div>
+        <div class="card-body">
+            {% if result_formula %}
+                <p><strong>Formula name:</strong> {{ result_formula.name }}</p>
+                <label class="form-label">Total Formula (Read Only)</label>
+                <pre class="form-control mb-3">{{ result_formula.total_formula }}</pre>
+            {% endif %}
 
-              {% if result_formula %}
-                  <p><strong>Formula name:</strong> {{ result_formula.name }}</p>
-                  <label class="form-label">Total Formula (Read Only)</label>
-                  <pre class="form-control mb-3">{{ result_formula.total_formula }}</pre>
-              {% else %}
-                  <div class="alert alert-info">
-                      Status formula haaraa galchi.
-                  </div>
-              {% endif %}
+            {% if can_change_formula %}
+                {% if not result_formula %}
+                    <div class="alert alert-info">
+                        Status formula haaraa galchi.
+                    </div>
+                {% endif %}
 
-              <form method="post">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="formula_save">
-
-                  <label class="form-label">Status Formula</label>
-                  <textarea name="status_formula"
-                            class="form-control"
-                            rows="6"
-                            required>{% if result_formula %}{{ result_formula.status_formula }}{% else %}INCOMPLETE if missing_subject > 0
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="formula_save">
+                    <label class="form-label">Status Formula</label>
+                    <textarea name="status_formula" class="form-control" rows="6" required>{% if result_formula %}{{ result_formula.status_formula }}{% else %}INCOMPLETE if missing_subject > 0
 PROMOTED if average >= 80
 UNDER STANDARD if average < 80{% endif %}</textarea>
+                    <button type="submit" class="btn btn-primary mt-3">
+                        {% if result_formula %}Update Status Formula{% else %}Save Status Formula{% endif %}
+                    </button>
+                </form>
 
-                  <button type="submit" class="btn btn-primary mt-3">
-                      {% if result_formula %}Update Status Formula{% else %}Save Status Formula{% endif %}
-                  </button>
-              </form>
-
-              {% if result_formula %}
-                  <form method="post" class="mt-2"
-                        onsubmit="return confirm('Delete this status formula?');">
-                      {% csrf_token %}
-                      <input type="hidden" name="action" value="formula_delete">
-                      <button type="submit" class="btn btn-danger">
-                          Delete Status Formula
-                      </button>
-                  </form>
-              {% endif %}
-
-          </div>
-      </div>
-
-  </div>
-
-    {% endif %}
+                {% if result_formula %}
+                    <form method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this status formula?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="formula_delete">
+                        <button type="submit" class="btn btn-danger">
+                            Delete Status Formula
+                        </button>
+                    </form>
+                {% endif %}
+            {% else %}
+                {% if result_formula %}
+                    <label class="form-label">Status Formula (Read Only)</label>
+                    <pre class="form-control">{{ result_formula.status_formula }}</pre>
+                {% else %}
+                    <div class="alert alert-info">Status formula manaaf hin jiru.</div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
 
 </div>
 {% endblock %}

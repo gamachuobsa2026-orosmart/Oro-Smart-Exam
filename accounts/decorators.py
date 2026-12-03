@@ -10,16 +10,13 @@ def role_required(*roles):
         def wrapper(request, *args, **kwargs):
             user = request.user
 
-            if not user.is_authenticated:
+            if not user.is_authenticated or not user.is_active:
                 return redirect_to_login(
                     request.get_full_path(),
                     login_url="web-login",
                 )
 
-            # Superuser Admin qofa bakka bu'a.
-            if user.is_superuser and "ADMIN" in roles:
-                return view_func(request, *args, **kwargs)
-
+            # Explicit role checks; superuser status grants no other role.
             if getattr(user, "role", None) in roles:
                 return view_func(request, *args, **kwargs)
 

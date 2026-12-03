@@ -4,7 +4,7 @@ from .views import (
     teachers_page,
     TeacherProfileView,
     TeacherListView,
-    CreateTeacherView,
+
     TeacherDashboardView,
 )
 
@@ -28,11 +28,6 @@ urlpatterns = [
     ),
 
     # Create Teacher
-    path(
-        "create/",
-        CreateTeacherView.as_view(),
-        name="teacher-create",
-    ),
 
     # Dashboard
     path(

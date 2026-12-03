@@ -23,20 +23,26 @@ User = get_user_model()
 
 class StudentManagementPermission(BasePermission):
     """
-    Global ADMIN: all schools.
-    SCHOOL_ADMIN: approved assigned school only.
+    SUPERADMIN: full management access.
+    ADMIN: read-only access across all schools.
+    SCHOOL_ADMIN: management access to assigned approved school only.
     """
 
     def has_permission(self, request, view):
         user = request.user
 
-        if not user or not user.is_authenticated:
+        if not user or not user.is_authenticated or not user.is_active:
             return False
 
-        if user.is_superuser or user.role == "ADMIN":
-            return True
+        role = getattr(user, "role", None)
 
-        if user.role == "SCHOOL_ADMIN" and user.school_id:
+        # ADMIN: read-only access across all schools.
+        if role == "ADMIN":
+            return request.method in ("GET", "HEAD", "OPTIONS")
+
+        # SUPERADMIN must not manage student records.
+
+        if role == "SCHOOL_ADMIN" and user.school_id:
             return School.objects.filter(
                 pk=user.school_id,
                 approval_status="APPROVED",
@@ -47,16 +53,6 @@ class StudentManagementPermission(BasePermission):
 
 def get_management_school(request, school_id=None):
     user = request.user
-
-    if user.is_superuser or user.role == "ADMIN":
-        if not school_id:
-            return None
-
-        return get_object_or_404(
-            School,
-            pk=school_id,
-            approval_status="APPROVED",
-        )
 
     if user.role == "SCHOOL_ADMIN" and user.school_id:
         return get_object_or_404(
@@ -78,10 +74,7 @@ class StudentListCreateView(APIView):
             "classroom",
         )
 
-        if not (
-            request.user.is_superuser
-            or request.user.role == "ADMIN"
-        ):
+        if request.user.role != "ADMIN":
             students = students.filter(
                 school_id=request.user.school_id
             )
@@ -314,10 +307,9 @@ class StudentExcelImportView(APIView):
         errors = []
         credentials = []
 
-        global_admin = (
-            request.user.is_superuser
-            or request.user.role == "ADMIN"
-        )
+        # Excel import is for SCHOOL_ADMIN only.
+        # ADMIN is read-only; SUPERADMIN cannot import school data.
+        global_admin = False
 
         for row_number, row in enumerate(
             sheet.iter_rows(min_row=2, values_only=True),

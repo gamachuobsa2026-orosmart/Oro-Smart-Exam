@@ -1,9 +1,10 @@
 from django.conf import settings
 from django.conf.urls.static import static
 
-from django.contrib import admin
+from accounts.admin_site import secure_admin_site
 from school.scoped_settings import simple_school_settings
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 
 from rest_framework_simplejwt.views import (
@@ -14,12 +15,20 @@ from rest_framework_simplejwt.views import (
 
 urlpatterns = [
 
+    # ROOT: Redirect to Dashboard
+    path(
+        "",
+        RedirectView.as_view(url="/dashboard/", permanent=False),
+        name="home",
+    ),
+
+
     # ==========================
     # ADMIN
     # ==========================
     path(
         "admin/",
-        admin.site.urls
+        secure_admin_site.urls
     ),
 
 

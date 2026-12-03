@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Superadmin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2><i class="bi bi-shield-lock-fill"></i> Superadmin Dashboard</h2>
+        <p class="text-muted">Global system administration</p>
+<a href="{% url 'superadmin-schools' %}"
+   class="btn btn-primary">
+    <i class="bi bi-building"></i> Manage Schools
+</a>
+<a href="{% url 'superadmin-registration-applications' %}"
+   class="btn btn-success">
+    <i class="bi bi-person-lines-fill"></i> Registration Applications
+</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Total Users</h6>
+                    <h2><span data-stat="total_users">{{ total_users }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Total Schools</h6>
+                    <h2><span data-stat="total_schools">{{ total_schools }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Pending Schools</h6>
+                    <h2><span data-stat="pending_schools">{{ pending_schools }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Approved Schools</h6>
+                    <h2><span data-stat="approved_schools">{{ approved_schools }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Rejected Schools</h6>
+                    <h2><span data-stat="rejected_schools">{{ rejected_schools }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>System Admins</h6>
+                    <h2><span data-stat="total_admins">{{ total_admins }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>School Admins</h6>
+                    <h2><span data-stat="total_school_admins">{{ total_school_admins }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Teachers</h6>
+                    <h2><span data-stat="total_teachers">{{ total_teachers }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6>Students</h6>
+                    <h2><span data-stat="total_students">{{ total_students }}</span></h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Pending School Applications</h5>
+        </div>
+
+        <div class="card-body">
+            {% if pending_school_list %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                                <th>City</th>
+                                <th>Country</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for school in pending_school_list %}
+                            <tr>
+                                <td>{{ school.school_name }}</td>
+                                <td>{{ school.city|default:"-" }}</td>
+                                <td>{{ school.country }}</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        {{ school.approval_status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">
+                    No pending school applications.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const endpoint = "{% url 'dashboard-superadmin-api' %}";
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "GET",
+            credentials: "same-origin",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        });
+
+        if (!response.ok) {
+            console.error("Dashboard API request failed:", response.status);
+            return;
+        }
+
+        const payload = await response.json();
+        const statistics = payload.statistics || {};
+
+        document.querySelectorAll("[data-stat]").forEach(function (element) {
+            const key = element.dataset.stat;
+
+            if (statistics[key] === undefined || statistics[key] === null) {
+                return;
+            }
+
+            let value = statistics[key];
+
+            if (key === "average" || key === "average_mark") {
+                const number = Number(value);
+                if (Number.isFinite(number)) {
+                    value = number.toFixed(2);
+                }
+            }
+
+            element.textContent = value;
+        });
+
+        if (payload.school) {
+            document.querySelectorAll("[data-school-field]").forEach(function (element) {
+                const key = element.dataset.schoolField;
+
+                if (payload.school[key] !== undefined && payload.school[key] !== null) {
+                    element.textContent = payload.school[key];
+                }
+            });
+        }
+
+    } catch (error) {
+        console.error("Dashboard API error:", error);
+    }
+});
+</script>
+
+{% endblock %}

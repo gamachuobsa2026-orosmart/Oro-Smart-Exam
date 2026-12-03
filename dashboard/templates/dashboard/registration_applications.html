@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <h3>Pending Registration Applications</h3>
+    <p><strong>School:</strong> {{ school.school_name }}</p>
+
+    {% for app in applications %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5>{{ app.get_role_display }} — {{ app.user.get_full_name|default:app.user.username }}</h5>
+            <p>Username: {{ app.user.username }}</p>
+            <p>Email: {{ app.user.email }}</p>
+            <p>Phone: {{ app.user.phone }}</p>
+
+            <form method="post"
+                  action="{% url 'registration-application-action' app.id %}">
+                {% csrf_token %}
+
+                {% if app.role == "TEACHER" %}
+                    <div class="mb-3">
+                        <label>Employee ID</label>
+                        <input class="form-control"
+                               name="employee_id"
+                               maxlength="50"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Department</label>
+                        <select class="form-select" name="department">
+                            <option value="">Select department (optional)</option>
+                            {% for department in school.departments.all %}
+                            <option value="{{ department.id }}">{{ department.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0">Teaching Assignments</label>
+                            <button type="button"
+                                    class="btn btn-primary btn-sm"
+                                    data-add-assignment>
+                                + Add Assignment
+                            </button>
+                        </div>
+
+                        <small class="text-muted d-block mb-2">
+                            Pair each classroom with its subject.
+                        </small>
+
+                        <div data-assignment-container>
+                            <div class="assignment-row border rounded p-3 mb-3">
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <label class="form-label">Classroom</label>
+                                        <select name="assignment_classroom[]"
+                                                class="form-select classroom-select"
+                                                required>
+                                            <option value="">Select classroom</option>
+                                            {% for classroom in school.classrooms.all %}
+                                            <option value="{{ classroom.id }}">{{ classroom.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <label class="form-label">Subject</label>
+                                        <select name="assignment_subject[]"
+                                                class="form-select"
+                                                required>
+                                            <option value="">Select subject</option>
+                                            {% for subject in school.subjects.all %}
+                                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button type="button"
+                                                class="btn btn-outline-danger remove-assignment w-100">
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                {% elif app.role == "STUDENT" %}
+                    <div class="mb-3">
+                        <label>Student ID</label>
+                        <input class="form-control"
+                               name="student_id"
+                               maxlength="50"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Classroom</label>
+                        <select class="form-select" name="classroom" required>
+                            <option value="">Select classroom</option>
+                            {% for classroom in school.classrooms.all %}
+                            <option value="{{ classroom.id }}">{{ classroom.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+
+                <button class="btn btn-success" name="action" value="APPROVE">
+                    Approve
+                </button>
+
+                <div class="mt-3">
+                    <label>Rejection reason</label>
+                    <textarea class="form-control" name="rejection_reason"></textarea>
+                    <button class="btn btn-danger mt-2"
+                            name="action" value="REJECT">
+                        Reject
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+        <div class="alert alert-info">No pending applications.</div>
+    {% endfor %}
+</div>
+
+<script>
+(function () {
+    document.querySelectorAll("[data-assignment-container]").forEach(function (container) {
+        const form = container.closest("form");
+        const addButton = form.querySelector("[data-add-assignment]");
+
+        function updateClassroomOptions() {
+            const rows = container.querySelectorAll(".assignment-row");
+            const selected = new Set();
+
+            rows.forEach(function (row) {
+                const select = row.querySelector(".classroom-select");
+                if (select && select.value) selected.add(select.value);
+            });
+
+            rows.forEach(function (row) {
+                const select = row.querySelector(".classroom-select");
+                if (!select) return;
+
+                Array.from(select.options).forEach(function (option) {
+                    if (!option.value) return;
+                    option.disabled =
+                        selected.has(option.value) &&
+                        select.value !== option.value;
+                });
+            });
+        }
+
+        addButton.addEventListener("click", function () {
+            const firstRow = container.querySelector(".assignment-row");
+            if (!firstRow) return;
+
+            const newRow = firstRow.cloneNode(true);
+            newRow.querySelectorAll("select").forEach(function (select) {
+                select.value = "";
+            });
+
+            container.appendChild(newRow);
+            updateClassroomOptions();
+        });
+
+        container.addEventListener("change", function (event) {
+            if (event.target.classList.contains("classroom-select")) {
+                updateClassroomOptions();
+            }
+        });
+
+        container.addEventListener("click", function (event) {
+            if (!event.target.classList.contains("remove-assignment")) return;
+
+            const rows = container.querySelectorAll(".assignment-row");
+            if (rows.length > 1) {
+                event.target.closest(".assignment-row").remove();
+                updateClassroomOptions();
+            }
+        });
+
+        updateClassroomOptions();
+    });
+})();
+</script>
+{% endblock %}

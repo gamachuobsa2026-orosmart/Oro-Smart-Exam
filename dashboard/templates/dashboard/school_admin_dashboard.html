@@ -9,6 +9,34 @@
 
             <h5 class="mt-4">School Information</h5>
 
+<div class="row g-3 mt-2 mb-3">
+    <div class="col-6 col-lg-3">
+        <div class="card p-3">
+            <small>Teachers</small>
+            <h3 data-stat="total_teachers">0</h3>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card p-3">
+            <small>Students</small>
+            <h3 data-stat="total_students">0</h3>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card p-3">
+            <small>Classes</small>
+            <h3 data-stat="total_classes">0</h3>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card p-3">
+            <small>Exams</small>
+            <h3 data-stat="total_exams">0</h3>
+        </div>
+    </div>
+</div>
+
+
             <p>
                 <strong>School:</strong>
                 {{ school.school_name }}
@@ -24,8 +52,45 @@
                 <i class="bi bi-gear-fill"></i>
                 Manage School Settings
             </a>
+
+<a href="{% url 'registration-applications' %}"
+   class="btn btn-success mt-3">
+    Review Teacher / Student Applications
+    <span class="badge bg-light text-dark">
+        <span data-stat="pending_applications_count">{{ pending_applications_count }}</span>
+    </span>
+</a>
+
         </div>
     </div>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("{% url 'dashboard-school-admin-api' %}", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            console.error("School Admin API failed:", response.status);
+            return;
+        }
+
+        const payload = await response.json();
+        const statistics = payload.statistics || {};
+
+        document.querySelectorAll("[data-stat]").forEach(function (element) {
+            const key = element.dataset.stat;
+            if (statistics[key] !== undefined && statistics[key] !== null) {
+                element.textContent = statistics[key];
+            }
+        });
+    } catch (error) {
+        console.error("School Admin dashboard API error:", error);
+    }
+});
+</script>
+
 {% endblock %}

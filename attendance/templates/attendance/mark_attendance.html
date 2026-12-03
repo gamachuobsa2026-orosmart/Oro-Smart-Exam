@@ -1,1 +1,60 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mark Attendance</title><style>body{font-family:Arial;background:#f4f6f8;padding:15px}.box{max-width:1000px;margin:auto;background:#fff;padding:20px;border-radius:14px}select,input{padding:9px;width:100%;box-sizing:border-box}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #ddd;padding:8px}button,a{padding:9px 13px;border:0;border-radius:6px;background:#1769aa;color:#fff;text-decoration:none}</style></head><body><div class="box"><h2>Mark Attendance</h2><form method="get"><label>Classroom</label><select name="classroom" onchange="this.form.submit()"><option value="">Choose class</option>{% for a in assignments %}<option value="{{a.classroom.id}}" {% if selected and selected.id == a.classroom.id %}selected{% endif %}>{{a.classroom}} — {{a.subject.name}}</option>{% endfor %}</select></form>{% if selected %}<form method="post">{% csrf_token %}<input type="hidden" name="classroom" value="{{selected.id}}"><label>Date</label><input type="date" name="date" value="{{today|date:'Y-m-d'}}"><table><tr><th>Student</th><th>Status</th></tr>{% for s in students %}<tr><td>{{s.student_id}} — {{s.full_name}}</td><td><select name="status_{{s.user.id}}"><option value="PRESENT">Present</option><option value="ABSENT">Absent</option><option value="LATE">Late</option></select></td></tr>{% endfor %}</table><br><button>Save Attendance</button></form>{% endif %}<p><a href="{% url 'attendance-home' %}">Back</a></p></div></body></html>
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mark Attendance</title>
+<style>
+body{font-family:Arial;background:#f4f6f8;padding:15px}
+.box{max-width:1000px;margin:auto;background:white;padding:20px;border-radius:14px}
+select,input{padding:9px;width:100%;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ddd;padding:8px}
+button,a{padding:9px 13px;border:0;border-radius:6px;background:#1769aa;color:white;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Mark Attendance</h2>
+<form method="get">
+<label>Classroom</label>
+<select name="classroom" onchange="this.form.submit()">
+<option value="">Choose class</option>
+{% for a in assignments %}
+<option value="{{ a.classroom.id }}" {% if selected and selected.id == a.classroom.id %}selected{% endif %}>
+{{ a.classroom }} — {{ a.subject.name }}
+</option>
+{% endfor %}
+</select>
+</form>
+
+{% if selected %}
+<form method="post">
+{% csrf_token %}
+<input type="hidden" name="classroom" value="{{ selected.id }}">
+<label>Date</label>
+<input type="date" name="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required>
+<table>
+<tr><th>Student</th><th>Status</th></tr>
+{% for s in students %}
+<tr>
+<td>{{ s.student_id }} — {{ s.user.get_full_name|default:s.user.username }}</td>
+<td>
+<select name="status_{{ s.user.id }}">
+<option value="PRESENT">Present</option>
+<option value="ABSENT">Absent</option>
+<option value="LATE">Late</option>
+</select>
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="2">No active students in this classroom.</td></tr>
+{% endfor %}
+</table>
+<br>
+<button type="submit">Save Attendance</button>
+</form>
+{% endif %}
+<p><a href="{% url 'attendance-home' %}">Back</a></p>
+</div>
+</body>
+</html>

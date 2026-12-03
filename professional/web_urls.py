@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (
     lesson_plan_generator, lesson_plan_list, lesson_plan_pdf, weekly_lesson_plan_pdf, edit_lesson_plan, delete_lesson_plan,
     annual_lesson_plan_create, annual_lesson_plan_pdf, annual_lesson_plan_delete, dow_create, dow_detail, dow_activity_add, dow_monthly_report, dow_pdf, dow_monthly_pdf, dow_delete,
-    monthly_work, monthly_work_pdf, monthly_work_delete, cpd_list, teacher_assistant_page, teacher_assistant_delete,
+    monthly_work, monthly_work_pdf, monthly_work_delete, teacher_assistant_page, teacher_assistant_delete,
 )
 urlpatterns=[
  path("",lesson_plan_list,name="professional-home"),
@@ -26,5 +26,4 @@ urlpatterns=[
  path("monthly-work/<int:pk>/delete/",monthly_work_delete,name="monthly-work-delete"),
  path("teacher-assistant/",teacher_assistant_page,name="teacher-assistant-page"),
  path("teacher-assistant/<int:pk>/delete/",teacher_assistant_delete,name="teacher-assistant-delete"),
- path("cpd/",cpd_list,name="cpd-list"),
 ]

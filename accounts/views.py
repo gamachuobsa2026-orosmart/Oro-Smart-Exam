@@ -32,39 +32,21 @@ from django.views.decorators.http import require_POST
 # =========================
 
 class RegisterView(APIView):
-
+    """
+    Public API registration is disabled.
+    New accounts must use the approval application workflow.
+    """
 
     def post(self, request):
-
-        serializer = RegisterSerializer(
-            data=request.data
-        )
-
-
-        if serializer.is_valid():
-
-            user = serializer.save()
-
-
-            return Response(
-
-                UserSerializer(user).data,
-
-                status=201
-
-            )
-
-
         return Response(
-
-            serializer.errors,
-
-            status=400
-
+            {
+                "detail": (
+                    "Direct registration is disabled. "
+                    "Submit a registration application for approval."
+                )
+            },
+            status=403,
         )
-
-
-
 
 
 # =========================

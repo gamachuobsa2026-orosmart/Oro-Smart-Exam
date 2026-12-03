@@ -215,30 +215,36 @@
 
 <script>
 (function () {
-
     const container = document.getElementById("assignmentContainer");
     const addButton = document.getElementById("addAssignment");
 
-    function filterClassrooms(row) {
-        const select = row.querySelector(".classroom-select");
+    function updateClassroomOptions() {
+        const rows = container.querySelectorAll(".assignment-row");
+        const selectedClassrooms = new Set();
 
-        if (!select) return;
-
-        const selected = select.value;
-
-        Array.from(select.options).forEach(function (option) {
-            if (!option.value) return;
-
-            option.hidden = false;
-            option.disabled = false;
+        rows.forEach(function (row) {
+            const select = row.querySelector(".classroom-select");
+            if (select && select.value) {
+                selectedClassrooms.add(select.value);
+            }
         });
 
-        select.value = selected;
+        rows.forEach(function (row) {
+            const select = row.querySelector(".classroom-select");
+            if (!select) return;
+
+            Array.from(select.options).forEach(function (option) {
+                if (!option.value) return;
+
+                option.disabled =
+                    selectedClassrooms.has(option.value) &&
+                    select.value !== option.value;
+            });
+        });
     }
 
     function addRow() {
         const first = container.querySelector(".assignment-row");
-
         if (!first) return;
 
         const row = first.cloneNode(true);
@@ -248,10 +254,16 @@
         });
 
         container.appendChild(row);
+        updateClassroomOptions();
     }
 
-    container.addEventListener("click", function (event) {
+    container.addEventListener("change", function (event) {
+        if (event.target.classList.contains("classroom-select")) {
+            updateClassroomOptions();
+        }
+    });
 
+    container.addEventListener("click", function (event) {
         if (!event.target.classList.contains("remove-assignment")) {
             return;
         }
@@ -260,15 +272,12 @@
 
         if (rows.length > 1) {
             event.target.closest(".assignment-row").remove();
+            updateClassroomOptions();
         }
     });
 
     addButton.addEventListener("click", addRow);
-
-    container.querySelectorAll(".assignment-row").forEach(function (row) {
-        filterClassrooms(row);
-    });
-
+    updateClassroomOptions();
 })();
 </script>
 

@@ -33,7 +33,7 @@ Available Exams
 </h5>
 
 <h2>
-{{ available_exams|default:"0" }}
+<span data-stat="available_exams">{{ available_exams|default:"0" }}</span>
 </h2>
 
 </div>
@@ -54,7 +54,7 @@ Completed Exams
 </h5>
 
 <h2>
-{{ completed_exams|default:"0" }}
+<span data-stat="completed_exams">{{ completed_exams|default:"0" }}</span>
 </h2>
 
 </div>
@@ -75,7 +75,7 @@ Average Mark
 </h5>
 
 <h2>
-{{ average|default:"0" }}%
+<span data-stat="average">{{ average|default:"0" }}</span>%
 </h2>
 
 </div>
@@ -96,7 +96,7 @@ Rank
 </h5>
 
 <h2>
-{{ rank|default:"-" }}
+<span data-stat="rank">{{ rank|default:"-" }}</span>
 </h2>
 
 </div>
@@ -357,5 +357,37 @@ No Available Exams
 
 </div>
 
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("{% url 'student-dashboard-api' %}", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            console.error("Student API failed:", response.status);
+            return;
+        }
+
+        const payload = await response.json();
+        const statistics = payload.statistics || {};
+
+        document.querySelectorAll("[data-stat]").forEach(function (element) {
+            const key = element.dataset.stat;
+            if (statistics[key] !== undefined && statistics[key] !== null) {
+                const value = statistics[key];
+                element.textContent =
+                    key === "average" && Number.isFinite(Number(value))
+                    ? Number(value).toFixed(2)
+                    : value;
+            }
+        });
+    } catch (error) {
+        console.error("Student dashboard API error:", error);
+    }
+});
+</script>
 
 {% endblock %}

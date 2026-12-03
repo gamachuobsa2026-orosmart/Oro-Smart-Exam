@@ -132,13 +132,39 @@ def get_remark(mark):
 # ==========================
 
 def is_teacher_or_admin(user):
-    return (
-        user.is_staff
-        or user.is_superuser
-        or hasattr(user, "teacher_profile")
-    )
+    if not user or not user.is_authenticated or not user.is_active:
+        return False
 
+    role = getattr(user, "role", None)
 
+    if role == "ADMIN":
+        return bool(user.is_superuser)
+
+    if role == "SCHOOL_ADMIN":
+        school_id = getattr(user, "school_id", None)
+        return bool(
+            not user.is_superuser
+            and school_id
+            and School.objects.filter(
+                pk=school_id,
+                approval_status="APPROVED",
+            ).exists()
+        )
+
+    if role == "TEACHER":
+        teacher = getattr(user, "teacher_profile", None)
+        return bool(
+            not user.is_superuser
+            and teacher
+            and teacher.is_active
+            and teacher.school_id
+            and School.objects.filter(
+                pk=teacher.school_id,
+                approval_status="APPROVED",
+            ).exists()
+        )
+
+    return False
 def is_student(user):
     return hasattr(user, "student_profile")
 
@@ -182,107 +208,114 @@ def my_result(request):
 
 @login_required
 def result_selection(request):
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_active:
+        raise PermissionDenied
+
+    if role == "ADMIN":
+        if not user.is_superuser:
+            raise PermissionDenied
+
+    elif role == "SCHOOL_ADMIN":
+        if (
+            user.is_superuser
+            or not user.school_id
+            or not School.objects.filter(
+                pk=user.school_id,
+                approval_status="APPROVED"
+            ).exists()
+        ):
+            raise PermissionDenied
+
+    elif role == "TEACHER":
+        teacher = getattr(user, "teacher_profile", None)
+
+        if (
+            user.is_superuser
+            or teacher is None
+            or not teacher.is_active
+            or not teacher.school_id
+            or not School.objects.filter(
+                pk=teacher.school_id,
+                approval_status="APPROVED"
+            ).exists()
+        ):
+            raise PermissionDenied
+
+    else:
+        raise PermissionDenied
 
     form = SelectionForm(
-        request.POST or None
+        request.POST or None,
+        user=user,
     )
 
-    if request.method == "POST":
+    if request.method == "POST" and form.is_valid():
+        academic_year = form.cleaned_data["academic_year"]
+        grade = form.cleaned_data["grade"]
+        classroom = form.cleaned_data["classroom"]
+        subject = form.cleaned_data["subject"]
+        semester = form.cleaned_data["semester"]
+        action = form.cleaned_data["action"]
 
-        if form.is_valid():
+        request.session["academic_year"] = academic_year.id
+        request.session["grade"] = grade.id
+        request.session["classroom"] = classroom.id
+        request.session["subject"] = subject.id
+        request.session["semester"] = semester
+        request.session["school"] = classroom.school_id
 
-            academic_year = (
-                form.cleaned_data["academic_year"]
+        request.session.pop("assignment", None)
+        request.session.pop("assignment_id", None)
+
+        if role == "TEACHER":
+            assignment = TeacherAssignment.objects.filter(
+                teacher=user.teacher_profile,
+                classroom=classroom,
+                subject=subject,
+                is_active=True,
+            ).first()
+
+            if assignment is None:
+                raise PermissionDenied
+
+            request.session["assignment"] = assignment.id
+            request.session["assignment_id"] = assignment.id
+
+        request.session.save()
+
+        if action == "marklist":
+            return redirect("marklist")
+
+        if action == "roster":
+            return redirect("roster")
+
+        if action == "reportcard":
+            students = StudentProfile.objects.filter(
+                classroom=classroom,
+                classroom__school__approval_status="APPROVED",
+                school=classroom.school,
+                is_active=True,
+            ).select_related(
+                "user", "classroom"
+            ).order_by(
+                "user__first_name",
+                "user__last_name",
             )
 
-            grade = (
-                form.cleaned_data["grade"]
+            return render(
+                request,
+                "results/reportcard_selection.html",
+                {"students": students}
             )
-
-            classroom = (
-                form.cleaned_data["classroom"]
-            )
-
-            subject = (
-                form.cleaned_data["subject"]
-            )
-
-            semester = (
-                form.cleaned_data["semester"]
-            )
-
-            # ==========================
-            # SAVE SESSION
-            # ==========================
-
-            request.session["academic_year"] = (
-                academic_year.id
-            )
-
-            request.session["grade"] = (
-                grade.id
-            )
-
-            request.session["classroom"] = (
-                classroom.id
-            )
-
-            request.session["subject"] = (
-                subject.id
-            )
-
-            request.session["semester"] = (
-                semester
-            )
-
-            request.session.save()
-
-
-            action = (
-                form.cleaned_data["action"]
-            )
-
-
-            if action == "marklist":
-
-                return redirect(
-                    "marklist"
-                )
-
-
-            elif action == "roster":
-
-                return redirect(
-                    "roster"
-                )
-
-
-            elif action == "reportcard":
-
-                students = StudentProfile.objects.filter(
-                    classroom=classroom,
-                    is_active=True
-                )
-
-
-                return render(
-                    request,
-                    "results/reportcard_selection.html",
-                    {
-                        "students": students
-                    }
-                )
-
 
     return render(
         request,
         "results/selection.html",
-        {
-            "form": form
-        }
+        {"form": form}
     )
-
-
 
 def calculate_age(birth_date):
 
@@ -312,18 +345,19 @@ def safe_float(value, default=0.0):
 
 
 def can_manage_marklist(user):
-    if not user.is_authenticated:
+    if not user or not user.is_authenticated or not user.is_active:
         return False
 
-    if user.is_superuser or getattr(user, "role", None) == "ADMIN":
-        return True
-
     role = getattr(user, "role", None)
+
+    if role == "ADMIN":
+        return bool(user.is_superuser)
 
     if role == "SCHOOL_ADMIN":
         school_id = getattr(user, "school_id", None)
         return bool(
-            school_id
+            not user.is_superuser
+            and school_id
             and School.objects.filter(
                 pk=school_id,
                 approval_status="APPROVED",
@@ -333,7 +367,8 @@ def can_manage_marklist(user):
     if role == "TEACHER":
         teacher = getattr(user, "teacher_profile", None)
         return bool(
-            teacher
+            not user.is_superuser
+            and teacher
             and teacher.is_active
             and teacher.school_id
             and School.objects.filter(
@@ -343,7 +378,6 @@ def can_manage_marklist(user):
         )
 
     return False
-
 @login_required
 @user_passes_test(can_manage_marklist)
 def marklist(request):
@@ -360,7 +394,7 @@ def marklist(request):
     elif role == "SCHOOL_ADMIN":
         school_id = user.school_id
 
-    elif user.is_superuser or role == "ADMIN":
+    elif role == "ADMIN" and user.is_superuser:
         school_id = request.session.get("school")
 
     else:
@@ -460,6 +494,9 @@ def marklist(request):
     ).order_by("student_id")
 
     if request.method == "POST":
+        if role == "ADMIN":
+            raise PermissionDenied
+
         action = request.POST.get("action")
 
         if action == "delete":
@@ -622,6 +659,30 @@ def roster(request):
     """
 
     # ==========================================================
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_active:
+        raise PermissionDenied
+
+    if role == "ADMIN":
+        if not user.is_superuser:
+            raise PermissionDenied
+    elif role == "SCHOOL_ADMIN":
+        if user.is_superuser or not user.school_id:
+            raise PermissionDenied
+    elif role == "TEACHER":
+        if user.is_superuser:
+            raise PermissionDenied
+        teacher = getattr(user, "teacher_profile", None)
+        if not teacher or not teacher.is_active or not teacher.school_id:
+            raise PermissionDenied
+    else:
+        raise PermissionDenied
+    if role == "ADMIN" and request.method not in ("GET", "HEAD", "OPTIONS"):
+        raise PermissionDenied
+
+
     # 1. GET SELECTION
     # ==========================================================
 
@@ -684,9 +745,19 @@ def roster(request):
             "grade",
             "homeroom_teacher"
         )
-        .all()
+        .filter(school__approval_status="APPROVED")
         .order_by("name")
     )
+
+    if role == "SCHOOL_ADMIN":
+        if school_id and str(school_id) != str(user.school_id):
+            raise PermissionDenied
+        school_id = user.school_id
+
+    elif role == "TEACHER":
+        if school_id and str(school_id) != str(teacher.school_id):
+            raise PermissionDenied
+        school_id = teacher.school_id
 
     if school_id:
         classroom_qs = classroom_qs.filter(
@@ -714,6 +785,25 @@ def roster(request):
     school = classroom.school if classroom else None
 
     # ==========================================================
+    if not school or school.approval_status != "APPROVED":
+        raise PermissionDenied
+
+    if academic_year.school_id != school.pk:
+        raise PermissionDenied
+
+    if role == "SCHOOL_ADMIN" and school.pk != user.school_id:
+        raise PermissionDenied
+
+    if role == "TEACHER":
+        if school.pk != teacher.school_id:
+            raise PermissionDenied
+        if not TeacherAssignment.objects.filter(
+            teacher=teacher,
+            classroom=classroom,
+            is_active=True,
+        ).exists():
+            raise PermissionDenied
+
     # 7. STUDENTS
     # ==========================================================
 
@@ -721,6 +811,7 @@ def roster(request):
         StudentProfile.objects
         .filter(
             classroom=classroom,
+            school_id=school.pk,
             is_active=True
         )
         .order_by("student_id")
@@ -751,7 +842,7 @@ def roster(request):
 
     subjects = (
         Subject.objects
-        .filter(id__in=subject_ids)
+        .filter(id__in=subject_ids, school=school)
         .order_by("name")
     )
 
@@ -845,10 +936,7 @@ def roster(request):
         # 13. STATUS
         # ======================================================
 
-        status = calculate_roster_status(
-            average,
-            missing_subject
-        )
+        status = calculate_roster_status(average, missing_subject, classroom.school_id)
 
         # ======================================================
         # 14. ADD STUDENT
@@ -932,46 +1020,47 @@ def roster(request):
         # MarkList irraa subject-level data gara Roster tti kuufama.
         # ==========================================================
 
-        for row in ranking:
+        if role not in ("ADMIN", "SUPERADMIN"):
+            for row in ranking:
 
-            student = row["student"]
+                student = row["student"]
 
-            for subject in subjects:
+                for subject in subjects:
 
-                subject_mark = row["subjects"].get(
-                    subject.name,
-                    0
-                )
+                    subject_mark = row["subjects"].get(
+                        subject.name,
+                        0
+                    )
 
-                Roster.objects.update_or_create(
-                    student=student,
-                    classroom=classroom,
-                    academic_year=academic_year,
-                    semester=semester,
-                    subject=subject,
-                    defaults={
-                        "total": subject_mark,
+                    Roster.objects.update_or_create(
+                        student=student,
+                        classroom=classroom,
+                        academic_year=academic_year,
+                        semester=semester,
+                        subject=subject,
+                        defaults={
+                            "total": subject_mark,
 
-                        "average": subject_mark,
+                            "average": subject_mark,
 
-                        "rank_sem1": (
-                            row["rank"]
-                            if semester == "I"
-                            else 0
-                        ),
+                            "rank_sem1": (
+                                row["rank"]
+                                if semester == "I"
+                                else 0
+                            ),
 
-                        "rank_sem2": (
-                            row["rank"]
-                            if semester == "II"
-                            else 0
-                        ),
+                            "rank_sem2": (
+                                row["rank"]
+                                if semester == "II"
+                                else 0
+                            ),
 
-                        "rank_annual": 0,
+                            "rank_annual": 0,
 
-                        "status": row["status"],
-                    },
-                )
- # ==========================================================
+                            "status": row["status"],
+                        },
+                    )
+     # ==========================================================
     # 17. FOOTER INFORMATION
     # ==========================================================
 
@@ -1087,7 +1176,8 @@ def calculate_age(birth_date):
 
 def calculate_roster_status(
     average,
-    missing_subject
+    missing_subject,
+    school_id
 ):
     """
     Determine annual roster status using the active
@@ -1095,6 +1185,7 @@ def calculate_roster_status(
     """
 
     formula = ResultFormula.objects.filter(
+        school_id=school_id,
         name="roster_annual",
         is_active=True
     ).first()
@@ -1188,6 +1279,29 @@ def get_roster_status(student, year=None):
 @login_required
 @user_passes_test(is_teacher_or_admin)
 def roster_annual(request):
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_active:
+        raise PermissionDenied
+
+    if role == "ADMIN":
+        if not user.is_superuser:
+            raise PermissionDenied
+    elif role == "SCHOOL_ADMIN":
+        if user.is_superuser or not user.school_id:
+            raise PermissionDenied
+    elif role == "TEACHER":
+        if user.is_superuser:
+            raise PermissionDenied
+        teacher = getattr(user, "teacher_profile", None)
+        if not teacher or not teacher.is_active or not teacher.school_id:
+            raise PermissionDenied
+    else:
+        raise PermissionDenied
+    if role == "ADMIN" and request.method not in ("GET", "HEAD", "OPTIONS"):
+        raise PermissionDenied
+
 
     # ==========================================================
     # ANNUAL ROSTER FILTER VALUES
@@ -1230,46 +1344,39 @@ def roster_annual(request):
 
     # ==========================================================
     # 2. CLASSROOMS
-    # ==========================================================
-    classrooms = ClassRoom.objects.all().order_by("name")
+    if role == "SCHOOL_ADMIN":
+        if school_id and str(school_id) != str(user.school_id):
+            raise PermissionDenied
+        school_id = user.school_id
+
+    elif role == "TEACHER":
+        if school_id and str(school_id) != str(teacher.school_id):
+            raise PermissionDenied
+        school_id = teacher.school_id
+
+    classrooms = ClassRoom.objects.filter(
+        school__approval_status="APPROVED"
+    ).order_by("name")
 
     if school_id:
-        classrooms = classrooms.filter(
-            school_id=school_id
-        )
+        classrooms = classrooms.filter(school_id=school_id)
 
     if grade_id:
-        classrooms = classrooms.filter(
-            grade_id=grade_id
-        )
+        classrooms = classrooms.filter(grade_id=grade_id)
 
-    # ==========================================================
+    if role == "TEACHER":
+        assigned_classroom_ids = TeacherAssignment.objects.filter(
+            teacher=teacher,
+            is_active=True,
+        ).values_list("classroom_id", flat=True)
+        classrooms = classrooms.filter(id__in=assigned_classroom_ids)
+
     # 3. SELECT CLASSROOM
-    # ==========================================================
     if classroom_id:
-        classroom = get_object_or_404(
-            classrooms,
-            id=classroom_id
-        )
+        classroom = get_object_or_404(classrooms, id=classroom_id)
     else:
         classroom = classrooms.first()
 
-    # ==========================================================
-    # 4. SELECT ACADEMIC YEAR
-    # ==========================================================
-    if academic_year_id:
-        academic_year = get_object_or_404(
-            AcademicYear,
-            id=academic_year_id
-        )
-    else:
-        academic_year = AcademicYear.objects.filter(
-            is_active=True
-        ).first()
-
-    # ==========================================================
-    # 5. NO CLASSROOM
-    # ==========================================================
     if not classroom:
         return render(
             request,
@@ -1278,22 +1385,64 @@ def roster_annual(request):
                 "classrooms": classrooms,
                 "roster": [],
                 "subjects": [],
-                "academic_year": academic_year,
+                "academic_year": None,
             }
         )
 
-    # ==========================================================
+    school = classroom.school
+    if not school or school.approval_status != "APPROVED":
+        raise PermissionDenied
+
+    if role == "SCHOOL_ADMIN" and school.pk != user.school_id:
+        raise PermissionDenied
+
+    if role == "TEACHER":
+        if school.pk != teacher.school_id:
+            raise PermissionDenied
+        if not TeacherAssignment.objects.filter(
+            teacher=teacher,
+            classroom=classroom,
+            is_active=True,
+        ).exists():
+            raise PermissionDenied
+
+    # 4. SELECT ACADEMIC YEAR
+    if academic_year_id:
+        academic_year = get_object_or_404(
+            AcademicYear,
+            id=academic_year_id,
+            school=school,
+        )
+    else:
+        academic_year = AcademicYear.objects.filter(
+            school=school,
+            is_active=True,
+        ).first()
+
+    if not academic_year:
+        return render(
+            request,
+            "results/roster_annual.html",
+            {
+                "classrooms": classrooms,
+                "roster": [],
+                "subjects": [],
+                "academic_year": None,
+            }
+        )
+
     # 6. STUDENTS
     # ==========================================================
     students = StudentProfile.objects.filter(
         classroom=classroom,
+        school_id=school.pk,
         is_active=True
     ).order_by("student_id")
 
     # ==========================================================
     # 7. SUBJECTS
     # ==========================================================
-    subjects = Subject.objects.all().order_by("name")
+    subjects = Subject.objects.filter(school=school).order_by("name")
 
 # ==========================================================
     # 8. ANNUAL ROSTER DATA
@@ -1563,10 +1712,7 @@ def roster_annual(request):
 
         else:
 
-            status = calculate_roster_status(
-                avg_annual,
-                0
-            )
+            status = calculate_roster_status(avg_annual, 0, classroom.school_id)
 
         # ======================================================
         # ADD STUDENT
@@ -1674,23 +1820,24 @@ def roster_annual(request):
     # Semester Roster hin haqamu, hin overwrite ta'u.
     # ==========================================================
 
-    for row in roster:
+    if role not in ("ADMIN", "SUPERADMIN"):
+        for row in roster:
 
-        Roster.objects.update_or_create(
-            student=row["student"],
-            classroom=classroom,
-            academic_year=academic_year,
-            semester="I",
-            subject=None,
-            defaults={
-                "total": row["total_av"],
-                "average": row["avg_av"],
-                "rank_sem1": row["rank_sem1"],
-                "rank_sem2": row["rank_sem2"],
-                "rank_annual": row["rank_av"],
-                "status": row["status"],
-            },
-        )
+            Roster.objects.update_or_create(
+                student=row["student"],
+                classroom=classroom,
+                academic_year=academic_year,
+                semester="I",
+                subject=None,
+                defaults={
+                    "total": row["total_av"],
+                    "average": row["avg_av"],
+                    "rank_sem1": row["rank_sem1"],
+                    "rank_sem2": row["rank_sem2"],
+                    "rank_annual": row["rank_av"],
+                    "status": row["status"],
+                },
+            )
 
     # ==========================================================
     # 13. FOOTER INFORMATION
@@ -1785,7 +1932,29 @@ def transfer_marklist_to_roster(request):
     from django.db import transaction
     from django.contrib import messages
 
-    # Filannoo marklist duraan session keessatti kuufame fayyadami.
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_authenticated or not user.is_active:
+        return redirect("web-login")
+
+    # Global roles must be exact, active superuser accounts.
+    if role == "ADMIN":
+        if not user.is_superuser:
+            messages.error(request, "Invalid global administrator permissions.")
+            return redirect("roster")
+
+        # ADMIN fi SUPERADMIN: view-only; transfer gochuu hin danda'an.
+        if request.method == "POST":
+            messages.error(
+                request,
+                "You have read-only access. Marklist transfer is not allowed."
+            )
+            return redirect("roster")
+    elif role not in ("SCHOOL_ADMIN", "TEACHER"):
+        messages.error(request, "You are not allowed to transfer marks.")
+        return redirect("roster")
+
     year_id = request.session.get("academic_year")
     classroom_id = request.session.get("classroom")
     subject_id = request.session.get("subject")
@@ -1796,6 +1965,64 @@ def transfer_marklist_to_roster(request):
             "Please select the academic year, classroom and subject first."
         )
         return redirect("marklist_selection")
+
+    # Filannoo sadan mana barumsaa tokko irraa ta'uu mirkaneessi.
+    classroom = get_object_or_404(
+        ClassRoom.objects.select_related("school"),
+        pk=classroom_id,
+        school__approval_status="APPROVED",
+    )
+    school = classroom.school
+
+    academic_year = get_object_or_404(
+        AcademicYear,
+        pk=year_id,
+        school=school,
+    )
+    subject = get_object_or_404(
+        Subject,
+        pk=subject_id,
+        school=school,
+    )
+
+    teacher_profile = None
+
+    if role == "SCHOOL_ADMIN":
+        if user.is_superuser or user.school_id != school.pk:
+            messages.error(
+                request,
+                "You can only transfer marks for your own school."
+            )
+            return redirect("roster")
+
+    elif role == "TEACHER":
+        if user.is_superuser:
+            messages.error(request, "Invalid teacher account permissions.")
+            return redirect("roster")
+
+        teacher_profile = getattr(user, "teacher_profile", None)
+
+        if (
+            not teacher_profile
+            or not teacher_profile.is_active
+            or teacher_profile.school_id != school.pk
+        ):
+            messages.error(request, "Your teacher profile is not valid for this school.")
+            return redirect("roster")
+
+        assigned = TeacherAssignment.objects.filter(
+            teacher=teacher_profile,
+            classroom=classroom,
+            subject=subject,
+            is_active=True,
+        ).exists()
+
+        if not assigned:
+            messages.error(
+                request,
+                "You are not assigned to this classroom and subject."
+            )
+            return redirect("roster")
 
     if request.method == "POST":
         semester = request.POST.get("semester")
@@ -1812,30 +2039,13 @@ def transfer_marklist_to_roster(request):
             return redirect("transfer_marklist_to_roster")
 
         filters = {
-            "academic_year_id": year_id,
-            "classroom_id": classroom_id,
-            "subject_id": subject_id,
+            "academic_year": academic_year,
+            "classroom": classroom,
+            "subject": subject,
             "semester": semester,
             "student__isnull": False,
+            "student__school": school,
         }
-
-        # Barsiisaan hojii kanaaf ramadame ta'uu mirkaneessi.
-        if hasattr(request.user, "teacher_profile") and not (
-            request.user.is_staff or request.user.is_superuser
-        ):
-            assigned = TeacherAssignment.objects.filter(
-                teacher=request.user.teacher_profile,
-                classroom_id=classroom_id,
-                subject_id=subject_id,
-                is_active=True,
-            ).exists()
-
-            if not assigned:
-                messages.error(
-                    request,
-                    "You are not assigned to this classroom and subject."
-                )
-                return redirect("roster")
 
         marks = MarkList.objects.filter(**filters)
 
@@ -1882,21 +2092,30 @@ def transfer_marklist_to_roster(request):
     )
 
 
+
 # DOWNLOAD MARKLIST PDF
 # ==========================
 
 @login_required
 @user_passes_test(is_teacher_or_admin)
 def download_marklist(request):
+    if request.method != "GET":
+        raise PermissionDenied
+
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_authenticated or not user.is_active:
+        return redirect("web-login")
+
+    if role not in ("ADMIN", "SCHOOL_ADMIN", "TEACHER"):
+        return redirect("result_selection")
 
     academic_year_id = request.session.get("academic_year")
     semester = request.session.get("semester")
     classroom_id = request.session.get("classroom")
     subject_id = request.session.get("subject")
 
-    # ---------------------------------
-    # SESSION VALIDATION
-    # ---------------------------------
     if not academic_year_id or not semester:
         return redirect("result_selection")
 
@@ -1904,40 +2123,72 @@ def download_marklist(request):
         return redirect("result_selection")
 
     classroom = get_object_or_404(
-        ClassRoom,
-        id=classroom_id
+        ClassRoom.objects.select_related("school"),
+        pk=classroom_id,
+        school__approval_status="APPROVED",
     )
+    school = classroom.school
+
+    if role == "ADMIN":
+        if not user.is_superuser:
+            return redirect("result_selection")
+
+    elif role == "SCHOOL_ADMIN":
+        if user.is_superuser or user.school_id != school.pk:
+            return redirect("result_selection")
+
+    elif role == "TEACHER":
+        if user.is_superuser:
+            return redirect("result_selection")
+
+        teacher = getattr(user, "teacher_profile", None)
+        if (
+            not teacher
+            or not teacher.is_active
+            or teacher.school_id != school.pk
+        ):
+            return redirect("result_selection")
+
+        assigned = TeacherAssignment.objects.filter(
+            teacher=teacher,
+            classroom=classroom,
+            subject_id=subject_id,
+            is_active=True,
+        ).exists()
+
+        if not assigned:
+            return redirect("result_selection")
 
     subject = get_object_or_404(
         Subject,
-        id=subject_id
+        pk=subject_id,
+        school=school,
     )
 
-    # ---------------------------------
-    # GET MARKLIST
-    # IMPORTANT:
-    # Academic Year + Semester filter
-    # ---------------------------------
+    academic_year = get_object_or_404(
+        AcademicYear,
+        pk=academic_year_id,
+        school=school,
+    )
+
     marks = (
         MarkList.objects
         .filter(
             classroom=classroom,
             subject=subject,
-            academic_year_id=academic_year_id,
+            academic_year=academic_year,
             semester=semester,
+            student__isnull=False,
+            student__school=school,
         )
         .select_related("student", "student__user")
         .order_by("student_id", "-updated_at", "-id")
     )
 
-    # ---------------------------------
-    # REMOVE DUPLICATE STUDENTS
-    # ---------------------------------
     unique_marks = []
     seen_students = set()
 
     for mark in marks:
-
         if not mark.student_id:
             continue
 
@@ -1946,7 +2197,6 @@ def download_marklist(request):
 
         seen_students.add(mark.student_id)
         unique_marks.append(mark)
-
     # ---------------------------------
     # PDF RESPONSE
     # ---------------------------------
@@ -2335,8 +2585,18 @@ def download_marklist(request):
 def _reportcard_students_for_user(request):
     user = request.user
 
+    if (
+        not user
+        or not user.is_authenticated
+        or not user.is_active
+    ):
+        raise PermissionDenied
+
+    role = getattr(user, "role", None)
+
     students = StudentProfile.objects.filter(
-        classroom__isnull=False
+        classroom__isnull=False,
+        classroom__school__approval_status="APPROVED",
     ).select_related(
         "user",
         "school",
@@ -2344,15 +2604,17 @@ def _reportcard_students_for_user(request):
         "classroom__grade",
     )
 
-    # Global Admin
-    if user.is_superuser or getattr(user, "role", None) == "ADMIN":
+    # ADMIN and SUPERADMIN: global read-only access.
+    if role == "ADMIN":
+        if not user.is_superuser:
+            raise PermissionDenied
         return students
 
-    # School Admin
-    if getattr(user, "role", None) == "SCHOOL_ADMIN":
-        school_id = user.school_id
+    # SCHOOL_ADMIN: own approved school only.
+    if role == "SCHOOL_ADMIN":
+        school_id = getattr(user, "school_id", None)
 
-        if not school_id:
+        if user.is_superuser or not school_id:
             raise PermissionDenied
 
         if not School.objects.filter(
@@ -2361,19 +2623,20 @@ def _reportcard_students_for_user(request):
         ).exists():
             raise PermissionDenied
 
-        return students.filter(
-            classroom__school_id=school_id
-        )
+        return students.filter(classroom__school_id=school_id)
 
-    # Teacher
-    if getattr(user, "role", None) == "TEACHER":
-        teacher = getattr(user, "teacher_profile", None)
-
-        if teacher is None or not teacher.is_active:
+    # TEACHER: assigned classrooms in own approved school only.
+    if role == "TEACHER":
+        if user.is_superuser:
             raise PermissionDenied
 
-        # Teacher must belong to an approved school.
-        if not teacher.school_id:
+        teacher = getattr(user, "teacher_profile", None)
+
+        if (
+            teacher is None
+            or not teacher.is_active
+            or not teacher.school_id
+        ):
             raise PermissionDenied
 
         if not School.objects.filter(
@@ -2382,7 +2645,6 @@ def _reportcard_students_for_user(request):
         ).exists():
             raise PermissionDenied
 
-        # Only assignments belonging to the teacher's own school.
         assignments = TeacherAssignment.objects.filter(
             teacher=teacher,
             is_active=True,
@@ -2395,10 +2657,13 @@ def _reportcard_students_for_user(request):
                 "classroom_id",
                 flat=True,
             )
-        )
+        ).distinct()
 
-    # Student: own report only
-    if getattr(user, "role", None) == "STUDENT":
+    # STUDENT: own report only.
+    if role == "STUDENT":
+        if user.is_superuser:
+            raise PermissionDenied
+
         profile = getattr(user, "student_profile", None)
 
         if profile is None or profile.classroom_id is None:
@@ -2699,7 +2964,7 @@ def marklist_selection(request):
     role = getattr(user, "role", None)
     teacher = None
 
-    if user.is_superuser or role == "ADMIN":
+    if role == "ADMIN" and user.is_superuser:
         schools = School.objects.filter(
             approval_status="APPROVED"
         ).order_by("school_name")
@@ -2859,35 +3124,97 @@ def marklist_selection(request):
     )
 
 
+
+
+def _roster_selection_scope(user):
+    """Limit roster selection to the user's authorized school."""
+
+    if not user.is_active:
+        raise PermissionDenied
+
+    role = getattr(user, "role", None)
+    teacher = None
+
+    if role == "ADMIN" and user.is_superuser:
+        schools = School.objects.filter(
+            approval_status="APPROVED"
+        )
+
+    elif role == "SCHOOL_ADMIN" and not user.is_superuser:
+        schools = School.objects.filter(
+            pk=user.school_id,
+            approval_status="APPROVED",
+        )
+
+    elif role == "TEACHER" and not user.is_superuser:
+        teacher = getattr(user, "teacher_profile", None)
+
+        if not teacher or not teacher.is_active or not teacher.school_id:
+            raise PermissionDenied
+
+        schools = School.objects.filter(
+            pk=teacher.school_id,
+            approval_status="APPROVED",
+        )
+
+    else:
+        raise PermissionDenied
+
+    if not schools.exists():
+        raise PermissionDenied
+
+    school_ids = list(
+        schools.values_list("id", flat=True)
+    )
+
+    grades = Grade.objects.filter(
+        school_id__in=school_ids
+    )
+
+    sections = ClassRoom.objects.filter(
+        school_id__in=school_ids,
+        grade__school_id__in=school_ids,
+    ).select_related(
+        "school", "grade"
+    )
+
+    academic_years = AcademicYear.objects.filter(
+        school_id__in=school_ids
+    )
+
+    if teacher is not None:
+        assignments = TeacherAssignment.objects.filter(
+            teacher=teacher,
+            is_active=True,
+            classroom__school_id__in=school_ids,
+            subject__school_id__in=school_ids,
+        )
+
+        classroom_ids = assignments.values_list(
+            "classroom_id", flat=True
+        )
+
+        sections = sections.filter(
+            id__in=classroom_ids
+        )
+
+        grades = grades.filter(
+            id__in=sections.values_list("grade_id", flat=True)
+        )
+
+    return schools, grades, sections, academic_years, teacher
+
+
+# =========================================================
+# 10. SEMESTER ROSTER SELECTION
+# =========================================================
+
 @login_required
 @user_passes_test(is_teacher_or_admin)
 def roster_selection(request):
-    """
-    Semester Roster Selection.
 
-    Filannoo:
-    - School
-    - Grade
-    - Section/Classroom
-    - Academic Year
-    - Semester
-    """
-
-    schools = School.objects.all().order_by("school_name")
-
-    grades = Grade.objects.all().order_by("name")
-
-    sections = (
-        ClassRoom.objects
-        .select_related("school", "grade")
-        .all()
-        .order_by("grade", "name")
-    )
-
-    academic_years = (
-        AcademicYear.objects
-        .all()
-        .order_by("-start_date")
+    schools, grades, sections, academic_years, teacher = (
+        _roster_selection_scope(request.user)
     )
 
     semesters = [
@@ -2895,104 +3222,58 @@ def roster_selection(request):
         ("II", "Semester II"),
     ]
 
-    # ==================================================
-    # POST — SAVE SELECTION
-    # ==================================================
     if request.method == "POST":
 
-        school_id = request.POST.get("school")
-        grade_id = request.POST.get("grade")
-        classroom_id = request.POST.get("classroom")
-        academic_year_id = request.POST.get("academic_year")
+        school = get_object_or_404(
+            schools,
+            pk=request.POST.get("school"),
+        )
+
+        grade = get_object_or_404(
+            grades.filter(school=school),
+            pk=request.POST.get("grade"),
+        )
+
+        classroom = get_object_or_404(
+            sections.filter(
+                school=school,
+                grade=grade,
+            ),
+            pk=request.POST.get("classroom"),
+        )
+
+        academic_year = get_object_or_404(
+            academic_years.filter(school=school),
+            pk=request.POST.get("academic_year"),
+        )
+
         semester = request.POST.get("semester")
 
-        # ------------------------------------------
-        # REQUIRED SELECTION CHECK
-        # ------------------------------------------
-        if not school_id:
-            return redirect("roster_selection")
-
-        if not grade_id:
-            return redirect("roster_selection")
-
-        if not classroom_id:
-            return redirect("roster_selection")
-
-        if not academic_year_id:
-            return redirect("roster_selection")
-
         if semester not in ("I", "II"):
-            return redirect("roster_selection")
+            raise PermissionDenied
 
-        # ------------------------------------------
-        # VERIFY SCHOOL
-        # ------------------------------------------
-        school = get_object_or_404(
-            School,
-            id=school_id,
-        )
+        if teacher is not None:
 
-        # ------------------------------------------
-        # VERIFY GRADE
-        # ------------------------------------------
-        grade = get_object_or_404(
-            Grade,
-            id=grade_id,
-        )
+            allowed = TeacherAssignment.objects.filter(
+                teacher=teacher,
+                classroom=classroom,
+                is_active=True,
+                classroom__school=school,
+            ).exists()
 
-        # ------------------------------------------
-        # VERIFY CLASSROOM
-        # ------------------------------------------
-        classroom = get_object_or_404(
-            ClassRoom,
-            id=classroom_id,
-            school=school,
-            grade=grade,
-        )
+            if not allowed:
+                raise PermissionDenied
 
-        # ------------------------------------------
-        # VERIFY ACADEMIC YEAR
-        # ------------------------------------------
-        academic_year = get_object_or_404(
-            AcademicYear,
-            id=academic_year_id,
-        )
-
-        # ------------------------------------------
-        # SAVE SELECTION TO SESSION
-        # ------------------------------------------
-        request.session["school"] = school.id
-        request.session["grade"] = grade.id
-        request.session["classroom"] = classroom.id
-        request.session["academic_year"] = academic_year.id
+        request.session["school"] = school.pk
+        request.session["grade"] = grade.pk
+        request.session["classroom"] = classroom.pk
+        request.session["academic_year"] = academic_year.pk
         request.session["semester"] = semester
 
         request.session.modified = True
 
-        # ------------------------------------------
-        # DEBUG
-        # ------------------------------------------
-        print("========================================")
-        print("ROSTER SELECTION SAVED")
-        print("SCHOOL       :", school.id, school.school_name)
-        print("GRADE        :", grade.id, grade.name)
-        print("CLASSROOM    :", classroom.id, classroom.name)
-        print(
-            "ACADEMIC YEAR:",
-            academic_year.id,
-            academic_year.name,
-        )
-        print("SEMESTER     :", semester)
-        print("========================================")
-
-        # ------------------------------------------
-        # OPEN SEMESTER ROSTER
-        # ------------------------------------------
         return redirect("roster")
 
-    # ==================================================
-    # GET — SHOW SELECTION PAGE
-    # ==================================================
     return render(
         request,
         "results/roster_selection.html",
@@ -3004,112 +3285,81 @@ def roster_selection(request):
             "semesters": semesters,
         },
     )
+
+
+# =========================================================
+# 11. ANNUAL ROSTER SELECTION
+# =========================================================
+
 @login_required
 @user_passes_test(is_teacher_or_admin)
 def roster_annual_selection(request):
 
-    schools = (
-        School.objects
-        .all()
-        .order_by("school_name")
+    schools, grades, sections, academic_years, teacher = (
+        _roster_selection_scope(request.user)
     )
-
-    grades = (
-        Grade.objects
-        .all()
-        .order_by("name")
-    )
-
-    sections = (
-        ClassRoom.objects
-        .select_related("school", "grade")
-        .all()
-        .order_by("grade", "name")
-    )
-
-    academic_years = (
-        AcademicYear.objects
-        .all()
-        .order_by("-start_date")
-    )
-
-    # ==========================================================
-    # READ SELECTION
-    # ==========================================================
 
     school_id = request.GET.get("school")
     grade_id = request.GET.get("grade")
     classroom_id = request.GET.get("classroom")
     academic_year_id = request.GET.get("academic_year")
 
-    # ==========================================================
-    # IF ALL VALUES EXIST
-    # OPEN ANNUAL ROSTER DIRECTLY
-    # ==========================================================
-
-    if (
-        school_id
-        and grade_id
-        and classroom_id
-        and academic_year_id
-    ):
+    if all((
+        school_id,
+        grade_id,
+        classroom_id,
+        academic_year_id,
+    )):
 
         school = get_object_or_404(
-            School,
-            id=school_id
+            schools,
+            pk=school_id,
         )
 
         grade = get_object_or_404(
-            Grade,
-            id=grade_id
+            grades.filter(school=school),
+            pk=grade_id,
         )
 
         classroom = get_object_or_404(
-            ClassRoom,
-            id=classroom_id,
-            school=school,
-            grade=grade
+            sections.filter(
+                school=school,
+                grade=grade,
+            ),
+            pk=classroom_id,
         )
 
         academic_year = get_object_or_404(
-            AcademicYear,
-            id=academic_year_id
+            academic_years.filter(school=school),
+            pk=academic_year_id,
         )
 
-        # ------------------------------------------------------
-        # SAVE ANNUAL SESSION
-        # ------------------------------------------------------
+        if teacher is not None:
 
-        request.session["annual_school"] = school.id
-        request.session["annual_grade"] = grade.id
-        request.session["annual_classroom"] = classroom.id
-        request.session["annual_academic_year"] = academic_year.id
+            allowed = TeacherAssignment.objects.filter(
+                teacher=teacher,
+                classroom=classroom,
+                is_active=True,
+                classroom__school=school,
+            ).exists()
+
+            if not allowed:
+                raise PermissionDenied
+
+        request.session["annual_school"] = school.pk
+        request.session["annual_grade"] = grade.pk
+        request.session["annual_classroom"] = classroom.pk
+        request.session["annual_academic_year"] = academic_year.pk
 
         request.session.modified = True
 
-        print("==========================================")
-        print("ANNUAL ROSTER SELECTION")
-        print("SCHOOL       :", school.id, school.school_name)
-        print("GRADE        :", grade.id, grade.name)
-        print("CLASSROOM    :", classroom.id, classroom.name)
-        print(
-            "ACADEMIC YEAR:",
-            academic_year.id,
-            academic_year.name
-        )
-        print("==========================================")
-
         return redirect(
             f"/official-marklist/roster_annual/"
-            f"?school={school.id}"
-            f"&grade={grade.id}"
-            f"&classroom={classroom.id}"
-            f"&academic_year={academic_year.id}"
+            f"?school={school.pk}"
+            f"&grade={grade.pk}"
+            f"&classroom={classroom.pk}"
+            f"&academic_year={academic_year.pk}"
         )
-
-    # ==========================================================
-    # SHOW SELECTION PAGE
-    # ==========================================================
 
     return render(
         request,
@@ -3119,24 +3369,5 @@ def roster_annual_selection(request):
             "grades": grades,
             "sections": sections,
             "academic_years": academic_years,
-        }
+        },
     )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,6 +1,6 @@
 from django.db import models
 from students.models import StudentProfile
-from school.models import ClassRoom, Subject, AcademicYear
+from school.models import ClassRoom, Subject, AcademicYear, School
 
 
 class StudentResult(models.Model):
@@ -72,6 +72,15 @@ class StudentResult(models.Model):
         return f"{self.student}-{self.subject}"
 
 class ResultFormula(models.Model):
+    school = models.ForeignKey(
+        School,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="result_formulas",
+    )
+
+
 
     name = models.CharField(
         max_length=100

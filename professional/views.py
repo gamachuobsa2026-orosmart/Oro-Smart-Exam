@@ -18697,3 +18697,329 @@ def lesson_plan_list(request):
     annual = AnnualLessonPlan.objects.filter(teacher=request.user).select_related("subject", "classroom").order_by("-created_at")
     return render(request, "professional/lesson_list.html", {"lessons": lessons, "annual_plans": annual})
 
+
+
+# ============================================================
+# FINAL MONTHLY WORK PERMISSIONS
+# TEACHER: own reports, create and delete
+# SCHOOL_ADMIN: read-only reports from own approved school
+# ADMIN: read-only reports across all schools
+# SUPERADMIN: no access
+# ============================================================
+
+@login_required
+def monthly_work(request):
+    user = request.user
+    role = getattr(user, "role", "")
+
+    if not user.is_active:
+        raise PermissionDenied
+
+    if role == "TEACHER":
+        if request.method == "POST":
+            TeacherMonthlyWork.objects.create(
+                teacher=user,
+                month=request.POST.get("month", "").strip(),
+                teaching_periods=int(request.POST.get("teaching_periods") or 0),
+                lesson_plans_completed=int(request.POST.get("lesson_plans_completed") or 0),
+                exams_prepared=int(request.POST.get("exams_prepared") or 0),
+                assessments_marked=int(request.POST.get("assessments_marked") or 0),
+                student_support_sessions=int(request.POST.get("student_support_sessions") or 0),
+                parent_contacts=int(request.POST.get("parent_contacts") or 0),
+                attendance_followups=int(request.POST.get("attendance_followups") or 0),
+                cpd_hours=request.POST.get("cpd_hours") or 0,
+                dow_activities_completed=int(request.POST.get("dow_activities_completed") or 0),
+                achievements=request.POST.get("achievements", ""),
+                challenges=request.POST.get("challenges", ""),
+                next_month_plan=request.POST.get("next_month_plan", ""),
+                evidence=request.POST.get("evidence", ""),
+            )
+            messages.success(request, "Monthly teacher work report saved.")
+            return redirect("monthly-work")
+
+        reports = TeacherMonthlyWork.objects.filter(
+            teacher=user
+        ).select_related("teacher").order_by("-created_at")
+
+    elif role == "SCHOOL_ADMIN":
+        if request.method != "GET":
+            raise PermissionDenied
+
+        school = get_object_or_404(
+            School,
+            pk=user.school_id,
+            approval_status="APPROVED",
+        )
+
+        reports = TeacherMonthlyWork.objects.filter(
+            teacher__school_id=school.pk,
+            teacher__role="TEACHER",
+        ).select_related("teacher").order_by("-created_at")
+
+    elif role == "ADMIN":
+        if request.method != "GET":
+            raise PermissionDenied
+
+        reports = TeacherMonthlyWork.objects.filter(
+            teacher__role="TEACHER"
+        ).select_related("teacher", "teacher__school").order_by(
+            "teacher__school__school_name", "-created_at"
+        )
+
+    else:
+        raise PermissionDenied
+
+    return render(
+        request,
+        "professional/monthly_work.html",
+        {
+            "reports": reports,
+            "can_submit": role == "TEACHER",
+            "show_teacher_name": role in ("SCHOOL_ADMIN", "ADMIN"),
+            "user_role": role,
+        },
+    )
+
+
+@login_required
+def monthly_work_pdf(request, pk):
+    user = request.user
+    role = getattr(user, "role", "")
+
+    if not user.is_active:
+        raise PermissionDenied
+
+    if role == "TEACHER":
+        report = get_object_or_404(
+            TeacherMonthlyWork,
+            pk=pk,
+            teacher=user,
+        )
+
+    elif role == "SCHOOL_ADMIN":
+        school = get_object_or_404(
+            School,
+            pk=user.school_id,
+            approval_status="APPROVED",
+        )
+        report = get_object_or_404(
+            TeacherMonthlyWork,
+            pk=pk,
+            teacher__school_id=school.pk,
+            teacher__role="TEACHER",
+        )
+
+    elif role == "ADMIN":
+        report = get_object_or_404(
+            TeacherMonthlyWork,
+            pk=pk,
+            teacher__role="TEACHER",
+        )
+
+    else:
+        raise PermissionDenied
+
+    teacher_user = report.teacher
+
+    styles = getSampleStyleSheet()
+    styles.add(
+        ParagraphStyle(
+            name="Small",
+            parent=styles["BodyText"],
+            fontSize=7.2,
+            leading=9,
+        )
+    )
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=28,
+        leftMargin=28,
+        topMargin=64,
+        bottomMargin=35,
+        title=f"Monthly Teacher Work Report {pk}",
+    )
+
+    story = [
+        Paragraph("GABAASA RAAWWII HOJII KAN JI'AA", styles["Title"]),
+        Spacer(1, 5),
+    ]
+
+    rows = [
+        ["Guyyaa", str(report.created_at.date())],
+        [
+            "Maqaa Barsiisaa",
+            teacher_user.get_full_name() or teacher_user.username,
+        ],
+        ["Mana Barumsaa", teacher_user.school.school_name if teacher_user.school_id else "-"],
+        ["Ji'a", report.month],
+    ]
+
+    counts = [
+        ["Gosa hojii hojjetame", "Safartuu", "Raawwii"],
+        ["Teaching Periods", "Periods", str(report.teaching_periods)],
+        ["Karoora barnootaa", "Lak.", str(report.lesson_plans_completed)],
+        ["Qormaata qophaa'e", "Lak.", str(report.exams_prepared)],
+        ["Madaallii sirreeffame", "Lak.", str(report.assessments_marked)],
+        ["Deeggarsa barattootaa", "Marsaa", str(report.student_support_sessions)],
+        ["Parent Contacts", "Lak.", str(report.parent_contacts)],
+        ["Hordoffii attendance", "Yeroo", str(report.attendance_followups)],
+        ["CPD Hours", "Sa'aatii", str(report.cpd_hours)],
+        ["Raawwii DOW", "Lak.", str(report.dow_activities_completed)],
+    ]
+
+    info_table = Table(
+        [[_pdf_paragraph(x, styles["BodyText"]) for x in row] for row in rows],
+        colWidths=[155, 355],
+    )
+    info_table.setStyle(
+        TableStyle([
+            ("GRID", (0, 0), (-1, -1), .45, colors.grey),
+            ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ])
+    )
+
+    counts_table = Table(
+        [[_pdf_paragraph(x, styles["BodyText"]) for x in row] for row in counts],
+        colWidths=[260, 100, 150],
+        repeatRows=1,
+    )
+    counts_table.setStyle(
+        TableStyle([
+            ("GRID", (0, 0), (-1, -1), .4, colors.grey),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ])
+    )
+
+    detail = [
+        ["Milestone / Achievement", report.achievements or "-"],
+        ["Rakkoo", report.challenges or "-"],
+        ["Karoora Ji'a Itti Aanu", report.next_month_plan or "-"],
+        ["Ragaa / Evidence", report.evidence or "-"],
+    ]
+
+    detail_table = Table(
+        [[_pdf_paragraph(x, styles["BodyText"]) for x in row] for row in detail],
+        colWidths=[155, 355],
+    )
+    detail_table.setStyle(
+        TableStyle([
+            ("GRID", (0, 0), (-1, -1), .45, colors.grey),
+            ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ])
+    )
+
+    story += [
+        info_table,
+        Spacer(1, 6),
+        counts_table,
+        Spacer(1, 6),
+        detail_table,
+        Spacer(1, 8),
+        _signature_table(styles, ["Maqaa Barsiisaa", "Maqaa H/Muummee"]),
+    ]
+
+    doc.build(
+        story,
+        onFirstPage=_pdf_page_decorator,
+        onLaterPages=_pdf_page_decorator,
+    )
+    buffer.seek(0)
+
+    return HttpResponse(
+        buffer.getvalue(),
+        content_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="Monthly_Work_{pk}.pdf"'
+        },
+    )
+
+
+@login_required
+def monthly_work_delete(request, pk):
+    user = request.user
+
+    if not user.is_active or getattr(user, "role", "") != "TEACHER":
+        raise PermissionDenied
+
+    if request.method != "POST":
+        raise PermissionDenied
+
+    report = get_object_or_404(
+        TeacherMonthlyWork,
+        pk=pk,
+        teacher=user,
+    )
+
+    report.delete()
+    messages.success(request, "Monthly work report deleted.")
+    return redirect("monthly-work")
+
+
+def _signature_table(styles, labels):
+    cells=[]
+    for label in labels:
+        cells.append(Paragraph(f"<b>{label}</b><br/><br/><br/>Signature: __________________<br/>Date: __________________", styles["Small"]))
+    t=Table([cells], colWidths=[178]*len(cells))
+    t.setStyle(TableStyle([("GRID",(0,0),(-1,-1),0.5,colors.grey),("VALIGN",(0,0),(-1,-1),"BOTTOM"),("TOPPADDING",(0,0),(-1,-1),8),("BOTTOMPADDING",(0,0),(-1,-1),8)]))
+    return t
+
+
+def _pdf_page_decorator(canvas, doc):
+    """Apply database-driven school header/footer to every planning PDF page."""
+    setting = _document_school_setting()
+    canvas.saveState()
+    width, height = doc.pagesize
+    left = getattr(doc, "leftMargin", 30)
+    right = width - getattr(doc, "rightMargin", 30)
+    header = (getattr(setting, "document_header", "") if setting else "") or ""
+    subheader = (getattr(setting, "document_subheader", "") if setting else "") or ""
+    footer = (getattr(setting, "document_footer", "") if setting else "") or ""
+    school = getattr(setting, "school", None) if setting else None
+    school_name = getattr(school, "school_name", "") if school else ""
+    address = getattr(setting, "address", "") if setting else ""
+    phone = getattr(setting, "phone", "") if setting else ""
+    email = getattr(setting, "email", "") if setting else ""
+    logo_path = None
+    try:
+        if setting and setting.logo:
+            logo_path = setting.logo.path
+    except Exception:
+        logo_path = None
+
+    y = height - 22
+    if logo_path:
+        try:
+            canvas.drawImage(ImageReader(logo_path), left, height - 48, width=34, height=34, preserveAspectRatio=True, mask="auto")
+            text_left = left + 42
+        except Exception:
+            text_left = left
+    else:
+        text_left = left
+
+    canvas.setFont("Helvetica-Bold", 9)
+    if header:
+        canvas.drawString(text_left, y, header[:130])
+        y -= 11
+    elif school_name:
+        canvas.drawString(text_left, y, school_name[:130])
+        y -= 11
+    canvas.setFont("Helvetica", 7)
+    contact = " | ".join([x for x in (subheader, address, phone, email) if x])
+    if contact:
+        canvas.drawString(text_left, y, contact[:170])
+
+    canvas.setStrokeColor(colors.grey)
+    canvas.line(left, height - 55, right, height - 55)
+    footer_y = 18
+    canvas.line(left, footer_y + 8, right, footer_y + 8)
+    canvas.setFont("Helvetica", 7)
+    footer_text = footer or "Oro-Smart Teacher Professional Planning System"
+    canvas.drawString(left, footer_y, footer_text[:150])
+    canvas.drawRightString(right, footer_y, f"Page {canvas.getPageNumber()}")
+    canvas.restoreState()

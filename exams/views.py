@@ -1,6 +1,9 @@
+import os
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import (
     render,
-    get_object_or_404
+    get_object_or_404,
+    redirect,
 )
 
 from django.utils import timezone
@@ -337,108 +340,98 @@ from django.shortcuts import render
 
 @login_required
 def available_exams(request):
+    user = request.user
+
+    if (
+        not user.is_active
+        or user.is_superuser
+        or getattr(user, "role", None) != "STUDENT"
+    ):
+        raise PermissionDenied("Student qofaaf hayyamame.")
 
     try:
-        student = StudentProfile.objects.get(
-            user=request.user
-        )
-
+        student = StudentProfile.objects.select_related(
+            "user", "classroom"
+        ).get(user=user)
     except StudentProfile.DoesNotExist:
-
         return render(
             request,
             "exams/no_student_profile.html",
-            {
-                "message": "Student Profile not found."
-            }
+            {"message": "Student Profile not found."},
+            status=403,
         )
+
+    if (
+        not user.school_id
+        or not student.classroom_id
+        or student.classroom.school_id != user.school_id
+    ):
+        raise PermissionDenied("School assignment sirrii miti.")
 
     exams = Exam.objects.filter(
         classroom=student.classroom,
-        is_published=True
-    )
+        is_published=True,
+        assignment__is_active=True,
+        assignment__classroom__school_id=user.school_id,
+        assignment__subject__school_id=user.school_id,
+        assignment__teacher__school_id=user.school_id,
+        assignment__teacher__user__school_id=user.school_id,
+    ).select_related("subject", "classroom").order_by("-created_at")
 
     return render(
         request,
         "exams/student_exams.html",
-        {
-            "exams": exams,
-            "student": student,
-        }
+        {"exams": exams, "student": student},
     )
+
 
 
 @login_required
 def exam_home(request):
+    user = request.user
+    role = getattr(user, "role", None)
 
-    if getattr(request.user, "role", None) == "STUDENT":
+    if not user.is_active or role == "SUPERADMIN":
+        raise PermissionDenied("Exam page kanaaf hayyama hin qabdu.")
+
+    if role == "STUDENT":
         return redirect("student-exams")
 
-    # =========================
-    # TEACHER
-    # =========================
+    base = Exam.objects.select_related(
+        "subject", "classroom", "assignment",
+        "assignment__teacher", "assignment__teacher__user",
+        "assignment__subject", "assignment__classroom",
+        "academic_year",
+    ).prefetch_related("questions").order_by("-created_at")
 
-    if hasattr(request.user, "teacher_profile"):
+    if role == "ADMIN":
+        exams = base
 
-        teacher = request.user.teacher_profile
-
-        exams = (
-            Exam.objects
-            .filter(
-                assignment__teacher=teacher
-            )
-            .select_related(
-                "subject",
-                "classroom",
-                "assignment",
-                "assignment__teacher",
-                "assignment__teacher__user",
-                "assignment__subject",
-                "assignment__classroom",
-                "academic_year",
-            )
-            .prefetch_related(
-                "questions"
-            )
-            .order_by(
-                "-created_at"
-            )
+    elif role == "SCHOOL_ADMIN":
+        if not user.school_id:
+            raise PermissionDenied("School hin ramadamne.")
+        exams = base.filter(
+            assignment__is_active=True,
+            assignment__classroom__school_id=user.school_id,
+            assignment__subject__school_id=user.school_id,
+            assignment__teacher__school_id=user.school_id,
+            assignment__teacher__user__school_id=user.school_id,
         )
 
-    # =========================
-    # ADMIN
-    # =========================
+    elif role == "TEACHER":
+        teacher = getattr(user, "teacher_profile", None)
+        if not teacher or not teacher.is_active:
+            raise PermissionDenied("Teacher profile hin jiru.")
+        exams = base.filter(
+            assignment__teacher=teacher,
+            assignment__is_active=True,
+        )
 
     else:
+        raise PermissionDenied("Role kanaaf hayyama hin qabdu.")
 
-        exams = (
-            Exam.objects
-            .all()
-            .select_related(
-                "subject",
-                "classroom",
-                "assignment",
-                "assignment__teacher",
-                "assignment__teacher__user",
-                "assignment__subject",
-                "assignment__classroom",
-                "academic_year",
-            )
-            .prefetch_related(
-                "questions"
-            )
-            .order_by(
-                "-created_at"
-            )
-        )
+    return render(request, "exams/exam_home.html", {"exams": exams})
 
-    return render(
-        request,
-        "exams/exam_home.html",
-        {
-            "exams": exams,
-        }
-    )
 
 # =========================
 # RESULT PERMISSIONS
@@ -446,22 +439,69 @@ def exam_home(request):
 
 def _can_view_result(request, result):
     user = request.user
-    if user.is_superuser or getattr(user, "role", None) == "ADMIN":
+    role = getattr(user, "role", None)
+
+    if not user.is_authenticated or not user.is_active:
+        return False
+
+    if role == "ADMIN" and not user.is_superuser:
         return True
-    if getattr(user, "role", None) == "STUDENT":
-        return result.student_id == user.id and result.result_status == "APPROVED"
-    if hasattr(user, "teacher_profile"):
-        return bool(result.exam.assignment_id and result.exam.assignment.teacher_id == user.teacher_profile.id)
+
+    if role == "STUDENT" and not user.is_superuser:
+        return (
+            result.student_id == user.id
+            and result.result_status == "APPROVED"
+        )
+
+    if role == "SCHOOL_ADMIN" and not user.is_superuser:
+        assignment = result.exam.assignment
+        return bool(
+            user.school_id
+            and assignment
+            and assignment.classroom.school_id == user.school_id
+            and assignment.subject.school_id == user.school_id
+            and assignment.teacher.school_id == user.school_id
+            and assignment.teacher.user.school_id == user.school_id
+        )
+
+    if role == "TEACHER" and not user.is_superuser:
+        teacher = getattr(user, "teacher_profile", None)
+        return bool(
+            teacher
+            and result.exam.assignment_id
+            and result.exam.assignment.teacher_id == teacher.id
+        )
+
     return False
+
 
 
 def _can_manage_result(request, result):
     user = request.user
-    if user.is_superuser or getattr(user, "role", None) == "ADMIN":
-        return True
-    if hasattr(user, "teacher_profile"):
-        return bool(result.exam.assignment_id and result.exam.assignment.teacher_id == user.teacher_profile.id)
-    return False
+
+    # School Exam results are managed only by the relevant SCHOOL_ADMIN.
+    if (
+        not user.is_authenticated
+        or not user.is_active
+        or user.is_superuser
+        or getattr(user, "role", None) != "SCHOOL_ADMIN"
+        or not user.school_id
+    ):
+        return False
+
+    assignment = result.exam.assignment
+    if not assignment:
+        return False
+
+    return bool(
+        assignment.is_active
+        and assignment.classroom.school_id == user.school_id
+        and assignment.subject.school_id == user.school_id
+        and assignment.teacher.school_id == user.school_id
+        and assignment.teacher.user.school_id == user.school_id
+        and assignment.teacher.is_active
+    )
+
 
 
 @login_required
@@ -545,91 +585,173 @@ def certificate_pdf(request, result_id):
 
 @login_required
 def result_management(request):
-    if not (request.user.is_superuser or getattr(request.user, "role", None) == "ADMIN" or hasattr(request.user, "teacher_profile")):
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_active or user.is_superuser:
         raise PermissionDenied
-    qs = ExamResult.objects.select_related("student", "exam", "exam__subject", "exam__assignment", "exam__assignment__teacher").order_by("-submitted_at")
-    if hasattr(request.user, "teacher_profile") and not request.user.is_superuser and getattr(request.user, "role", None) != "ADMIN":
-        qs = qs.filter(exam__assignment__teacher=request.user.teacher_profile)
+
+    qs = ExamResult.objects.select_related(
+        "student", "exam", "exam__subject",
+        "exam__classroom", "exam__assignment",
+        "exam__assignment__teacher",
+    ).order_by("-submitted_at")
+
+    if role == "ADMIN":
+        pass
+
+    elif role == "SCHOOL_ADMIN":
+        if not user.school_id:
+            raise PermissionDenied("School hin ramadamne.")
+        qs = qs.filter(
+            exam__assignment__is_active=True,
+            exam__assignment__classroom__school_id=user.school_id,
+            exam__assignment__subject__school_id=user.school_id,
+            exam__assignment__teacher__school_id=user.school_id,
+            exam__assignment__teacher__user__school_id=user.school_id,
+        )
+
+    elif role == "TEACHER":
+        teacher = getattr(user, "teacher_profile", None)
+        if not teacher:
+            raise PermissionDenied
+        qs = qs.filter(
+            exam__assignment__teacher=teacher,
+            exam__assignment__is_active=True,
+        )
+
+    else:
+        raise PermissionDenied
+
     return render(request, "exams/result_management.html", {"results": qs})
+
 
 
 @login_required
 def approve_result(request, result_id):
-    result = get_object_or_404(
-        ExamResult.objects.select_related("exam__assignment__teacher"),
-        id=result_id,
-    )
+    if request.method != "POST":
+        raise PermissionDenied("POST qofa hayyamama.")
+
+    result = get_object_or_404(ExamResult, id=result_id)
+
     if not _can_manage_result(request, result):
-        raise PermissionDenied
-    if request.method == "POST":
-        result.result_status = "APPROVED"
-        result.add_to_marklist = False
-        result.save(update_fields=["result_status", "add_to_marklist"])
-        messages.success(request, "Result approved. Student can now view it.")
+        raise PermissionDenied("SCHOOL_ADMIN mana barumsaa kana qofa.")
+
+    result.result_status = "APPROVED"
+    result.add_to_marklist = False
+    result.save(update_fields=["result_status", "add_to_marklist"])
+    messages.success(request, "Result approved. Student can now view it.")
     return redirect("result-management")
+
 
 
 @login_required
 def transfer_result_to_marklist(request, result_id):
+    if request.method != "POST":
+        raise PermissionDenied("POST qofa hayyamama.")
+
     result = get_object_or_404(
         ExamResult.objects.select_related(
-            "student__student_profile", "exam__subject", "exam__classroom",
-            "exam__academic_year", "exam__assignment__teacher",
+            "student__student_profile",
+            "exam__subject",
+            "exam__classroom",
+            "exam__academic_year",
+            "exam__assignment__teacher",
         ),
         id=result_id,
     )
+
     if not _can_manage_result(request, result):
-        raise PermissionDenied
-    if request.method != "POST":
-        return redirect("result-management")
+        raise PermissionDenied("SCHOOL_ADMIN mana barumsaa kana qofa.")
+
     if result.result_status != "APPROVED":
-        messages.error(request, "Duraan result approve godhi; achiis MarkListitti dabali.")
+        messages.error(request, "Dura result approve godhi.")
         return redirect("result-management")
+
     if not result.exam.academic_year_id:
-        messages.error(request, "Exam kanaaf Academic Year hin jiru; MarkListitti dabaluun hin danda'amu.")
+        messages.error(request, "Academic Year hin jiru.")
         return redirect("result-management")
 
     student = result.student.student_profile
     classroom = student.classroom or result.exam.classroom
-    if classroom is None:
-        messages.error(request, "Student classroom hin jiru.")
-        return redirect("result-management")
+
+    if (
+        classroom is None
+        or classroom.school_id != request.user.school_id
+        or result.exam.subject.school_id != request.user.school_id
+    ):
+        raise PermissionDenied("School data wal hin simu.")
 
     MarkList.objects.update_or_create(
-        student=student, classroom=classroom, subject=result.exam.subject,
-        academic_year=result.exam.academic_year, semester=result.exam.semester,
+        student=student,
+        classroom=classroom,
+        subject=result.exam.subject,
+        academic_year=result.exam.academic_year,
+        semester=result.exam.semester,
         defaults={
-            "student_name": student.full_name, "sex": student.gender or "",
+            "student_name": student.full_name,
+            "sex": student.gender or "",
             "age": student.age if student.date_of_birth else None,
-            "final": result.total_mark, "submitted": True, "transferred": True,
+            "final": result.total_mark,
+            "submitted": True,
+            "transferred": True,
         },
     )
+
     StudentResult.objects.update_or_create(
-        student=student, subject=result.exam.subject, semester=result.exam.semester,
+        student=student,
+        subject=result.exam.subject,
+        semester=result.exam.semester,
         defaults={"final": result.total_mark},
     )
+
     result.add_to_marklist = True
     result.save(update_fields=["add_to_marklist"])
-    messages.success(request, "Result gara MarkListitti milkaa'inaan darbe.")
+    messages.success(request, "Result gara MarkListitti dabame.")
     return redirect("result-management")
+
 
 
 @login_required
 def reject_result(request, result_id):
-    result = get_object_or_404(ExamResult.objects.select_related("exam__assignment__teacher"), id=result_id)
-    if not _can_manage_result(request, result): raise PermissionDenied
-    if request.method == "POST":
-        result.result_status = "REJECTED"; result.add_to_marklist = False; result.save(update_fields=["result_status", "add_to_marklist"])
-        messages.success(request, "Result rejected.")
+    if request.method != "POST":
+        raise PermissionDenied("POST qofa hayyamama.")
+
+    result = get_object_or_404(ExamResult, id=result_id)
+
+    if not _can_manage_result(request, result):
+        raise PermissionDenied("SCHOOL_ADMIN mana barumsaa kana qofa.")
+
+    result.result_status = "REJECTED"
+    result.add_to_marklist = False
+    result.save(update_fields=["result_status", "add_to_marklist"])
+    messages.success(request, "Result rejected.")
     return redirect("result-management")
+
 
 
 @login_required
 def leaderboard(request, exam_id):
-    exam = get_object_or_404(Exam.objects.select_related("subject", "classroom"), id=exam_id)
-    results = list(ExamResult.objects.filter(exam=exam, result_status="APPROVED").select_related("student").order_by("-percentage", "submitted_at"))
-    for idx, item in enumerate(results, 1): item.live_rank = idx
-    return render(request, "exams/leaderboard.html", {"exam": exam, "results": results})
+    exam = _get_viewable_exam(request, exam_id)
+
+    results = list(
+        ExamResult.objects.filter(
+            exam=exam,
+            result_status="APPROVED",
+        ).select_related("student").order_by(
+            "-percentage", "submitted_at"
+        )
+    )
+
+    for idx, item in enumerate(results, 1):
+        item.live_rank = idx
+
+    return render(
+        request,
+        "exams/leaderboard.html",
+        {"exam": exam, "results": results},
+    )
+
 
 
 # =========================
@@ -639,12 +761,32 @@ def leaderboard(request, exam_id):
 
 @login_required
 def delete_result(request, result_id):
-    result = get_object_or_404(ExamResult.objects.select_related("exam__assignment__teacher"), id=result_id)
-    if not _can_manage_result(request, result) and result.student_id != request.user.id:
-        raise PermissionDenied
+    result = get_object_or_404(
+        ExamResult.objects.select_related(
+            "exam__assignment__teacher",
+            "exam__assignment__teacher__user",
+            "exam__assignment__classroom",
+            "exam__assignment__subject",
+        ),
+        id=result_id,
+    )
+
+    if not _can_manage_result(request, result):
+        raise PermissionDenied(
+            "Result kana haquu kan danda'u SCHOOL_ADMIN qofa."
+        )
+
     if request.method == "POST":
-        result.delete(); return redirect("student-exams" if getattr(request.user, "role", None) == "STUDENT" else "result-management")
-    return render(request, "exams/delete_result_confirm.html", {"result": result})
+        result.delete()
+        messages.success(request, "Result deleted.")
+        return redirect("result-management")
+
+    return render(
+        request,
+        "exams/delete_result_confirm.html",
+        {"result": result},
+    )
+
 
 # =========================
 # TAKE EXAM PAGE
@@ -653,94 +795,71 @@ def delete_result(request, result_id):
 
 @login_required
 def take_exam(request, exam_id):
+    user = request.user
 
-    # ---------------------------------
-    # STUDENT PROFILE
-    # ---------------------------------
+    if (
+        not user.is_active
+        or user.is_superuser
+        or getattr(user, "role", None) != "STUDENT"
+    ):
+        raise PermissionDenied("Student qofa exam fudhachuu danda'a.")
+
     try:
         student = StudentProfile.objects.select_related(
-            "user",
-            "classroom"
-        ).get(
-            user=request.user
-        )
+            "user", "classroom"
+        ).get(user=user)
     except StudentProfile.DoesNotExist:
         return render(
             request,
             "exams/no_student_profile.html",
-            {
-                "message": (
-                    "Student Profile hin argamne. "
-                    "Exam fudhachuuf student account fayyadami."
-                )
-            },
-            status=403
+            {"message": "Student Profile hin argamne."},
+            status=403,
         )
 
-    # ---------------------------------
-    # EXAM
-    # ---------------------------------
     exam = get_object_or_404(
         Exam.objects.select_related(
-            "subject",
-            "classroom",
-            "assignment",
-            "academic_year",
+            "subject", "classroom", "assignment",
+            "assignment__teacher", "assignment__teacher__user",
+            "assignment__subject", "assignment__classroom",
         ),
         id=exam_id,
         is_published=True,
+        assignment__is_active=True,
     )
 
-    # ---------------------------------
-    # CLASS CHECK
-    # ---------------------------------
-    if exam.classroom_id != student.classroom_id:
+    if (
+        not user.school_id
+        or not student.classroom_id
+        or student.classroom_id != exam.classroom_id
+        or student.classroom.school_id != user.school_id
+        or exam.classroom.school_id != user.school_id
+        or exam.assignment.classroom.school_id != user.school_id
+        or exam.assignment.subject.school_id != user.school_id
+        or exam.assignment.teacher.school_id != user.school_id
+        or exam.assignment.teacher.user.school_id != user.school_id
+    ):
         return render(
             request,
             "exams/exam_not_allowed.html",
-            {
-                "exam": exam,
-                "message": (
-                    "Exam kun class keessaniif hin qophoofne."
-                ),
-            },
-            status=403
+            {"exam": exam, "message": "Exam kanaaf hayyama hin qabdu."},
+            status=403,
         )
 
-    # ---------------------------------
-    # CREATE / GET ATTEMPT
-    # ---------------------------------
     attempt, created = ExamAttempt.objects.get_or_create(
-        student=request.user,
+        student=user,
         exam=exam,
-        defaults={
-            "submitted": False,
-        },
+        defaults={"submitted": False},
     )
 
-    # ---------------------------------
-    # ALREADY SUBMITTED
-    # ---------------------------------
     if attempt.submitted:
         return render(
             request,
             "exams/already_submitted.html",
-            {
-                "exam": exam,
-                "attempt": attempt,
-            },
+            {"exam": exam, "attempt": attempt},
         )
 
-    # ---------------------------------
-    # QUESTIONS
-    # ---------------------------------
-    questions = Question.objects.filter(
-        exam=exam
-    ).order_by("id")
+    questions = Question.objects.filter(exam=exam).order_by("id")
 
-    # ---------------------------------
-    # TAKE EXAM PAGE
-    # ---------------------------------
     return render(
         request,
         "exams/take_exam.html",
@@ -751,6 +870,7 @@ def take_exam(request, exam_id):
             "student": student,
         },
     )
+
 
 # =========================
 # IMPORT EXAM FROM WORD
@@ -1287,55 +1407,79 @@ def create_exam(request):
 # =========================================================
 
 def _can_manage_exam(request, exam):
-    """
-    Admin/superuser exam hunda manage gochuu danda'a.
-    Teacher immoo exam assignment isaatiif qofa.
-    """
     user = request.user
+    role = getattr(user, "role", None)
 
-    # Superuser
-    if user.is_superuser:
-        return True
+    if (
+        not user.is_authenticated
+        or not user.is_active
+        or user.is_superuser
+        or role not in ("SCHOOL_ADMIN", "TEACHER")
+    ):
+        return False
 
-    # Admin
-    if getattr(user, "role", None) == "ADMIN":
-        return True
+    assignment = exam.assignment
+    if not assignment or not assignment.is_active:
+        return False
 
-    # Teacher
-    if hasattr(user, "teacher_profile"):
-        teacher = user.teacher_profile
+    teacher = assignment.teacher
 
-        if exam.assignment_id:
-            return exam.assignment.teacher_id == teacher.id
+    # Every school relationship must agree.
+    school_ids = (
+        teacher.school_id,
+        teacher.user.school_id,
+        assignment.classroom.school_id,
+        assignment.subject.school_id,
+    )
+
+    if not all(school_ids) or len(set(school_ids)) != 1:
+        return False
+
+    if not teacher.is_active:
+        return False
+
+    if role == "SCHOOL_ADMIN":
+        return bool(
+            user.school_id
+            and user.school_id == school_ids[0]
+            and teacher.user.is_active
+        )
+
+    if role == "TEACHER":
+        profile = getattr(user, "teacher_profile", None)
+        return bool(
+            profile
+            and profile.id == teacher.id
+            and teacher.user_id == user.id
+        )
 
     return False
 
 
+
 def _get_managed_exam(request, exam_id):
-    """
-    Exam teacher/admin manage gochuuf jiru argata.
-    """
     exam = get_object_or_404(
         Exam.objects.select_related(
             "subject",
             "classroom",
+            "classroom__school",
             "assignment",
             "assignment__teacher",
             "assignment__teacher__user",
-            "assignment__subject",
             "assignment__classroom",
+            "assignment__subject",
             "academic_year",
         ).prefetch_related("questions"),
         id=exam_id,
     )
 
     if not _can_manage_exam(request, exam):
-        from django.core.exceptions import PermissionDenied
         raise PermissionDenied(
-            "Ati exam kana manage gochuu hin dandeessu."
+            "Exam kana bulchuuf hayyama hin qabdu."
         )
 
     return exam
+
 
 
 # =========================================================
@@ -1344,25 +1488,14 @@ def _get_managed_exam(request, exam_id):
 
 @login_required
 def exam_detail(request, exam_id):
-
-    exam = _get_managed_exam(
-        request,
-        exam_id
-    )
-
-    questions = exam.questions.all().order_by(
-        "order",
-        "id"
-    )
-
+    exam = _get_viewable_exam(request, exam_id)
+    questions = exam.questions.all().order_by("order", "id")
     return render(
         request,
         "exams/exam_detail.html",
-        {
-            "exam": exam,
-            "questions": questions,
-        },
+        {"exam": exam, "questions": questions},
     )
+
 
 
 # =========================================================
@@ -1589,29 +1722,14 @@ def delete_exam(request, exam_id):
 
 @login_required
 def question_list(request, exam_id):
-
-    exam = _get_managed_exam(
-        request,
-        exam_id
-    )
-
-    questions = (
-        exam.questions
-        .all()
-        .order_by(
-            "order",
-            "id"
-        )
-    )
-
+    exam = _get_viewable_exam(request, exam_id)
+    questions = exam.questions.all().order_by("order", "id")
     return render(
         request,
         "exams/question_list.html",
-        {
-            "exam": exam,
-            "questions": questions,
-        },
+        {"exam": exam, "questions": questions},
     )
+
 
 
 # =========================================================
@@ -2042,3 +2160,41 @@ def close_exam(request, exam_id):
         "exam-detail",
         exam_id=exam.id
     )
+
+
+def _can_view_exam(request, exam):
+    user = request.user
+    role = getattr(user, "role", None)
+
+    if not user.is_authenticated or not user.is_active:
+        return False
+
+    # ADMIN can read School Exams across schools, but cannot modify them.
+    if role == "ADMIN" and not user.is_superuser:
+        return True
+
+    # SCHOOL_ADMIN and TEACHER can see only exams they are allowed to manage.
+    return _can_manage_exam(request, exam)
+
+def _get_viewable_exam(request, exam_id):
+    exam = get_object_or_404(
+        Exam.objects.select_related(
+            "subject",
+            "classroom",
+            "classroom__school",
+            "assignment",
+            "assignment__teacher",
+            "assignment__teacher__user",
+            "assignment__classroom",
+            "assignment__subject",
+            "academic_year",
+        ).prefetch_related("questions"),
+        id=exam_id,
+    )
+
+    if not _can_view_exam(request, exam):
+        raise PermissionDenied(
+            "Exam kana ilaaluuf hayyama hin qabdu."
+        )
+
+    return exam

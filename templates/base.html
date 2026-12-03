@@ -346,19 +346,35 @@
 
     {% if request.user.is_authenticated %}
 
-        <a href="{% url 'dashboard-home' %}">
-            <i class="bi bi-speedometer2"></i>
-            Dashboard
+    <a href="{% url 'dashboard-home' %}">
+        <i class="bi bi-speedometer2"></i>
+        Dashboard
+    </a>
+
+    {% if request.user.is_superuser %}
+
+        <a href="{% url 'superadmin-schools' %}">
+            <i class="bi bi-building"></i>
+            Manage Schools
         </a>
+
+    {% elif request.user.role == "SCHOOL_ADMIN" %}
+
+        <a href="{% url 'settings-home' %}">
+            <i class="bi bi-gear-fill"></i>
+            School Settings
+        </a>
+
+        <a href="{% url 'registration-applications' %}">
+            <i class="bi bi-person-check"></i>
+            Teacher / Student Applications
+        </a>
+
+    {% elif request.user.role == "TEACHER" %}
 
         <a href="{% url 'professional-home' %}">
             <i class="bi bi-person-workspace"></i>
             Professional
-        </a>
-
-        <a href="{% url 'cpd-list' %}">
-            <i class="bi bi-book"></i>
-            CPD
         </a>
 
         <a href="{% url 'lesson-plan-list' %}">
@@ -403,32 +419,52 @@
             Report Card
         </a>
 
-        <hr class="border-secondary">
+    {% elif request.user.role == "STUDENT" %}
 
-        <form
-            method="post"
-            action="{% url 'logout' %}"
-            class="m-0"
-        >
-            {% csrf_token %}
-
-            <button
-                type="submit"
-                class="logout-btn"
-            >
-                <i class="bi bi-box-arrow-right"></i>
-                Logout
-            </button>
-        </form>
-
-    {% else %}
-
-        <a href="{% url 'web-login' %}">
-            <i class="bi bi-box-arrow-in-right"></i>
-            Login
+        <a href="/exams/student/exams/">
+            <i class="bi bi-play-circle"></i>
+            Take Exam
         </a>
 
+        <a href="/official-marklist/my-results/">
+            <i class="bi bi-bar-chart"></i>
+            My Results
+        </a>
+
+        <a href="/official-marklist/my-report/">
+            <i class="bi bi-file-earmark-pdf"></i>
+            Report Card
+        </a>
+
+        <a href="/students/profile/">
+            <i class="bi bi-person-circle"></i>
+            My Profile
+        </a>
+
+    {% elif request.user.role == "ADMIN" %}
+
+        {# System Admin: dashboard only #}
+
     {% endif %}
+
+    <hr class="border-secondary">
+
+    <form method="post" action="{% url 'logout' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+        </button>
+    </form>
+
+{% else %}
+
+    <a href="{% url 'web-login' %}">
+        <i class="bi bi-box-arrow-in-right"></i>
+        Login
+    </a>
+
+{% endif %}
 
 </aside>
 

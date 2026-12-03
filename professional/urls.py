@@ -3,8 +3,6 @@ from django.urls import path
 from .views import (
     TeacherAssistantView,
     LessonPlanView,
-    CPDView,
-    CPDReportView,
     professional_home,
 
     lesson_plan_generator,
@@ -31,7 +29,6 @@ from .views import (
     monthly_work_pdf,
     monthly_work_delete,
 
-    cpd_list,
 
     teacher_assistant_page,
     teacher_assistant_delete,
@@ -204,24 +201,5 @@ urlpatterns = [
         "monthly-work/<int:pk>/delete/",
         monthly_work_delete,
         name="monthly-work-delete",
-    ),
-
-
-    path(
-        "cpd/",
-        cpd_list,
-        name="cpd-list",
-    ),
-
-    path(
-        "api/cpd/",
-        CPDView.as_view(),
-        name="teacher-cpd",
-    ),
-
-    path(
-        "api/cpd-report/",
-        CPDReportView.as_view(),
-        name="cpd-report",
     ),
 ]
