@@ -24,6 +24,6 @@ COPY . .
 RUN SECRET_KEY=build-only-not-for-production DEBUG=True \
     python manage.py collectstatic --noinput
 
-EXPOSE 10000
+EXPOSE 3000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-10000}"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-3000}"]
