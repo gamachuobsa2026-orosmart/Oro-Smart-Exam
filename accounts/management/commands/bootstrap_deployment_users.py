@@ -24,9 +24,9 @@ class Command(BaseCommand):
                 raise CommandError(
                     f"Required environment variable is missing: {env_name}"
                 )
-            if len(password) < 12:
+            if len(password) < 8:
                 raise CommandError(
-                    f"{env_name} must contain at least 12 characters."
+                    f"{env_name} must contain at least 8 characters."
                 )
             passwords[username] = password
 
