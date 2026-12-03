@@ -1,4 +1,4 @@
-from django.db import migrations, models
+from django.db import migrations
 
 
 class Migration(migrations.Migration):
@@ -7,10 +7,4 @@ class Migration(migrations.Migration):
         ('results', '0016_marklist_age_marklist_sex_marklist_student_name_and_more'),
     ]
 
-    operations = [
-        migrations.AddField(
-            model_name='studentresult',
-            name='mid2',
-            field=models.FloatField(default=0),
-        ),
-    ]
+    operations = []
