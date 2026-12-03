@@ -26,4 +26,4 @@ RUN SECRET_KEY=build-only-not-for-production DEBUG=True \
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-3000}"]
+CMD ["sh", "-c", "set -e; echo MIGRATION_START; python manage.py migrate --noinput; echo MIGRATION_COMPLETE; echo GUNICORN_START; exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-3000} --workers 1 --threads 2 --access-logfile - --error-logfile - --capture-output --log-level info"]
