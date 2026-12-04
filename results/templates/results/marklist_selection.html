@@ -111,7 +111,7 @@
                         {{ a.teacher.user.last_name }}
                         - {{ a.subject.name }}
                         - Grade {{ a.classroom.grade.name }}
-                        - Section {{ a.classroom.name }}
+                        - Section {{ a.classroom }}
                     </option>
                 {% empty %}
                     <option value="">No Teacher Assignment Found</option>

@@ -46,7 +46,7 @@
 
             {% for classroom in classrooms %}
             <option value="{{ classroom.pk }}">
-                {{ classroom.grade }} - {{ classroom.name }}
+                {{ classroom }}
             </option>
             {% endfor %}
         </select>

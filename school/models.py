@@ -390,4 +390,6 @@ class ClassRoom(models.Model):
     description = models.TextField(blank=True)
 
     def __str__(self):
-        return self.name
+        if self.grade_id:
+            return f"{self.grade.name}{self.name.upper()}"
+        return self.name.upper()

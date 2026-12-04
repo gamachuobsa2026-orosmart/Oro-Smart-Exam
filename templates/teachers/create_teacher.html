@@ -150,8 +150,7 @@
                                         {% if classroom.grade %}
                                             <option value="{{ classroom.id }}"
                                                     data-grade="{{ classroom.grade.id }}">
-                                                Grade {{ classroom.grade.name }}
-                                                - Section {{ classroom.name }}
+                                                {{ classroom }}
                                             </option>
                                         {% endif %}
                                     {% endfor %}

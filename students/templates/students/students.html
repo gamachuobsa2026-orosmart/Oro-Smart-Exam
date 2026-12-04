@@ -101,10 +101,9 @@
 
                             <td>
     {% if student.classroom and student.classroom.grade %}
-        Grade {{ student.classroom.grade.name }} -
-        Section {{ student.classroom.name }}
+        {{ student.classroom }}
     {% elif student.classroom %}
-        Section {{ student.classroom.name }}
+        {{ student.classroom }}
     {% else %}
         —
     {% endif %}

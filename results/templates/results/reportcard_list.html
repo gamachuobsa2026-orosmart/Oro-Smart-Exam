@@ -15,7 +15,7 @@
         {% for student in students %}
         <tr>
             <td>{{ student.user.get_full_name|default:student.user.username }}</td>
-            <td>{{ student.classroom.grade.name }} {{ student.classroom.name }}</td>
+            <td>{{ student.classroom }}</td>
             <td>
                 <a class="btn btn-success"
                    href="{% url 'reportcard' student.id %}">

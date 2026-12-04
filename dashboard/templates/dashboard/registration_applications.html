@@ -59,7 +59,7 @@
                                                 required>
                                             <option value="">Select classroom</option>
                                             {% for classroom in school.classrooms.all %}
-                                            <option value="{{ classroom.id }}">{{ classroom.name }}</option>
+                                            <option value="{{ classroom.id }}">{{ classroom }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>
@@ -101,7 +101,7 @@
                         <select class="form-select" name="classroom" required>
                             <option value="">Select classroom</option>
                             {% for classroom in school.classrooms.all %}
-                            <option value="{{ classroom.id }}">{{ classroom.name }}</option>
+                            <option value="{{ classroom.id }}">{{ classroom }}</option>
                             {% endfor %}
                         </select>
                     </div>

@@ -404,7 +404,7 @@ selected
                             {% if plan.classroom_id|stringformat:"s" == classroom.id|stringformat:"s" %}
                                 selected
                             {% endif %}>
-                        Section {{ classroom.name }}
+                        {{ classroom }}
                     </option>
                 {% endif %}
             {% endfor %}

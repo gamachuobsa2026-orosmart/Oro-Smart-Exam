@@ -263,7 +263,7 @@ Grade {{grade.name}}
 
     {% for section in sections %}
         <option value="{{ section.id }}">
-            {{ section.name }}
+            {{ section }}
         </option>
     {% endfor %}
 </select>
@@ -288,7 +288,7 @@ Select Section
 
 <option value="{{section.id}}">
 
-{{section.name}}
+{{ section }}
 
 </option>
 

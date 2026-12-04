@@ -112,4 +112,4 @@ class TeacherAssignment(models.Model):
         )
 
     def __str__(self):
-        return f"{self.teacher.user.username} - {self.subject.name} ({self.classroom.name})"
+        return f"{self.teacher.user.username} - {self.subject.name} ({self.classroom})"
