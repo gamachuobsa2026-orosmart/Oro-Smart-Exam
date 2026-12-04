@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.http import HttpResponse
 from django.conf.urls.static import static
 
 from accounts.admin_site import secure_admin_site
@@ -13,7 +14,12 @@ from rest_framework_simplejwt.views import (
 )
 
 
+def healthz(request):
+    return HttpResponse("ok", content_type="text/plain")
+
+
 urlpatterns = [
+    path("healthz", healthz, name="healthz"),
 
     # ROOT: Redirect to Dashboard
     path(
