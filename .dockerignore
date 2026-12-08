@@ -1,29 +1,11 @@
-# Git and local deployment configuration
 .git/
 .ethiodeploy/
-
-# Python cache
 **/__pycache__/
 **/*.py[cod]
-
-# Backup files
 **/*BACKUP*
 **/*backup*
 **/*.bak
 **/*.old
-
-# Backup directories
-/backups/
-/safety_backups/
-/migration_backup_before_postgres/
-
-# Generated static files (collectstatic runs during Docker build)
-/staticfiles/
-
-# Local runtime logs
-/logs/
-
-# Additional historical backup and safety files
 **/*.before_*
 **/*.BEFORE_*
 **/*before_*
@@ -40,8 +22,10 @@
 **/*.after_*
 **/*_backup*
 **/*_BACKUP*
-**/*.bak*
-
-# Backup directories inside any application
+/backups/
+/safety_backups/
+/migration_backup_before_postgres/
 **/backups/
 **/safety_backups/
+/staticfiles/
+/logs/
