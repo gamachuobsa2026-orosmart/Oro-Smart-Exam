@@ -28,9 +28,13 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# Always allow the production EthioDeploy domain.
-if "oro-smart-exam-deploy.ethiodeploy.app" not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append("oro-smart-exam-deploy.ethiodeploy.app")
+# Always allow the production EthioDeploy domains.
+for host in (
+    "oro-smart-exam-deploy.ethiodeploy.app",
+    "oro-smart-exam.ethiodeploy.app",
+):
+    if host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(host)
 
 
 # ==========================
