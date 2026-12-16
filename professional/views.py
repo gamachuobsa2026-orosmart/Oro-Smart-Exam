@@ -11771,81 +11771,33 @@ def dow_monthly_pdf(request, plan_id, report_id):
         )
 
     # ------------------------------------------------------------
-    # GROUP ACTIVITIES BY PRIORITY.
-    # Similar activities share one date and one time slot.
-    # Duration = longest activity in the priority group.
+    # ------------------------------------------------------------
+    # DISTRIBUTE ACTIVITIES ACROSS FOUR WEDNESDAYS.
     # PDF display only; database hin jijjiiru.
-    from datetime import (
-        datetime as _DOWDateTime,
-        timedelta as _DOWTimedelta,
-        time as _DOWTime,
-    )
-
+    # Preserve saved hours and saved start/end times.
+    # ------------------------------------------------------------
     _report_wednesdays = _dow_month_wednesday_dates(month_value)
 
     if rows and _report_wednesdays:
-        _module_rows = {1: [], 2: [], 3: []}
-
-        for _source_row in rows:
-            _module_rows.setdefault(
-                _source_row.get("module"), []
-            ).append(_source_row)
-
-        _day_start = _DOWTime(8, 30)
-        _day_end = _DOWTime(17, 0)
         _scheduled_rows = []
+        _total_rows = len(rows)
+        _total_days = len(_report_wednesdays)
 
-        for _group_index, _module in enumerate((1, 2, 3)):
-            _group = _module_rows.get(_module, [])
-            if not _group:
-                continue
-
-            _wednesday = _report_wednesdays[
-                _group_index % len(_report_wednesdays)
-            ]
-
-            _longest_minutes = 0
-            for _item in _group:
-                try:
-                    _duration = Decimal(
-                        str(_item.get("hours_value") or 0)
-                    )
-                    _minutes = int(
-                        (_duration * Decimal("60")).quantize(Decimal("1"))
-                    )
-                    _longest_minutes = max(
-                        _longest_minutes, _minutes
-                    )
-                except Exception:
-                    pass
-
-            _start_dt = _DOWDateTime.combine(
-                _wednesday, _day_start
-            )
-            _end_dt = _start_dt + _DOWTimedelta(
-                minutes=_longest_minutes
-            )
-            _day_end_dt = _DOWDateTime.combine(
-                _wednesday, _day_end
+        for _row_index, _source_row in enumerate(rows):
+            # Garee walitti aanan afuritti madaalawaan qooda.
+            _group_index = min(
+                (_row_index * _total_days) // _total_rows,
+                _total_days - 1,
             )
 
-            if _longest_minutes > 0 and _end_dt <= _day_end_dt:
-                _shared_time = (
-                    _dow_eth_clock_text(_start_dt.time())
-                    + " - "
-                    + _dow_eth_clock_text(_end_dt.time())
+            _wednesday = _report_wednesdays[_group_index]
+
+            _scheduled_rows.append(
+                dict(
+                    _source_row,
+                    date=_dow_eth_date_text(_wednesday),
                 )
-            else:
-                _shared_time = "-"
-
-            for _item in _group:
-                _scheduled_rows.append(
-                    dict(
-                        _item,
-                        date=_dow_eth_date_text(_wednesday),
-                        time=_shared_time,
-                    )
-                )
+            )
 
         rows = _scheduled_rows
 
