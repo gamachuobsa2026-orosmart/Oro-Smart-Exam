@@ -6,75 +6,58 @@ from django.db import transaction
 
 
 class Command(BaseCommand):
-    help = "Create the initial ADMIN and SUPERADMIN deployment accounts."
+    help = "Safely create the initial SUPERADMIN and ADMIN accounts."
+
+    ACCOUNTS = (
+        ("superadmin", "SUPERADMIN", "BOOTSTRAP_SUPERADMIN_PASSWORD", True),
+        ("admin", "ADMIN", "BOOTSTRAP_ADMIN_PASSWORD", False),
+    )
 
     def handle(self, *args, **options):
         User = get_user_model()
+        prepared = []
 
-        credentials = [
-            ("admin", "ADMIN", "BOOTSTRAP_ADMIN_PASSWORD"),
-            ("superadmin", "SUPERADMIN", "BOOTSTRAP_SUPERADMIN_PASSWORD"),
-        ]
-
-        passwords = {}
-
-        for username, role, env_name in credentials:
+        for username, role, env_name, is_superuser in self.ACCOUNTS:
             password = os.environ.get(env_name)
-            if not password:
+
+            if not password or len(password) < 12:
                 raise CommandError(
-                    f"Required environment variable is missing: {env_name}"
+                    f"{env_name} must be set and contain at least 12 characters."
                 )
-            if len(password) < 8:
-                raise CommandError(
-                    f"{env_name} must contain at least 8 characters."
-                )
-            passwords[username] = password
+
+            prepared.append((username, role, password, is_superuser))
 
         with transaction.atomic():
-            for username, role, env_name in credentials:
+            for username, role, password, is_superuser in prepared:
                 user = User.objects.filter(username=username).first()
 
                 if user:
-                    if (
-                        user.role != role
-                        or not user.is_superuser
-                        or not user.is_staff
-                        or not user.is_active
-                    ):
+                    if user.role != role:
                         raise CommandError(
-                            f"Existing account '{username}' has unexpected "
-                            "permissions. No account was changed."
+                            f"{username} exists with role {user.role}; "
+                            "no accounts were changed."
                         )
 
                     self.stdout.write(
                         self.style.WARNING(
-                            f"{username}: already exists; left unchanged."
+                            f"{username}: already exists; unchanged."
                         )
                     )
                     continue
 
-                user = User.objects.create_superuser(
+                user = User.objects.create_user(
                     username=username,
-                    email="",
-                    password=passwords[username],
-                )
-                user.role = role
-                user.is_staff = True
-                user.is_superuser = True
-                user.is_active = True
-                user.save(
-                    update_fields=[
-                        "role",
-                        "is_staff",
-                        "is_superuser",
-                        "is_active",
-                    ]
+                    password=password,
+                    role=role,
+                    is_active=True,
+                    is_staff=is_superuser,
+                    is_superuser=is_superuser,
                 )
 
                 self.stdout.write(
-                    self.style.SUCCESS(f"{username}: created successfully.")
+                    self.style.SUCCESS(f"{user.username}: created.")
                 )
 
         self.stdout.write(
-            self.style.SUCCESS("Deployment account bootstrap completed.")
+            self.style.SUCCESS("Account bootstrap completed.")
         )
