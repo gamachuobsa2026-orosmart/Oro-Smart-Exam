@@ -32,6 +32,7 @@ ALLOWED_HOSTS = [
 for host in (
     "oro-smart-exam-deploy.ethiodeploy.app",
     "oro-smart-exam.ethiodeploy.app",
+    "oro-smart-exam.ethiodeploy.xyz",
 ):
     if host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(host)
